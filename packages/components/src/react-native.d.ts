@@ -67,6 +67,7 @@ declare module 'react-native' {
     placeholder?: string;
     placeholderTextColor?: string;
     editable?: boolean;
+    secureTextEntry?: boolean;
     multiline?: boolean;
     autoFocus?: boolean;
     selectTextOnFocus?: boolean;

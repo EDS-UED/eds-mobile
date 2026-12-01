@@ -6,20 +6,32 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withDelay,
-  withSequence,
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
 import { sceneStatusSuccess } from './sceneColors.js';
 import {
+  DONE_TICK_DASH_NORM,
   DONE_TICK_DRAW_MS,
   DONE_TICK_PATH,
+  DONE_TICK_PATH_GEOM_LENGTH,
   DONE_TICK_SIZE,
   DONE_TICK_VIEWBOX,
 } from './sceneTiming.js';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+/** `eds-done-tick-draw` 键值在 pathLength=100 空间；换算到 RN 真实路径长度。 */
+const DONE_TICK_DASH_UNIT = DONE_TICK_PATH_GEOM_LENGTH / DONE_TICK_DASH_NORM;
+/** Desktop 终帧 · `pathLength=100` 空间。单段 timing 直接至此，不再有 81.82%→100% 第二段补画。 */
+const DONE_TICK_DASH_END = 70;
+const DONE_TICK_OFFSET_END = 20;
+
+function doneTickDash(norm: number): number {
+  'worklet';
+  return norm * DONE_TICK_DASH_UNIT;
+}
 
 export type EgDoneTickProps = {
   color?: string;
@@ -48,27 +60,15 @@ export function EgDoneTick({
     const drawEasing = Easing.bezier(0.4, 0, 0.2, 1);
     progress.value = withDelay(
       delayMs,
-      withSequence(
-        withTiming(0.8182, { duration: DONE_TICK_DRAW_MS * 0.8182, easing: drawEasing }),
-        withTiming(1, { duration: DONE_TICK_DRAW_MS * 0.1818, easing: drawEasing }),
-      ),
+      withTiming(1, { duration: DONE_TICK_DRAW_MS, easing: drawEasing }),
     );
   }, [delayMs, progress, reduceMotion]);
 
   const animatedProps = useAnimatedProps(() => {
     'worklet';
-    const t = progress.value;
-    let dashArray = '0 100';
-    let dashOffset = 0;
-    if (t <= 0.8182) {
-      const local = t / 0.8182;
-      dashArray = `${68.5 * local} 100`;
-      dashOffset = -21.7 * local;
-    } else {
-      const local = (t - 0.8182) / (1 - 0.8182);
-      dashArray = `${68.5 + (70 - 68.5) * local} 100`;
-      dashOffset = -21.7 + (-20 + 21.7) * local;
-    }
+    const segment = Math.min(Math.max(progress.value, 0), 1);
+    const dashArray = `${doneTickDash(DONE_TICK_DASH_END * segment)} ${doneTickDash(DONE_TICK_DASH_NORM)}`;
+    const dashOffset = -doneTickDash(DONE_TICK_OFFSET_END * segment);
     return {
       strokeDasharray: dashArray,
       strokeDashoffset: dashOffset,

@@ -7,7 +7,7 @@ import { resolveEgGlassCapsuleSlots } from './_shared/resolveEgGlassCapsuleSlots
 import type { EgGlassCapsuleProps } from './EgGlassCapsule.types.js';
 import { resolveEgGlassCapsulePressIntensity } from './_shared/resolveEgGlassCapsulePressIntensity.js';
 
-/** Android / iOS ≤25 — RN 栈 · `EgGlass` + `glass-button-box`（模糊 · 竖向高光 · vulvar 内/外阴影 · iOS 27 液态玻璃近似）。 */
+/** Android / iOS ≤25 — RN 栈 · `EgGlass` + `glass-button-box`；点按走 `GlassInteraction` → `EgEdsAnimaPress`（glass recipe）。 */
 export function EgGlassCapsuleRn(props: EgGlassCapsuleProps & Pick<ViewProps, 'style'>) {
   const {
     kind,
@@ -66,6 +66,7 @@ export function EgGlassCapsuleRn(props: EgGlassCapsuleProps & Pick<ViewProps, 's
       testID={testID ?? (kind === 'icon' ? 'button-glass-icon' : 'button-glass-text')}
       accessibilityLabel={a11y}
       style={styles.hitTarget}
+      pressDragStretch
     >
       <EgGlass box="glass-button-box" mode={mode} style={shellStyle}>
         <EgGlassCapsuleContent

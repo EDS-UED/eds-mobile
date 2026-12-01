@@ -23,7 +23,7 @@ export const sceneAnimationCatalog: SceneAnimationEntry[] = [
   {
     slug: 'verification-ring-dots',
     name: 'EgVerifyRingDots',
-    lead: '验证外圈点阵 · 36 点追光',
+    lead: '验证外圈点阵 · 48 点追光',
     importName: 'EgVerifyRingDots',
   },
   {

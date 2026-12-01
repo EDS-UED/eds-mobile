@@ -254,6 +254,8 @@ export function motionScenarioUsageSnippet(scenarioId: string): string {
       return LAYOUT_CONTENT_SNIPPET;
     case 'fade':
       return FADE_SNIPPET;
+    case 'float':
+      return "const tokens = resolveFloatMotionTokens();\nconst motion = EdsSemanticAnima('float');\nconst opacityT = { duration: tokens.opacityDurationMs, easing: reanimatedBezierFromCss(tokens.opacityEasing) };\ntranslate.value = withSpring(visible ? 0 : offset, motion.springConfig);\nscale.value = withSpring(visible ? tokens.scaleVisible : tokens.scaleOrigin, motion.springConfig);\nopacity.value = withTiming(visible ? tokens.opacityVisible : tokens.opacityHidden, opacityT);";
     case 'deform':
       return "const motion = EdsSemanticAnima('deform');\nwidth.value = withTiming(nextWidth, motion.timingConfig);\nradius.value = withTiming(nextRadius, motion.timingConfig);";
     case 'offset':

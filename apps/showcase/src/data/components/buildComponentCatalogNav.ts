@@ -57,6 +57,7 @@ export const FAMILY_LABELS: Record<string, string> = {
   popovers: 'Popovers 浮层',
   menu: 'Menu 菜单',
   sheets: 'Sheets 底部浮层',
+  verify: 'Verify 安全验证',
   'data-list': 'Data List 数据列表',
   item: 'Item 设置行',
   index: 'Index 索引',
@@ -430,6 +431,10 @@ const FAMILY_EG_EXPORT_OVERRIDES: Record<string, string> = {
   decide: 'EgDecide',
   'toggle-block': 'EgToggle',
   menu: 'EgMenu',
+  sheets: 'EgSheets',
+  verify: 'EgVerify',
+  page: 'EgPage',
+  'page-shot': 'EgPageShot',
   tab: 'EgTab',
   'segmented-control': 'EgSegmentedControl',
   'scroll-edge': 'EgScrollEdgeEffect',
@@ -483,6 +488,7 @@ const FAMILY_TIER_ROW_HINT_OVERRIDES: Record<string, string> = {
   menu: '触发与下拉',
   'nav-bar': '导航栏',
   sheets: '悬浮层',
+  verify: '验证',
   'tab-bar': '标签栏',
   tab: '标签切换',
 };
@@ -531,6 +537,11 @@ const FAMILY_TIER_DIRECT_DETAIL_SLUG: Partial<Record<string, string>> = {
   decide: 'toggle-decide',
   'toggle-block': 'tab-block',
   tab: 'tab-tabs',
+  menu: 'menu-body',
+  sheets: 'sheets-body',
+  verify: 'verify-body',
+  page: 'page-body',
+  'page-shot': 'page-shot-body',
 };
 
 export function familyTierPressHref(

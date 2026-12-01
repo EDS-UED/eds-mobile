@@ -131,6 +131,9 @@ export function SceneAnimationDetailView({ slug }: SceneAnimationDetailViewProps
                   active: nextActive,
                   tone:
                     (next.tone as SceneAnimationCustomizeState['tone'] | undefined) ?? prev.tone,
+                  interaction:
+                    (next.interaction as SceneAnimationCustomizeState['interaction'] | undefined) ??
+                    prev.interaction,
                 }));
               }}
             />

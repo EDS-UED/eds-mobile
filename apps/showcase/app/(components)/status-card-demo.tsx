@@ -1,0 +1,1 @@
+export { ShowcaseStatusCardDemoView as default } from '@/views/components/ShowcaseStatusCardDemoView';

@@ -7,13 +7,15 @@ import type { EgScrollEdgeEffectStyle, GlassBoxClassName } from '@eds/mobile-com
 
 import type { DocCustomizeControl } from '@/data/components';
 
-/** Effect Glass Box 场景 — BlurGlass 预览。 */
+/**
+ * Effect Glass Box 场景 — BlurGlass 预览（`EgGlass`）。
+ * `glass-tabbar-bg` 为 Tab 底衬纯渐变、无 blur — 见 `EgTabBarGlassBg` / Effect 令牌页，不在此列。
+ */
 export const GLASS_BLUR_BOX_OPTIONS: { value: GlassBoxClassName; label: string }[] = [
   { value: 'glass-button-box', label: 'Button Box' },
   { value: 'glass-menu-box', label: 'Menu Box' },
   { value: 'glass-sheets-box', label: 'Sheets Box' },
   { value: 'glass-tabbar-box', label: 'TabBar Box' },
-  { value: 'glass-tabbar-bg', label: 'TabBar BG' },
   { value: 'glass-mask-box', label: 'Mask Box' },
   { value: 'glass-gray-box', label: 'Gray Box' },
 ];

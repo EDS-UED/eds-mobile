@@ -41,5 +41,6 @@ export type EgFieldProps = EgCommonProps & {
   onClear?: () => void;
   onPaste?: () => void;
   onMax?: () => void;
+  secureTextEntry?: boolean;
   style?: ViewStyle;
 };

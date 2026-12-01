@@ -15,6 +15,25 @@ export const showcaseComponentPreviewContentStyle: ViewStyle = {
   justifyContent: 'center',
 };
 
+/**
+ * 仅「预览 / 演示」按钮 — 勿再叠 `minHeight`（详情 `previewContent` 已保底 120px）。
+ */
+export const showcaseLaunchPreviewContentStyle: ViewStyle = {
+  alignSelf: 'stretch',
+  width: '100%',
+  alignItems: 'center',
+  justifyContent: 'center',
+};
+
+/** EgSearch / Toast / StatusCard / NavBar / TabBar — 上 + 浅底按钮；内边距在各自 Preview 分区。 */
+export const showcaseSplitPreviewContentStyle: ViewStyle = {
+  alignSelf: 'stretch',
+  width: '100%',
+  alignItems: 'stretch',
+  justifyContent: 'flex-start',
+  overflow: 'visible',
+};
+
 /** EgSwitch / EgDataList — 左对齐拉伸；居中会把轨宽收成「像 MD」。 */
 export const showcaseTogglePreviewContentStyle: ViewStyle = {
   alignSelf: 'stretch',

@@ -16,7 +16,10 @@ export const componentAnnotationBySlug: Record<string, ShowcaseComponentAnnotati
         'iOS 26+ 常与系统 `UINavigationBar` 叠用：`contentInsetAdjustmentBehavior="automatic"`',
         'Scroll edge 静止 hidden · 滚入 soft 由页面栈/栏联动（非 EgPage 绘制）',
       ],
-      other: ['详情「预览」展示全屏边距；页面转场在 Navigator / `EgEdsAnimaPage` 文档'],
+      motion: [
+        'Customize · `egPageScreenOptions`（`EgEdsAnimaPage`）`direction` / `dragDismiss` · 语义 `EdsSemanticAnima(\'page\')`',
+      ],
+      other: ['预览卡片直达全栈演示浮层（`createEgPageNavigator` + `egPageScreenOptions`）'],
     },
     true,
   ),
@@ -48,7 +51,11 @@ export const componentAnnotationBySlug: Record<string, ShowcaseComponentAnnotati
       style: ['`EdsGlassView` / `EgGlass` blur + liquid tint · 高光/描边 `glass.surface`。'],
       layout: ['圆角 `smoothRadius` · 内容区 padding 由 props `style` 传入。'],
       motion: ['可点宿主包一层时 `glass-press` / `glass-shimmer`。'],
-      platform: ['iOS 26+ 原生 Liquid Glass；Android / ≤25 expo-blur + token。'],
+      platform: [
+        'iOS 26+ 液态盒 `GlassView`（button / menu / tabbar / gray）；Mask 底线由系统 scroll edge，RN 不绘 module 线。',
+        'sheets · mask · `glass-tabbar-bg`（`EgTabBarGlassBg`）各端 RN 同栈。',
+        'Android / iOS ≤25 expo-blur + token。',
+      ],
     },
     true,
   ),
@@ -76,6 +83,15 @@ export const componentAnnotationBySlug: Record<string, ShowcaseComponentAnnotati
       layout: ['档位高度 token · 内容左右 `spacing-5` · actions 贴底。'],
       motion: ['`EdsSemanticAnima(\'slide\')` · 拖拽关闭。'],
       platform: ['顶栏 scroll edge：`EgScrollEdgeEffect` hard（automatic 档解析）'],
+    },
+    true,
+  ),
+  'verify-body': assembleComponentAnnotationDoc(
+    {
+      style: ['环点阵 `status-disable-brand` / 成功 `status-success-mild` · 错误 `status-danger`。'],
+      layout: ['符号区 104 · 内圈 91 · 图标 42 · 输入 `input-xl`。'],
+      motion: ['`EgVerifyRingDots` 追光 · `EgDoneTick` 成功描边动画。'],
+      other: ['详情「预览」→ `verify-demo` · EgPage + `egPageScreenOptions({ direction: \'vertical\' })`。'],
     },
     true,
   ),
@@ -122,6 +138,7 @@ export const componentAnnotationBySlug: Record<string, ShowcaseComponentAnnotati
     {
       style: ['底 `material-card-shallow` · 占位/输入字色同 Input。'],
       layout: ['高 `input-md` · 圆角 `radius-lg` + smooth · 搜索图标槽。'],
+      other: ['预览区上：Customize 态 `EgSearch`；下：「打开交互」→ `search-demo` 底栏 + 键盘位移动效。'],
     },
     true,
   ),

@@ -48,6 +48,16 @@
       "notes": "纯 opacity crossfade · 文案 / Segment · RN EgEdsAnimaFade"
     },
     {
+      "id": "float",
+      "label": "Float",
+      "springRef": "float",
+      "timingRef": "offset-opacity",
+      "cssRecipe": "motion-recipe-float",
+      "semanticClass": "motion-float",
+      "interruptible": true,
+      "notes": "浮入浮出 · spring.float 位移 + scale 0.5↔1；opacity 走 offset-opacity timing"
+    },
+    {
       "id": "deform",
       "label": "Deform",
       "timingRef": "deform-transform",
@@ -188,6 +198,16 @@
           "comment": "180ms · Offset 伴生 opacity"
         },
         {
+          "name": "motion-duration-float",
+          "value": "var(--motion-3)",
+          "comment": "250ms · Float transform（CSS 近似 spring.offset）"
+        },
+        {
+          "name": "motion-duration-float-content",
+          "value": "var(--motion-2)",
+          "comment": "180ms · Float 伴生 opacity"
+        },
+        {
           "name": "motion-duration-menu",
           "value": "var(--motion-6)",
           "comment": "400ms · Menu 容器展开（CSS 近似 spring menu-in）"
@@ -276,15 +296,19 @@
           "value": "opacity var(--motion-duration-offset-content) var(--motion-easing-standard), transform var(--motion-duration-offset) var(--motion-easing-standard)"
         },
         {
+          "name": "motion-recipe-fade",
+          "value": "opacity var(--motion-duration-fade) var(--motion-easing-standard)"
+        },
+        {
+          "name": "motion-recipe-float",
+          "value": "opacity var(--motion-duration-float-content) var(--motion-easing-standard), transform var(--motion-duration-float) var(--motion-easing-page)"
+        },
+        {
           "name": "motion-recipe-sheets",
           "value": "transform var(--motion-duration-sheets) var(--motion-easing-sheets), height var(--motion-duration-sheets) var(--motion-easing-sheets), left var(--motion-duration-sheets) var(--motion-easing-sheets), right var(--motion-duration-sheets) var(--motion-easing-sheets), bottom var(--motion-duration-sheets) var(--motion-easing-sheets), border-radius var(--motion-duration-sheets) var(--motion-easing-sheets)"
         },
         {
           "name": "motion-recipe-menu",
-          "name": "motion-recipe-fade",
-          "value": "opacity var(--motion-duration-fade) var(--motion-easing-standard)"
-        },
-        {
           "value": "transform var(--motion-duration-menu) var(--motion-easing-menu), opacity var(--motion-duration-fade) var(--motion-easing-decelerate)"
         },
         {
@@ -309,6 +333,8 @@
     { "name": "motion-duration-deform-content", "value": "var(--motion-0)" },
     { "name": "motion-duration-offset", "value": "var(--motion-0)" },
     { "name": "motion-duration-offset-content", "value": "var(--motion-0)" },
+    { "name": "motion-duration-float", "value": "var(--motion-0)" },
+    { "name": "motion-duration-float-content", "value": "var(--motion-0)" },
     { "name": "motion-duration-menu", "value": "var(--motion-0)" },
     { "name": "motion-duration-sheets", "value": "var(--motion-0)" },
     { "name": "motion-duration-page", "value": "var(--motion-0)" },

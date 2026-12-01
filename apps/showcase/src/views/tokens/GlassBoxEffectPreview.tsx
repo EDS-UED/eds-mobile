@@ -47,7 +47,12 @@ export function GlassBoxEffectPreview({ className, mode, colors }: GlassBoxEffec
         </View>
       )}
       <View style={[styles.glassPanelShell, { width: previewSize, height: previewSize }]}>
-        <EgGlass box={className} mode={mode} style={glassStyle} />
+        <EgGlass
+          box={className}
+          mode={mode}
+          style={glassStyle}
+          maskModuleDivider={className === 'glass-mask-box'}
+        />
       </View>
     </View>
   );

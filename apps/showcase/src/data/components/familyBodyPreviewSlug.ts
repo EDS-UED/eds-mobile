@@ -23,6 +23,7 @@ export const familyBodyPreviewSlug: Record<string, string> = {
   'divider-body': 'divider',
   'nav-bar-body': 'tab-bar-nav-bar',
   'sheets-body': 'sheets-body',
+  'verify-body': 'verify-body',
   'page-body': 'page-body',
   'page-shot-body': 'page-shot-body',
 };

@@ -84,6 +84,7 @@ function FallbackGlassControl({
   accessibilityLabel,
   haptic,
   pressIntensity,
+  pressDragStretch,
   style,
   contentStyle,
   children,
@@ -107,6 +108,7 @@ function FallbackGlassControl({
       testID={testID}
       accessibilityLabel={accessibilityLabel}
       style={shellLayout === 'component' ? undefined : style}
+      pressDragStretch={pressDragStretch}
     >
       <GlassSurface
         variant={variant}

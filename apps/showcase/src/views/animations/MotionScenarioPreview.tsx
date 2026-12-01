@@ -2,6 +2,7 @@ import { EgMenu, EgEdsAnimaPress, type EgMenuProps } from '@eds/mobile-component
 import {
   DeformDemo,
   FadeTabDemo,
+  FloatBallDemo,
   OffsetSearchDemo,
   PageShotDemo,
   SlideSelectionDemo,
@@ -15,6 +16,7 @@ import { findShowcaseCatalogEntry, mergeCatalogPreviewProps } from '@/data/compo
 import type { MotionScenarioId } from '@/data/animations/motionScenarioCustomize';
 import {
   deformKindOf,
+  floatDirectionOf,
   offsetAxisOf,
   pageDirectionOf,
   type MotionScenarioCustomizeState,
@@ -36,10 +38,12 @@ function PressPreview({
   colors,
   pressIntensity,
   pressScaleDirection,
+  pressDragStretch,
 }: {
   colors: ShowcaseColorMap;
   pressIntensity: MotionScenarioCustomizeState['pressIntensity'];
   pressScaleDirection: MotionScenarioCustomizeState['pressScaleDirection'];
+  pressDragStretch: MotionScenarioCustomizeState['pressDragStretch'];
 }) {
   const [count, setCount] = useState(0);
   const scaleKey =
@@ -57,6 +61,7 @@ function PressPreview({
       <EgEdsAnimaPress
         pressIntensity={pressIntensity}
         pressScaleDirection={pressScaleDirection}
+        pressDragStretch={pressDragStretch}
         onPress={() => setCount((value) => value + 1)}
         style={[styles.tapButton, { backgroundColor: colors.brand as string }]}
       >
@@ -137,6 +142,16 @@ export function MotionScenarioPreview({
           <FadeTabDemo mode="light" />
         </View>
       );
+    case 'float':
+      return (
+        <View style={styles.previewBlock}>
+          <FloatBallDemo
+            key={floatDirectionOf(customize)}
+            mode="light"
+            direction={floatDirectionOf(customize)}
+          />
+        </View>
+      );
     case 'deform':
       return (
         <View style={styles.previewBlock}>
@@ -159,6 +174,7 @@ export function MotionScenarioPreview({
           colors={colors}
           pressIntensity={customize.pressIntensity}
           pressScaleDirection={customize.pressScaleDirection}
+          pressDragStretch={customize.pressDragStretch}
         />
       );
     default:

@@ -14,6 +14,11 @@ function walk(dir) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) {
       walk(path);
+    } else if (entry.name === 'egDoneTick.js') {
+      const target = join(distRoot, relative(srcRoot, path));
+      mkdirSync(dirname(target), { recursive: true });
+      copyFileSync(path, target);
+      count += 1;
     } else if (entry.name.endsWith('.png')) {
       const target = join(distRoot, relative(srcRoot, path));
       mkdirSync(dirname(target), { recursive: true });

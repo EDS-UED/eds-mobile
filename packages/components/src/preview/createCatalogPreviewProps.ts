@@ -259,6 +259,18 @@ export function createCatalogPreviewProps(
     case 'feedback-message':
       return { ...base, tone: 'brand', label: '9' };
 
+    case 'feedback-toast':
+      return { ...base, variant: 'standard', label: '中文English' };
+
+    case 'feedback-status-card':
+      return {
+        ...base,
+        label: '成功',
+        overlay: false,
+        visible: true,
+        dwellDurationMs: 0,
+      };
+
     default:
       if (entry.family === 'icon' || entry.family === 'crypto') {
         return { ...base, size: 'lg' };

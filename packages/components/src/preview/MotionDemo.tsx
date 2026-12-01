@@ -282,6 +282,8 @@ const styles = StyleSheet.create({
 
 export { SlideSelectionDemo } from './SlideSelectionDemo.js';
 export { FadeTabDemo } from './FadeTabDemo.js';
+export { FloatBallDemo } from './FloatBallDemo.js';
+export type { FloatBallDemoDirection } from './FloatBallDemo.js';
 export { DeformDemo } from './DeformDemo.js';
 export type { DeformDemoKind } from './DeformDemo.js';
 export { OffsetSearchDemo } from './OffsetSearchDemo.js';

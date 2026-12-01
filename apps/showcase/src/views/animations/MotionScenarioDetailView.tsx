@@ -8,6 +8,7 @@ import { useShowcaseStackNav } from '@/hooks/useShowcaseStackNav';
 import {
   defaultMotionScenarioCustomizeState,
   mergeDeformMode,
+  mergeFloatDirection,
   mergeOffsetMode,
   mergePageDirection,
   motionScenarioCustomizeControls,
@@ -145,11 +146,16 @@ export function MotionScenarioDetailView({ scenarioId }: MotionScenarioDetailVie
                     pressScaleDirection:
                       (next.pressScaleDirection as MotionScenarioCustomizeState['pressScaleDirection']) ??
                       prev.pressScaleDirection,
+                    pressDragStretch:
+                      typeof next.pressDragStretch === 'boolean'
+                        ? next.pressDragStretch
+                        : prev.pressDragStretch,
                     slidePressScale:
                       typeof next.slidePressScale === 'boolean' ? next.slidePressScale : prev.slidePressScale,
                     slideFollowDrag:
                       typeof next.slideFollowDrag === 'boolean' ? next.slideFollowDrag : prev.slideFollowDrag,
                     ...mergePageDirection(prev, next),
+                    ...mergeFloatDirection(prev, next),
                     ...mergeOffsetMode(prev, next),
                     ...mergeDeformMode(prev, next),
                     pageDragDismiss:

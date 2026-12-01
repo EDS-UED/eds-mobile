@@ -33,6 +33,7 @@ export {
 } from './nativeBlur.js';
 export { getSkiaModule, isSkiaGlassAvailable } from './nativeSkia.js';
 export { resolveGlassVariant, resolveGlassBorderRadius } from './resolveGlassSurfacePresets.js';
+export { shouldUseEgGlassNativeStack } from './resolveEgGlassStack.js';
 export {
   resolveGlassBoxComposition,
   glassBoxViewStyle,

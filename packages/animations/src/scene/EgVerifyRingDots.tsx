@@ -18,14 +18,16 @@ import {
 import { startVerifyRingDotPulse } from './verifyRingDotPulse.js';
 
 export type EgVerifyRingDotsProps = {
-  /** 为 true 时点阵追光；false 时 36 点静止。 */
+  /** 为 true 时点阵追光；false 时点静止。 */
   active?: boolean;
-  /** 外环直径（px）· 默认 74。 */
+  /** 外环直径（px）· 默认 {@link VERIFY_RING_DEFAULT_SIZE}。 */
   ringSize?: number;
   /** 追光色 · `--material-brand-primary`。 */
   color?: string;
   /** 静止态点色 · `--material-brand-tertiary`。 */
   idleColor?: string;
+  /** 静止态点不透明度 · 默认 {@link VERIFY_RING_DOT_IDLE_OPACITY}。 */
+  idleOpacity?: number;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
@@ -36,6 +38,7 @@ function VerifyRingDot({
   radius,
   activeColor,
   idleColor,
+  idleOpacity,
   reduceMotion,
 }: {
   index: number;
@@ -43,18 +46,19 @@ function VerifyRingDot({
   radius: number;
   activeColor: string;
   idleColor: string;
+  idleOpacity: number;
   reduceMotion: boolean;
 }) {
-  const opacity = useSharedValue(VERIFY_RING_DOT_IDLE_OPACITY);
+  const opacity = useSharedValue(idleOpacity);
   const dotColor = active && !reduceMotion ? activeColor : idleColor;
 
   useEffect(() => {
     if (!active || reduceMotion) {
-      opacity.value = withTiming(VERIFY_RING_DOT_IDLE_OPACITY, { duration: 0 });
+      opacity.value = withTiming(idleOpacity, { duration: 0 });
       return;
     }
     opacity.value = startVerifyRingDotPulse(index);
-  }, [active, index, opacity, reduceMotion]);
+  }, [active, idleOpacity, index, opacity, reduceMotion]);
 
   const dotStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
@@ -88,6 +92,7 @@ export function EgVerifyRingDots({
   ringSize = VERIFY_RING_DEFAULT_SIZE,
   color = sceneMaterialBrand(),
   idleColor = color,
+  idleOpacity = VERIFY_RING_DOT_IDLE_OPACITY,
   style,
   testID = 'eg-verify-ring-dots',
 }: EgVerifyRingDotsProps) {
@@ -110,6 +115,7 @@ export function EgVerifyRingDots({
           radius={ringSize}
           activeColor={color}
           idleColor={idleColor}
+          idleOpacity={idleOpacity}
           reduceMotion={reduceMotion ?? false}
         />
       ))}

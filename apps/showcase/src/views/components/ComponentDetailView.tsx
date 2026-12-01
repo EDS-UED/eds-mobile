@@ -12,11 +12,9 @@ import {
 import { switchPreviewRemountSuffix } from '@/data/components/switchCustomizeModel';
 import { toggleMarkPreviewRemountSuffix } from '@/data/components/toggleMarkCustomizeModel';
 import { readTabSegmentCount } from '@/data/components/tabCustomizeModel';
-import { buildPageBodyDemoParams } from '@/data/components/pageBodyDemoParams';
 import { showcaseInfraPreviewDefaults } from '@/data/components/showcaseInfraPreviewDefaults';
-import { SHOWCASE_PAGE_BODY_SLUG } from '@/data/components/showcaseInfraCatalog';
 import type { EgNavBarAction } from '@eds/mobile-components';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,7 +26,6 @@ import type { ShowcaseColorMap } from '@/hooks/useShowcaseColors';
 import { CustomizePanel } from '@/views/shared/CustomizePanel';
 import { CustomizeSlotCardStack } from '@/views/shared/CustomizeSlotCardStack';
 import { DocSection } from '@/views/shared/DocSection';
-import { DocSectionLinkRow } from '@/views/shared/DocSectionLinkRow';
 import { InspectSheet } from '@/views/shared/InspectSheet';
 import { PropsDocCardList } from '@/views/shared/PropsDocCardList';
 import { ShowcaseInspectTarget } from '@/views/shared/ShowcaseInspectTarget';
@@ -43,6 +40,7 @@ import {
   showcaseComponentPreviewContentStyle,
   showcaseDataListPreviewContentStyle,
   showcasePopoverPreviewContentStyle,
+  showcaseSplitPreviewContentStyle,
   showcaseTogglePreviewContentStyle,
 } from '@/views/shared/showcaseComponentPreviewCanvas';
 import { resolveShowcaseComponentAnnotation } from '@/data/components/resolveShowcaseComponentAnnotation';
@@ -54,6 +52,7 @@ function createComponentDetailStyles(
   dataListPreview: boolean,
   togglePreview: boolean,
   popoverPreview: boolean,
+  splitPreview: boolean,
 ) {
   const pageBg = showcasePageBackgroundColor(colors);
   return StyleSheet.create({
@@ -64,11 +63,13 @@ function createComponentDetailStyles(
     },
     previewContent: dataListPreview
       ? showcaseDataListPreviewContentStyle
-      : togglePreview
-        ? showcaseTogglePreviewContentStyle
-        : popoverPreview
-          ? showcasePopoverPreviewContentStyle
-          : showcaseComponentPreviewContentStyle,
+      : splitPreview
+        ? showcaseSplitPreviewContentStyle
+        : togglePreview
+          ? showcaseTogglePreviewContentStyle
+          : popoverPreview
+            ? showcasePopoverPreviewContentStyle
+            : showcaseComponentPreviewContentStyle,
     missing: {
       fontSize: 14,
       color: colors['text-base-secondary'] as string,
@@ -119,8 +120,14 @@ export function ComponentDetailView() {
       c,
       nativeStackNav,
       exportName === 'EgDataList',
-      false,
+      exportName === 'EgTab' || exportName === 'EgToggle' || exportName === 'EgSegmentedControl',
       exportName === 'EgPopovers' || exportName === 'EgLocate',
+      exportName === 'EgSearch' ||
+        exportName === 'EgToast' ||
+        exportName === 'EgStatusCard' ||
+        exportName === 'EgNavBar' ||
+        exportName === 'EgTabBar' ||
+        exportName === 'EgCregisTabBar',
     ),
   );
   const scrollBottomExtra =
@@ -215,8 +222,6 @@ export function ComponentDetailView() {
     return lines;
   }, [customize, measuredLayout]);
 
-  const isPageBody = slug === SHOWCASE_PAGE_BODY_SLUG;
-
   return (
     <ShowcaseStackScreen>
       <Stack.Screen options={stackScreenOptions} />
@@ -235,42 +240,26 @@ export function ComponentDetailView() {
           bottomInsetExtra={scrollBottomExtra}
           style={styles.scrollRoot}
         >
-          {isPageBody ? (
-            <>
-              <DocSection title="预览" cardPadding="none">
-                <DocSectionLinkRow
-                  title="预览"
-                  onPress={() =>
-                    router.push({
-                      pathname: '/(components)/page-body-demo',
-                      params: buildPageBodyDemoParams(customize),
-                    })
-                  }
-                />
-              </DocSection>
-            </>
-          ) : (
-            <DocSection title="预览" previewScreenFrame>
-              <View style={styles.previewContent}>
-                <ShowcaseInspectTarget
-                  inspect={{
-                    label: exportName,
-                    styleLines,
-                    motionLines: ['preset: —', 'scene: —'],
-                  }}
-                  onMeasuredLayout={setMeasuredLayout}
-                >
-                  {PreviewComponent && entry ? (
-                    <PreviewComponent key={previewRemountKey} {...previewProps} />
-                  ) : PreviewComponent ? (
-                    <PreviewComponent testID={slug} {...customize} />
-                  ) : (
-                    <Text style={styles.missing}>No export registered for {exportName}</Text>
-                  )}
-                </ShowcaseInspectTarget>
-              </View>
-            </DocSection>
-          )}
+          <DocSection title="预览" previewScreenFrame>
+            <View style={styles.previewContent}>
+              <ShowcaseInspectTarget
+                inspect={{
+                  label: exportName,
+                  styleLines,
+                  motionLines: ['preset: —', 'scene: —'],
+                }}
+                onMeasuredLayout={setMeasuredLayout}
+              >
+                {PreviewComponent && entry ? (
+                  <PreviewComponent key={previewRemountKey} {...previewProps} />
+                ) : PreviewComponent ? (
+                  <PreviewComponent testID={slug} {...customize} />
+                ) : (
+                  <Text style={styles.missing}>No export registered for {exportName}</Text>
+                )}
+              </ShowcaseInspectTarget>
+            </View>
+          </DocSection>
 
           <DocSection title="定制" egItemGroupFrame>
             {doc?.customizeLayout === 'menu-sections' ? (

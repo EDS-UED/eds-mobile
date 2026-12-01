@@ -26,20 +26,21 @@ const SHARED_VIEW_PROPS: DocPropRow[] = [
 const SCENE_ANIMATION_DOC: Record<SceneAnimationSlug, SceneAnimationDoc> = {
   'verification-ring-dots': {
     importSnippet: "import { EgVerifyRingDots } from '@eds/mobile-animations';",
-    usageSnippet: `<EgVerifyRingDots active ringSize={74} color={brandPrimary} idleColor={brandTertiary} />`,
+    usageSnippet: `<EgVerifyRingDots active ringSize={104} color={brandPrimary} idleColor={brandTertiary} />`,
     propRows: [
       {
         name: 'active',
         type: 'boolean',
         defaultValue: 'false',
         description:
-          '为 true 时 36 点追光（primary）；false 时静止（tertiary · opacity 0.48）。',
+          '为 true 时 48 点追光（primary · 3px）；false 时静止（tertiary · opacity 0.48）。',
       },
       {
         name: 'ringSize',
         type: 'number',
-        defaultValue: '74',
-        description: '外环直径（px）。',
+        defaultValue: '104',
+        description:
+          '外环直径（px）；内圈 91 · symbol 42。等待验证：外点 `status-disable-brand` + 钥匙。验证中：追光 + 品牌浅底。成功：外点 `status-success-mild`，内圈 `status-success-weaken`，`EgDoneTick` `status-success`。定制默认「验证中」。',
       },
       {
         name: 'color',

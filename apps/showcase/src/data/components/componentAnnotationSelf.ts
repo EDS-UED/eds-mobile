@@ -109,6 +109,27 @@ const SELF_BY_SLUG: Record<string, ComponentSelfAnnotationSpec | ((exportName: s
     ],
     layout: ['最小宽 18px；内边距 `spacing-025` × `spacing-1-5`；胶囊 `radius-full`；高度随内容。'],
   },
+  'feedback-toast': {
+    style: [
+      '类型标准：`material-base-primary` + `text-face-primary`；危险：`status-danger` + `text-same-white`。',
+      '字 `typography-body-small-heavy`。',
+    ],
+    layout: [
+      '胶囊 `radius-full`；内边距 `spacing-2` × `spacing-4`。',
+      '最大左右留白 `spacing-10` · 底 `spacing-16`；宽随内容 · 超长换行 · 水平居中。',
+      '显隐 `EdsSemanticAnima(\'float\')` · 默认停留 3s（按住暂停）· 点按 md 放大。',
+    ],
+  },
+  'feedback-status-card': {
+    style: [
+      '背衬 `effect-prompt` + `eds-blur-glass`（expo-blur）；字 `typography-body-large-heavy` · `text-same-white`。',
+      '勾选 `EgDoneTick` · `avatar-lg` · `status-success`（无底色圆）。',
+    ],
+    layout: [
+      '144×144 · `radius-lg`；内边距 `spacing-5`；勾选与文案间距 `spacing-2`。',
+      '显隐 `EdsSemanticAnima(\'float\')` 方向中（scale + opacity）· 默认停留 2s。',
+    ],
+  },
   'tag-color': {
     style: ['色块底 semantic 彩色 · 字 `typography-body-small-heavy` · `text-base-primary`。'],
     layout: ['水平内边距 `spacing-2` · `spacing-3`；胶囊 `radius-full`。'],

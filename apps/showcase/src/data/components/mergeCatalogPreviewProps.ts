@@ -1,10 +1,9 @@
 import { resolveEgSwitchSize } from '@eds/mobile-components';
 import { createCatalogPreviewProps } from '@eds/mobile-components/catalog';
-import type { FigmaComponentEntry } from '@eds/mobile-components/catalog';
+import type { CatalogPreviewProps, FigmaComponentEntry } from '@eds/mobile-components/catalog';
 
 import { applyMenuTriggerPreviewProps } from './applyMenuTriggerPreviewProps.js';
 import { applyTabBarTextPreviewProps } from './tabBarTextCustomizeModel.js';
-import { applyPageBodyPreviewProps } from './pageBodyCustomizeModel.js';
 import { applySwitchPreviewProps } from './switchCustomizeModel.js';
 import { applyToggleMarkPreviewProps } from './toggleMarkCustomizeModel.js';
 import { applyTabSlidePreviewProps } from './tabCustomizeModel.js';
@@ -17,7 +16,7 @@ export function mergeCatalogPreviewProps(
 ) {
   const base = createCatalogPreviewProps(entry, mode);
 
-  const merged = {
+  const merged: CatalogPreviewProps = {
     ...base,
     ...customize,
     testID: base.testID,

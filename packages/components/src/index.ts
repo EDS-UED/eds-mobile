@@ -112,6 +112,13 @@ export { EgTriggerDropdown } from './molecules/dropdown/trigger-dropdown';
 export { EgFormSubmission } from './molecules/feedback/form-submission';
 export { EgStatusCard } from './molecules/feedback/status-card';
 export { EgToast } from './molecules/feedback/toast';
+export type { EgToastProps } from './molecules/feedback/toast';
+export {
+  EG_TOAST_BOTTOM_INSET,
+  EG_TOAST_HORIZONTAL_INSET,
+  EG_TOAST_PAD_H,
+  EG_TOAST_PAD_V,
+} from './molecules/feedback/toast';
 export { EgMessage } from './molecules/feedback/message';
 export type { EgMessageProps, EgMessageTone } from './molecules/feedback/message';
 export { EgStreamer } from './molecules/feedback/streamer';
@@ -361,6 +368,19 @@ export type {
   EgSheetsDetent,
   EgSheetsProps,
 } from './organisms/sheets';
+export {
+  EgVerify,
+  EgVerifySymbolRing,
+  getEgVerifyTypePreset,
+  EG_VERIFY_TYPE_PRESETS,
+} from './organisms/verify';
+export type {
+  EgVerifyProps,
+  EgVerifyState,
+  EgVerifyType,
+  EgVerifySymbolRingProps,
+  EgVerifyTypePreset,
+} from './organisms/verify';
 export {
   EgDataList,
   EgDataListPrimaryRow,

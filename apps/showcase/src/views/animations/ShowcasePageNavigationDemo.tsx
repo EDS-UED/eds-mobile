@@ -187,26 +187,46 @@ function PageScreen({ navigation, route }: NativeStackScreenProps<StackParams, '
 export function ShowcasePageNavigationDemo({
   direction = 'horizontal',
   dragDismiss = true,
+  showTrigger = true,
+  open: openProp,
+  onOpenChange,
 }: {
   direction?: EgPageDirection;
   /** 按住页面拖拽返回；关闭后仅点按返回。 */
   dragDismiss?: boolean;
+  /** 展示内嵌「打开全屏页面」按钮（Animas 场景页）；详情预览由卡片触发时关。 */
+  showTrigger?: boolean;
+  /** 受控打开 motion-page 浮层。 */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const colors = useShowcaseColors();
-  const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
+  const [innerOpen, setInnerOpen] = useState(false);
+  const open = openProp ?? innerOpen;
+  const setOpen = useCallback(
+    (next: boolean) => {
+      if (openProp === undefined) {
+        setInnerOpen(next);
+      }
+      onOpenChange?.(next);
+    },
+    [onOpenChange, openProp],
+  );
+  const close = useCallback(() => setOpen(false), [setOpen]);
   const pageBackground = { backgroundColor: colors.page as string };
 
   return (
-    <View style={styles.root}>
-      <EgEdsAnimaPress
-        onPress={() => setOpen(true)}
-        style={[styles.trigger, { backgroundColor: colors.brand as string }]}
-      >
-        <Text style={[styles.triggerLabel, { color: colors['text-same-white'] as string }]}>
-          打开全屏页面
-        </Text>
-      </EgEdsAnimaPress>
+    <View style={showTrigger ? styles.root : styles.rootHeadless}>
+      {showTrigger ? (
+        <EgEdsAnimaPress
+          onPress={() => setOpen(true)}
+          style={[styles.trigger, { backgroundColor: colors.brand as string }]}
+        >
+          <Text style={[styles.triggerLabel, { color: colors['text-same-white'] as string }]}>
+            打开全屏页面
+          </Text>
+        </EgEdsAnimaPress>
+      ) : null}
 
       <EgEdsAnimaOverlayModal visible={open} onRequestClose={close}>
           <GestureHandlerRootView style={styles.overlayFill}>
@@ -259,6 +279,11 @@ const styles = StyleSheet.create({
   root: {
     alignSelf: 'stretch',
     alignItems: 'center',
+  },
+  rootHeadless: {
+    width: 0,
+    height: 0,
+    overflow: 'hidden',
   },
   fill: {
     flex: 1,

@@ -16,6 +16,7 @@ const REQUIRED_PUBLIC_EG = [
   'EgScrollEdgeEffect',
   'EgMenu',
   'EgSheets',
+  'EgVerify',
   'EgSymbol',
   'EgDataList',
   'EgItem',

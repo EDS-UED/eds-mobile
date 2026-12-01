@@ -12,7 +12,11 @@ import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { edsTokenFont } from '@/views/shared/resolveEdsTheme';
 
 import { useShowcaseColors } from '@/hooks/useShowcaseColors';
-import { ShowcaseCardRow } from '@/views/shared/ShowcaseCardRow';
+import {
+  ShowcasePreviewLaunchBlock,
+  ShowcasePreviewSplitHost,
+  ShowcasePreviewSplitUpper,
+} from '@/views/shared/ShowcasePreviewSplitLayout';
 import { showcaseTheme } from '@/views/shared/showcaseTheme';
 import { GlassBoxPreviewBackdropGradient } from '@/views/tokens/glassBoxPreviewBackdrop';
 import { GLASS_BOX_BACKDROP_ORB_PX } from '@/views/tokens/glassBoxPreviewMetrics';
@@ -33,7 +37,7 @@ type ShowcaseTabBarPreviewProps = {
 };
 
 /**
- * 组件详情 — 卡片内为 Figma 对照（RN · pill + glass）；真实平台栈见「全屏演示」（同 NavBar）。
+ * 组件详情 — 卡片内为 Figma 对照（RN · pill + glass）；真实平台栈见「打开交互」。
  */
 export function ShowcaseTabBarPreview({
   mode = 'light',
@@ -78,11 +82,15 @@ export function ShowcaseTabBarPreview({
     });
 
   const nativeTabBarHint =
-    'iOS 26+ 底部使用系统 NativeTabs（滑动选中由系统 Tab 条负责）。卡片内不绘制 RN 浮条 · 见「全屏演示」。';
+    'iOS 26+ 底部使用系统 NativeTabs（滑动选中由系统 Tab 条负责）。卡片内不绘制 RN 浮条 · 见「打开交互」。';
+
+  const hint = shouldUseEgTabBarNativeStack()
+    ? 'egNavBarNativeStackOptions + EgTabBarNativeView（EgNavBar / EgTabBar 原生栈）'
+    : `EgNavBar + ${variant === 'cregis' ? 'EgCregisTabBar' : 'EgTabBar'}（RN）`;
 
   return (
-    <View style={[styles.host, { width: railWidth, alignSelf: 'stretch' }]}>
-      <View style={styles.stageWrap} testID={testID}>
+    <ShowcasePreviewSplitHost style={{ width: railWidth, alignSelf: 'stretch' }} testID={testID}>
+      <ShowcasePreviewSplitUpper>
         {shouldUseEgTabBarNativeStack() ? (
           <Text
             style={[
@@ -94,44 +102,31 @@ export function ShowcaseTabBarPreview({
           </Text>
         ) : (
           <GlassBlurScope>
-            {variant === 'cregis' ? (
-              <EgCregisTabBar
-                {...barProps}
-                items={CREGIS_TAB_BAR_ITEMS}
-                testID={testID ?? 'tab-bar-cregis'}
-              />
-            ) : (
-              <EgTabBar {...barProps} testID={testID ?? 'tab-bar-base'} />
-            )}
+            <View style={styles.stageWrap}>
+              {variant === 'cregis' ? (
+                <EgCregisTabBar
+                  {...barProps}
+                  items={CREGIS_TAB_BAR_ITEMS}
+                  testID={testID ?? 'tab-bar-cregis'}
+                />
+              ) : (
+                <EgTabBar {...barProps} testID={testID ?? 'tab-bar-base'} />
+              )}
+            </View>
           </GlassBlurScope>
         )}
-      </View>
-      <ShowcaseCardRow
-        title="全屏演示"
-        hint={
-          shouldUseEgTabBarNativeStack()
-            ? 'egNavBarNativeStackOptions + EgTabBarNativeView（EgNavBar / EgTabBar 原生栈）'
-            : `EgNavBar + ${variant === 'cregis' ? 'EgCregisTabBar' : 'EgTabBar'}（RN）`
-        }
-        onPress={openFullScreenDemo}
-      />
-    </View>
+      </ShowcasePreviewSplitUpper>
+      <ShowcasePreviewLaunchBlock title="打开交互" hint={hint} onPress={openFullScreenDemo} />
+    </ShowcasePreviewSplitHost>
   );
 }
 
 const styles = StyleSheet.create({
-  host: {
-    gap: showcaseTheme.layout.cardGap,
-  },
   stageWrap: {
     alignItems: 'stretch',
-    paddingTop: Math.max(showcaseTheme.layout.cardPaddingVertical, GLASS_BOX_BACKDROP_ORB_PX * 0.22),
-    paddingBottom: Math.max(
-      showcaseTheme.layout.cardPaddingVertical,
-      GLASS_BOX_BACKDROP_ORB_PX * 0.22,
-    ),
+    minHeight: GLASS_BOX_BACKDROP_ORB_PX,
+    justifyContent: 'center',
     overflow: 'visible',
-    minHeight: GLASS_BOX_BACKDROP_ORB_PX + showcaseTheme.layout.cardPaddingVertical * 2,
   },
   previewBackdrop: {
     ...StyleSheet.absoluteFill,

@@ -1,0 +1,1 @@
+export { ShowcaseVerifyDemoView as default } from '@/views/components/ShowcaseVerifyDemoView';

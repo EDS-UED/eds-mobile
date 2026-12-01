@@ -36,7 +36,9 @@ export const COLOR_SEMANTIC_GROUPS = COLOR_SEMANTIC_SHOWCASE_GROUPS;
 export const COLOR_SEMANTIC_TOKEN_NAMES = colorSemanticSpec.tokens.map((token) => token.name);
 
 export type ColorTheme = 'light' | 'dark';
-export type ColorTokenLayer = 'base' | 'semantic' | 'hue' | 'chart' | 'tag';
+import type { TokenLayer } from './tokenCatalogTypes';
+
+export type ColorTokenLayer = Extract<TokenLayer, 'base' | 'semantic' | 'hue' | 'chart' | 'tag'>;
 
 export type ColorTokenEntry = {
   name: string;

@@ -18,6 +18,8 @@ export const SHOWCASE_MENU_BODY_SLUG = 'menu-body';
 
 export const SHOWCASE_SHEETS_BODY_SLUG = 'sheets-body';
 
+export const SHOWCASE_VERIFY_BODY_SLUG = 'verify-body';
+
 export const SHOWCASE_DATA_LIST_BODY_SLUG = 'data-list-body';
 
 export const SHOWCASE_ITEM_BODY_SLUG = 'item-body';
@@ -79,6 +81,16 @@ export const SHOWCASE_INFRA_CATALOG: ShowcaseInfraEntry[] = [
     tier: 'organisms',
     family: 'sheets',
     slug: SHOWCASE_SHEETS_BODY_SLUG,
+    figmaPage: INFRA_PAGE,
+    kind: 'component',
+  },
+  {
+    figmaName: 'Verify',
+    showcaseLabel: 'Security Verify · 环点阵 + 五种验证方式',
+    exportName: 'EgVerify',
+    tier: 'organisms',
+    family: 'verify',
+    slug: SHOWCASE_VERIFY_BODY_SLUG,
     figmaPage: INFRA_PAGE,
     kind: 'component',
   },
@@ -204,7 +216,7 @@ export const SHOWCASE_INFRA_CATALOG: ShowcaseInfraEntry[] = [
   },
   {
     figmaName: 'EgPage',
-    showcaseLabel: '页面本体 · spacing-5 边距 · motion-page',
+    showcaseLabel: '页面本体 · spacing-5 边距 · egPageScreenOptions',
     exportName: 'EgPage',
     tier: 'templates',
     family: 'page',
@@ -214,7 +226,7 @@ export const SHOWCASE_INFRA_CATALOG: ShowcaseInfraEntry[] = [
   },
   {
     figmaName: 'EgPageShot',
-    showcaseLabel: '弹层页面 · motion-page-shot',
+    showcaseLabel: '弹层页面 · EgEdsAnimaPageShot',
     exportName: 'EgPageShot',
     tier: 'templates',
     family: 'page-shot',

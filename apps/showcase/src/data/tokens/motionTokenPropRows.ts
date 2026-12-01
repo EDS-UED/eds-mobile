@@ -12,6 +12,7 @@ type MotionScenario =
   | 'slide'
   | 'layout-content'
   | 'fade'
+  | 'float'
   | 'deform'
   | 'offset'
   | 'menu'
@@ -26,6 +27,7 @@ const RECIPE_SCENARIO: Record<string, MotionScenario> = {
   drag: 'slide',
   'layout-content': 'layout-content',
   fade: 'fade',
+  float: 'float',
   deform: 'deform',
   offset: 'offset',
   menu: 'menu',
@@ -81,6 +83,13 @@ export const SCENARIO_PROPS: Record<MotionScenario, DocPropRow[]> = {
     row('EgEdsAnimaFade', '组件', '—', '纯 opacity crossfade'),
     row('contentKey', 'string', '—', '内容标识'),
     row('children', 'ReactNode', '—', '当前内容'),
+  ],
+  float: [
+    row("EdsSemanticAnima('float')", '函数', '—', '浮入浮出：spring.float · 位移 + scale 0.5↔1 · opacity timing'),
+    row('springConfig', 'SpringConfig', 'float', '位移与 scale 落点（含离场回弹）'),
+    row('scaleOrigin', 'number', 'scale-float-origin（0.5）', '浮入起 / 浮出终的整体缩放'),
+    row('opacity timing', 'TimingConfig', 'offset-opacity', '伴生透明度 · ios-offset-opacity'),
+    row('direction', "'up' | 'down' | 'left' | 'right'", "'up'", '隐藏时相对落点的偏移方向'),
   ],
   deform: [
     row("EdsSemanticAnima('deform')", '函数', '—', '形变 timing：宽高、圆角、内容 opacity'),

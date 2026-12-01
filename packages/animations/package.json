@@ -12,6 +12,12 @@
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./scene": {
+      "react-native": "./src/scene/index.ts",
+      "import": "./dist/scene/index.js",
+      "types": "./dist/scene/index.d.ts",
+      "default": "./dist/scene/index.js"
     }
   },
   "scripts": {

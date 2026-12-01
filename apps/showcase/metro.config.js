@@ -8,6 +8,7 @@ const workspaceRoot = path.resolve(projectRoot, '../..');
 const componentsSrcEntry = path.resolve(workspaceRoot, 'packages/components/src/index.ts');
 const componentsGlassEntry = path.resolve(workspaceRoot, 'packages/components/src/atoms/glass/index.ts');
 const animationsSrcEntry = path.resolve(workspaceRoot, 'packages/animations/src/index.ts');
+const animationsSceneEntry = path.resolve(workspaceRoot, 'packages/animations/src/scene/index.ts');
 const tokensThemeEntry = path.resolve(workspaceRoot, 'packages/tokens/dist/js/theme.js');
 const tokensFontsEntry = path.resolve(workspaceRoot, 'packages/tokens/dist/js/fonts-native.js');
 const tokensMotionCatalogEntry = path.resolve(
@@ -98,6 +99,9 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   }
   if (moduleName === '@eds/mobile-animations') {
     return { type: 'sourceFile', filePath: animationsSrcEntry };
+  }
+  if (moduleName === '@eds/mobile-animations/scene') {
+    return { type: 'sourceFile', filePath: animationsSceneEntry };
   }
   if (moduleName === '@eds/mobile-tokens/theme') {
     return { type: 'sourceFile', filePath: tokensThemeEntry };

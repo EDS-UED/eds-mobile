@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react';
+import { useCallback, useRef, type ReactNode } from 'react';
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 import type { MotionPressIntensity, MotionPressScaleDirection } from '../themeScalars.js';
 import { useMotionPressScale, type MotionPressRecipe } from '../useMotionPressScale.js';
+import { useMotionPressDragStretch } from './useMotionPressDragStretch.js';
+
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export type EgEdsAnimaPressProps = {
@@ -23,6 +25,16 @@ export type EgEdsAnimaPressProps = {
   pressRecipe?: MotionPressRecipe;
   /** 关闭 scale，仅保留 `pressed` 态（链接等文案反馈）。 @default true */
   enablePressScale?: boolean;
+  /**
+   * 按住后手指划出仍保持 `pressed` / scale，直至抬手（Responder 跟踪整段触摸）。
+   * @default true
+   */
+  retainPressUntilTouchEnd?: boolean;
+  /**
+   * 按住并拖拽时全向橡皮筋形变（与 EgMenu 拉伸独立 · 复用同类 ratio / release spring）。
+   * @default false
+   */
+  pressDragStretch?: boolean;
 };
 
 function resolveStaticStyle(
@@ -47,6 +59,8 @@ export function EgEdsAnimaPress({
   pressScaleDirection = 'up',
   pressRecipe = 'tap',
   enablePressScale = true,
+  retainPressUntilTouchEnd = true,
+  pressDragStretch = false,
 }: EgEdsAnimaPressProps) {
   const { animatedStyle, onPressIn: scalePressIn, onPressOut: scalePressOut, pressing } =
     useMotionPressScale({
@@ -55,18 +69,119 @@ export function EgEdsAnimaPress({
       pressScaleDirection,
       enabled: enablePressScale,
     });
+  const {
+    stretchAnimatedStyle,
+    onLayout: onStretchLayout,
+    onStretchBegin,
+    onStretchMove,
+    onStretchEnd,
+  } = useMotionPressDragStretch({ enabled: pressDragStretch });
+  const touchActiveRef = useRef(false);
+  const touchOriginRef = useRef({ x: 0, y: 0 });
 
-  const handlePressIn = () => {
-    scalePressIn();
-    onPressIn?.();
-  };
+  const beginPress = useCallback(
+    (event?: { nativeEvent: { pageX: number; pageY: number } }) => {
+      if (disabled || touchActiveRef.current) {
+        return;
+      }
+      if (event) {
+        touchOriginRef.current = { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY };
+      }
+      touchActiveRef.current = true;
+      scalePressIn();
+      onStretchBegin();
+      onPressIn?.();
+    },
+    [disabled, onPressIn, onStretchBegin, scalePressIn],
+  );
 
-  const handlePressOut = () => {
+  const endPress = useCallback(() => {
+    if (!touchActiveRef.current) {
+      return;
+    }
+    touchActiveRef.current = false;
     scalePressOut();
+    onStretchEnd();
     onPressOut?.();
-  };
+  }, [onPressOut, onStretchEnd, scalePressOut]);
+
+  const handlePressOutLegacy = useCallback(() => {
+    endPress();
+  }, [endPress]);
+
+  const handlePressInLegacy = useCallback(() => {
+    beginPress();
+  }, [beginPress]);
+
+  const handleResponderRelease = useCallback(() => {
+    endPress();
+    if (!disabled) {
+      onPress?.();
+    }
+  }, [disabled, endPress, onPress]);
+
+  const handleResponderGrant = useCallback(
+    (event: { nativeEvent: { pageX: number; pageY: number } }) => {
+      beginPress(event);
+    },
+    [beginPress],
+  );
+
+  const handleResponderMove = useCallback(
+    (event: { nativeEvent: { pageX: number; pageY: number } }) => {
+      if (!touchActiveRef.current || !pressDragStretch) {
+        return;
+      }
+      const { pageX, pageY } = event.nativeEvent;
+      const origin = touchOriginRef.current;
+      onStretchMove(pageX - origin.x, pageY - origin.y);
+    },
+    [onStretchMove, pressDragStretch],
+  );
+
+  const handleResponderTerminationRequest = useCallback(() => {
+    return !touchActiveRef.current;
+  }, []);
 
   const staticStyle = resolveStaticStyle(style, pressing);
+  const body =
+    typeof children === 'function' ? children({ pressed: pressing }) : children;
+  const useResponder = retainPressUntilTouchEnd || pressDragStretch;
+
+  const container = (
+    <Animated.View style={[staticStyle, animatedStyle]} onLayout={pressDragStretch ? onStretchLayout : undefined}>
+      {body}
+    </Animated.View>
+  );
+
+  const shell =
+    pressDragStretch ? (
+      <Animated.View style={stretchAnimatedStyle}>{container}</Animated.View>
+    ) : (
+      container
+    );
+
+  if (useResponder) {
+    return (
+      <Animated.View
+        collapsable={false}
+        testID={testID}
+        accessibilityLabel={accessibilityLabel}
+        accessibilityRole={accessibilityRole}
+        accessibilityState={{ disabled: disabled === true }}
+        onStartShouldSetResponder={() => !disabled}
+        onMoveShouldSetResponder={() => touchActiveRef.current}
+        onMoveShouldSetResponderCapture={() => touchActiveRef.current}
+        onResponderTerminationRequest={handleResponderTerminationRequest}
+        onResponderGrant={handleResponderGrant}
+        onResponderMove={handleResponderMove}
+        onResponderRelease={handleResponderRelease}
+        onResponderTerminate={endPress}
+      >
+        {shell}
+      </Animated.View>
+    );
+  }
 
   return (
     <AnimatedPressable
@@ -75,11 +190,10 @@ export function EgEdsAnimaPress({
       accessibilityRole={accessibilityRole}
       disabled={disabled}
       onPress={onPress}
-      onPressIn={handlePressIn}
-      onPressOut={handlePressOut}
-      style={[staticStyle, animatedStyle]}
+      onPressIn={handlePressInLegacy}
+      onPressOut={handlePressOutLegacy}
     >
-      {typeof children === 'function' ? children({ pressed: pressing }) : children}
+      {shell}
     </AnimatedPressable>
   );
 }

@@ -1,0 +1,1 @@
+export { ShowcaseToastDemoView as default } from '@/views/components/ShowcaseToastDemoView';

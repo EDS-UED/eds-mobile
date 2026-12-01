@@ -16,5 +16,8 @@ export function showcaseInfraPreviewDefaults(slug: string): Record<string, unkno
   if (slug === SHOWCASE_SCROLL_EDGE_EG_SLUG) {
     return defaultScrollEdgeCustomizeState();
   }
+  if (slug === SHOWCASE_PAGE_BODY_SLUG) {
+    return { ...pageBodyCustomizeDefaults };
+  }
   return undefined;
 }

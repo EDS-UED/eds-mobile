@@ -6,6 +6,7 @@ export type MotionScenarioId =
   | 'slide'
   | 'layout-content'
   | 'fade'
+  | 'float'
   | 'deform'
   | 'offset'
   | 'menu'
@@ -16,6 +17,8 @@ export type MotionScenarioId =
 export type MotionScenarioCustomizeState = {
   pressIntensity: 'xs' | 'sm' | 'md' | 'lg';
   pressScaleDirection: 'up' | 'down';
+  /** 点按按住全向橡皮筋变形 · 默认关。 */
+  pressDragStretch: boolean;
   slidePressScale: boolean;
   slideFollowDrag: boolean;
   pageHorizontal: boolean;
@@ -28,12 +31,18 @@ export type MotionScenarioCustomizeState = {
   deformLength: boolean;
   deformShape: boolean;
   deformSwap: boolean;
+  floatUp: boolean;
+  floatDown: boolean;
+  floatLeft: boolean;
+  floatRight: boolean;
+  floatCenter: boolean;
 };
 
 export function defaultMotionScenarioCustomizeState(): MotionScenarioCustomizeState {
   return {
     pressIntensity: 'sm',
     pressScaleDirection: 'up',
+    pressDragStretch: false,
     slidePressScale: true,
     slideFollowDrag: true,
     pageHorizontal: true,
@@ -46,6 +55,11 @@ export function defaultMotionScenarioCustomizeState(): MotionScenarioCustomizeSt
     deformLength: true,
     deformShape: false,
     deformSwap: false,
+    floatUp: true,
+    floatDown: false,
+    floatLeft: false,
+    floatRight: false,
+    floatCenter: false,
   };
 }
 
@@ -129,6 +143,35 @@ export function pageDirectionOf(
   return state.pageHorizontalReverse ? 'horizontal-reverse' : 'horizontal';
 }
 
+const FLOAT_DIRECTION_KEYS = ['floatUp', 'floatDown', 'floatLeft', 'floatRight', 'floatCenter'] as const;
+type FloatDirectionKey = (typeof FLOAT_DIRECTION_KEYS)[number];
+
+export function mergeFloatDirection(
+  prev: MotionScenarioCustomizeState,
+  next: Record<string, unknown>,
+): Pick<MotionScenarioCustomizeState, FloatDirectionKey> {
+  const pick = (active: FloatDirectionKey) =>
+    Object.fromEntries(FLOAT_DIRECTION_KEYS.map((key) => [key, key === active])) as Pick<
+      MotionScenarioCustomizeState,
+      FloatDirectionKey
+    >;
+  const turnedOn = FLOAT_DIRECTION_KEYS.find((key) => next[key] === true && !prev[key]);
+  if (turnedOn) return pick(turnedOn);
+  const turnedOff = FLOAT_DIRECTION_KEYS.find((key) => next[key] === false && prev[key]);
+  if (turnedOff) return pick('floatUp');
+  return pick(FLOAT_DIRECTION_KEYS.find((key) => prev[key]) ?? 'floatUp');
+}
+
+export type FloatScenarioDirection = 'up' | 'down' | 'left' | 'right' | 'center';
+
+export function floatDirectionOf(state: MotionScenarioCustomizeState): FloatScenarioDirection {
+  if (state.floatCenter) return 'center';
+  if (state.floatDown) return 'down';
+  if (state.floatLeft) return 'left';
+  if (state.floatRight) return 'right';
+  return 'up';
+}
+
 export function motionScenarioCustomizeControls(scenario: MotionScenarioId): DocCustomizeControl[] {
   if (scenario === 'slide') {
     return [
@@ -138,29 +181,7 @@ export function motionScenarioCustomizeControls(scenario: MotionScenarioId): Doc
   }
 
   if (scenario === 'page') {
-    return [
-      { kind: 'heading', key: 'pageDirectionHeading', label: '方向' },
-      {
-        kind: 'boolean',
-        key: 'pageHorizontal',
-        label: '左右',
-        exclusiveKeys: ['pageHorizontalReverse', 'pageVertical'],
-      },
-      {
-        kind: 'boolean',
-        key: 'pageHorizontalReverse',
-        label: '右左',
-        exclusiveKeys: ['pageHorizontal', 'pageVertical'],
-      },
-      {
-        kind: 'boolean',
-        key: 'pageVertical',
-        label: '上下',
-        exclusiveKeys: ['pageHorizontal', 'pageHorizontalReverse'],
-      },
-      { kind: 'heading', key: 'pageGestureHeading', label: '手势' },
-      { kind: 'boolean', key: 'pageDragDismiss', label: '拖拽关闭' },
-    ];
+    return [];
   }
 
   if (scenario === 'press') {
@@ -180,6 +201,7 @@ export function motionScenarioCustomizeControls(scenario: MotionScenarioId): Doc
           { label: '缩小', value: 'down' },
         ],
       },
+      { kind: 'boolean', key: 'pressDragStretch', label: '橡皮筋', row: 0 },
     ];
   }
 
@@ -203,6 +225,42 @@ export function motionScenarioCustomizeControls(scenario: MotionScenarioId): Doc
         key: 'deformSwap',
         label: '元素',
         exclusiveKeys: ['deformLength', 'deformShape'],
+      },
+    ];
+  }
+
+  if (scenario === 'float') {
+    return [
+      { kind: 'heading', key: 'floatDirectionHeading', label: '方向' },
+      {
+        kind: 'boolean',
+        key: 'floatUp',
+        label: '上',
+        exclusiveKeys: ['floatDown', 'floatLeft', 'floatRight', 'floatCenter'],
+      },
+      {
+        kind: 'boolean',
+        key: 'floatDown',
+        label: '下',
+        exclusiveKeys: ['floatUp', 'floatLeft', 'floatRight', 'floatCenter'],
+      },
+      {
+        kind: 'boolean',
+        key: 'floatLeft',
+        label: '左',
+        exclusiveKeys: ['floatUp', 'floatDown', 'floatRight', 'floatCenter'],
+      },
+      {
+        kind: 'boolean',
+        key: 'floatRight',
+        label: '右',
+        exclusiveKeys: ['floatUp', 'floatDown', 'floatLeft', 'floatCenter'],
+      },
+      {
+        kind: 'boolean',
+        key: 'floatCenter',
+        label: '中',
+        exclusiveKeys: ['floatUp', 'floatDown', 'floatLeft', 'floatRight'],
       },
     ];
   }

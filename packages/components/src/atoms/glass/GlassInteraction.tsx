@@ -1,19 +1,10 @@
 import { useCallback, type ReactNode } from 'react';
-import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated';
-import { motionGlassPressScale } from '../../shared/themeScalars.js';
-import {
-  glassPressScaleInSpringConfig,
-  pressScaleOutSpringConfig,
-} from '../../shared/pressScaleSpring.js';
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { EgEdsAnimaPress } from '../../shared/motion/EgEdsAnimaPress.js';
 import { triggerGlassPressHaptic } from './glassPressHaptic.js';
 import type { GlassInteractionProps } from './types.js';
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
+/** 玻璃控件点按 — 复用 `EgEdsAnimaPress`（glass recipe · 跟手至抬手）。 */
 export function GlassInteraction({
   press = true,
   pressIntensity = 'sm',
@@ -28,46 +19,33 @@ export function GlassInteraction({
   testID,
   accessibilityLabel,
   style,
+  pressDragStretch = false,
   children,
 }: GlassInteractionProps) {
-  const scale = useSharedValue(1);
-
-  const animatedStyle = useAnimatedStyle(
-    () => ({
-      transform: [{ scale: scale.value }],
-    }),
-    [scale],
-  );
-
   const handlePressIn = useCallback(() => {
-    if (press) {
-      scale.value = withSpring(motionGlassPressScale(pressIntensity), glassPressScaleInSpringConfig);
-    }
     if (haptic) {
       triggerGlassPressHaptic();
     }
     onPressIn?.();
-  }, [haptic, onPressIn, press, pressIntensity, scale]);
-
-  const handlePressOut = useCallback(() => {
-    if (press) {
-      scale.value = withSpring(1, pressScaleOutSpringConfig);
-    }
-    onPressOut?.();
-  }, [onPressOut, press, scale]);
+  }, [haptic, onPressIn]);
 
   return (
-    <AnimatedPressable
+    <EgEdsAnimaPress
       testID={testID}
       accessibilityLabel={accessibilityLabel}
-      accessibilityRole="button"
       disabled={disabled}
       onPress={onPress}
       onPressIn={handlePressIn}
-      onPressOut={handlePressOut}
-      style={[StyleSheet.flatten(style), animatedStyle] as StyleProp<ViewStyle>}
+      onPressOut={onPressOut}
+      style={StyleSheet.flatten(style) as StyleProp<ViewStyle>}
+      pressRecipe="glass"
+      pressIntensity={pressIntensity}
+      pressScaleDirection="up"
+      enablePressScale={press}
+      retainPressUntilTouchEnd
+      pressDragStretch={pressDragStretch}
     >
       {children as ReactNode}
-    </AnimatedPressable>
+    </EgEdsAnimaPress>
   );
 }

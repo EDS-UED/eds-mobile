@@ -163,7 +163,8 @@ function EgNavBarLayoutSlot({
 /**
  * RN 顶栏 ScrollEdge — 显式 `scrollEdgeEffect` 尊重业务；未传时由 `background` / 宿主决定：
  * - `hidden` → 不绘
- * - `auto` 滚入栏下 → `soft`（页面 · 无分割线）· 静止 `hidden`
+ * - `auto` + `scrollOffset`（`scrollDriven`）滚入栏下 → `hard`（module 底线 · 显隐仅 opacity）
+ * - `auto` + `contentUnder`（无列表偏移）→ `soft` · 静止 `hidden`
  * - Sheet `overlay` · `visible` → `hard`
  */
 function resolveRnScrollEdgeStyle(
@@ -171,6 +172,7 @@ function resolveRnScrollEdgeStyle(
   scrollEdgeEffect: EgNavBarProps['scrollEdgeEffect'],
   chromeContext: NonNullable<EgNavBarProps['chromeContext']>,
   contentUnderNav: boolean,
+  scrollDriven: boolean,
 ): EgScrollEdgeEffectStyle {
   const container = chromeContext === 'overlay' ? 'sheet' : 'page';
   if (scrollEdgeEffect) {
@@ -184,7 +186,9 @@ function resolveRnScrollEdgeStyle(
     return 'hard';
   }
   if (background === 'auto') {
-    return contentUnderNav ? 'soft' : 'hidden';
+    if (!contentUnderNav) return 'hidden';
+    if (scrollDriven) return 'hard';
+    return 'soft';
   }
   return 'hard';
 }
@@ -277,6 +281,7 @@ export function EgNavBarRn(props: EgNavBarProps) {
     scrollEdgeEffect,
     chromeContext,
     resolvedUnderNav,
+    scrollDriven,
   );
 
   const backgroundStyle = useAnimatedStyle(() => {

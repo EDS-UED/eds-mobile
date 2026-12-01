@@ -20,6 +20,7 @@ import {
   resolveGlassBoxComposition,
   type GlassBoxClassName,
 } from './resolveGlassBox.js';
+import { isIos26OrLater } from '../../shared/iosVersion.js';
 import { getThemeColors, type ThemeMode } from '../../theme/index.js';
 import {
   isAndroidSmoothCornerAvailable,
@@ -27,6 +28,8 @@ import {
 } from '../../shared/smoothCorner/SmoothCornerView.js';
 import { rnColorFromHex } from './glassBoxRnStyle.js';
 import { useGlassMaskNativeEdge } from './GlassMaskScrollEdge.js';
+import { getNativeGlassView } from './nativeLiquidGlass.js';
+import { shouldUseEgGlassNativeStack } from './resolveEgGlassStack.js';
 
 /** Sheets 卡片 · Effect `glass-sheets-box`（`radius-2xl` · `box-flotation` · shallow 阴影）。 */
 export const EG_GLASS_SHEETS_BOX = 'glass-sheets-box' as const satisfies GlassBoxClassName;
@@ -43,18 +46,21 @@ export type EgGlassProps = {
   previewBackdrop?: ReactNode;
   children?: ReactNode;
   testID?: string;
-  /** `glass-mask-box` 底部分割线 — scroll edge `hard` 时由宿主传入 `true`。 */
+  /** `glass-mask-box` module 底线 — 仅 Android · iOS ≤25 RN 遮罩（hard）；iOS 26+ 由系统 scroll edge 承载。 */
   maskModuleDivider?: boolean;
   /**
    * iOS 26+ 处于 `GlassMaskScrollEdgeScope` 时默认不绘 RN `glass-mask-box`。
    * 设为 `true` 仍绘制 `eds-blur-glass`（如 EgSheets 拖拽条）。
    */
   forceBackdropBlur?: boolean;
+  /** 覆盖组合层圆角（如 Toast 胶囊 `radius-full`）。 */
+  borderRadiusOverride?: number;
 };
 
 /**
- * Effect Glass Box 毛玻璃兜底 — expo-blur + token 填色 / overlay + `boxShadow`（与 dist/css/effect 同栈，双端一致）。
- * 仅供 Android · iOS ≤25 的 RN 实现；iOS 26+ 由各 Eg* 整体切系统原生，不经本组件。
+ * Effect Glass Box — **iOS 26+** 液态玻璃盒（`GlassView` · button / menu / tabbar / gray）；
+ * **Android · iOS ≤25** · **`glass-sheets-box`** 各端 expo-blur + token 叠色 / `boxShadow`。
+ * `glass-mask-box` scroll edge · `glass-tabbar-bg` 仅 RN。
  *
  * ## `glass-mask-box`（置顶遮罩 · Mask Box）
  *
@@ -81,6 +87,7 @@ export function EgGlass({
   testID,
   maskModuleDivider = false,
   forceBackdropBlur = false,
+  borderRadiusOverride,
 }: EgGlassProps) {
   const composition = useMemo(() => resolveGlassBoxComposition(box, mode), [box, mode]);
   const colors = getThemeColors(mode);
@@ -88,7 +95,8 @@ export function EgGlass({
 
   const maskBox = box === 'glass-mask-box';
   const nativeMaskEdge = useGlassMaskNativeEdge();
-  const radiusStyle = glassBoxRadiusStyle(box, composition.borderRadius);
+  const compositionRadius = borderRadiusOverride ?? composition.borderRadius;
+  const radiusStyle = glassBoxRadiusStyle(box, compositionRadius);
   const borderWidth = maskBox ? 0 : (composition.border?.width ?? 0);
   const baseRadius =
     typeof radiusStyle.borderRadius === 'number' ? radiusStyle.borderRadius : 0;
@@ -118,6 +126,38 @@ export function EgGlass({
   if (maskBox && nativeMaskEdge && !forceBackdropBlur) {
     return (
       <View style={StyleSheet.flatten([styles.shadowHost, style])} testID={testID}>
+        {children}
+      </View>
+    );
+  }
+
+  const useNativeLiquid = shouldUseEgGlassNativeStack(box);
+  const NativeGlassView = useNativeLiquid ? getNativeGlassView() : null;
+
+  if (useNativeLiquid && NativeGlassView) {
+    const nativeGlassStyle: ViewStyle = {
+      ...StyleSheet.absoluteFill,
+      ...cornerStyle,
+    };
+
+    return (
+      <View
+        style={StyleSheet.flatten([styles.shadowHost, shadowHostStyle, style])}
+        onLayout={onLayout}
+        testID={testID}
+      >
+        {previewBackdrop ? (
+          <View pointerEvents="none" style={styles.previewBackdrop}>
+            {previewBackdrop}
+          </View>
+        ) : null}
+        <NativeGlassView
+          pointerEvents="none"
+          isInteractive={false}
+          glassEffectStyle="regular"
+          colorScheme={mode === 'dark' ? 'dark' : 'light'}
+          style={nativeGlassStyle}
+        />
         {children}
       </View>
     );
@@ -156,12 +196,12 @@ export function EgGlass({
         <GlassBoxEffectLayers mode={mode} composition={composition} />
         <GlassBoxInsetHighlightOverlay shadows={outerShadows} cornerStyle={cornerStyle} />
       </SmoothCornerView>
-      {maskBox && maskModuleDivider ? (
+      {children}
+      {maskBox && maskModuleDivider && !isIos26OrLater() ? (
         <View style={styles.maskModuleDivider} pointerEvents="none" collapsable={false}>
           <EgDivider variant="module" mode={mode} orientation="horizontal" />
         </View>
       ) : null}
-      {children}
     </View>
   );
 }

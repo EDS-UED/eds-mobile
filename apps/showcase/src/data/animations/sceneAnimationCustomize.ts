@@ -2,13 +2,17 @@ import type { DocCustomizeControl } from '@/data/components/types';
 
 export type SceneAnimationTone = 'brand' | 'success' | 'warning';
 
+/** 验证环点阵 · Showcase 预览交互（非组件 public API）。 */
+export type VerifyRingInteraction = 'idle' | 'verifying' | 'success' | 'error';
+
 export type SceneAnimationCustomizeState = {
   active: boolean;
   tone: SceneAnimationTone;
+  interaction: VerifyRingInteraction;
 };
 
 export function defaultSceneAnimationCustomizeState(): SceneAnimationCustomizeState {
-  return { active: true, tone: 'brand' };
+  return { active: true, tone: 'brand', interaction: 'verifying' };
 }
 
 export function sceneAnimationCustomizeControls(
@@ -76,6 +80,26 @@ export function sceneAnimationCustomizeControls(
           }
         : control,
     );
+  }
+  if (slug === 'verification-ring-dots') {
+    return [
+      {
+        kind: 'boolean',
+        key: 'active',
+        label: '播放',
+      },
+      {
+        kind: 'select',
+        key: 'interaction',
+        label: '交互',
+        options: [
+          { value: 'idle', label: '等待验证' },
+          { value: 'verifying', label: '验证中' },
+          { value: 'success', label: '验证成功' },
+          { value: 'error', label: '验证失败' },
+        ],
+      },
+    ];
   }
 
   return controls;

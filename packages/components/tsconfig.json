@@ -13,9 +13,11 @@
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "paths": {
-      "@eds/mobile-tokens/theme": ["../tokens/dist/js/theme.d.ts"]
+      "@eds/mobile-tokens/theme": ["../tokens/dist/js/theme.d.ts"],
+      "@eds/mobile-animations/scene": ["../animations/dist/scene/index.d.ts"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.d.ts"],
+  "allowJs": true,
   "exclude": ["node_modules", "dist"]
 }

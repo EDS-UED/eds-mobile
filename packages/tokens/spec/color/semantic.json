@@ -288,6 +288,11 @@
       "dark": "color(var(--eds-success) / 0.12)"
     },
     {
+      "name": "status-success-mild",
+      "light": "color(var(--eds-success) / 0.25)",
+      "dark": "color(var(--eds-success) / 0.25)"
+    },
+    {
       "name": "status-danger",
       "light": "color(var(--eds-danger) / 1)",
       "dark": "color(var(--eds-danger) / 1)"
@@ -298,6 +303,11 @@
       "dark": "color(var(--eds-danger) / 0.12)"
     },
     {
+      "name": "status-danger-mild",
+      "light": "color(var(--eds-danger) / 0.2)",
+      "dark": "color(var(--eds-danger) / 0.2)"
+    },
+    {
       "name": "status-warning",
       "light": "color(var(--eds-warning) / 1)",
       "dark": "color(var(--eds-warning) / 1)"
@@ -306,6 +316,11 @@
       "name": "status-warning-weaken",
       "light": "color(var(--eds-warning) / 0.12)",
       "dark": "color(var(--eds-warning) / 0.12)"
+    },
+    {
+      "name": "status-warning-mild",
+      "light": "color(var(--eds-warning) / 0.2)",
+      "dark": "color(var(--eds-warning) / 0.2)"
     },
     {
       "name": "effect-vulvar-subtle",

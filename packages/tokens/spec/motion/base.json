@@ -44,12 +44,12 @@
       "tokenList": [
         {
           "name": "motion-scale-press",
-          "value": "1.2",
+          "value": "1.09",
           "comment": "Tap press scale · default md"
         },
         { "name": "motion-scale-press-xs", "value": "1.02", "comment": "Tap press · xs" },
         { "name": "motion-scale-press-sm", "value": "1.04", "comment": "Tap press · sm" },
-        { "name": "motion-scale-press-md", "value": "1.2", "comment": "Tap press · md" },
+        { "name": "motion-scale-press-md", "value": "1.09", "comment": "Tap press · md" },
         { "name": "motion-scale-press-lg", "value": "1.35", "comment": "Tap press · lg" },
         { "name": "motion-scale-press-down-xs", "value": "0.98", "comment": "Tap press · shrink · xs" },
         { "name": "motion-scale-press-down-sm", "value": "0.96", "comment": "Tap press · shrink · sm" },
@@ -76,6 +76,16 @@
           "name": "motion-scale-menu-trigger-lift",
           "value": "1.15",
           "comment": "触发器交接峰值缩放：展开时鼓起后化为水滴，收回时并入后鼓起回弹"
+        }
+      ]
+    },
+    {
+      "comment": "Scale · Float（浮入浮出 · 整体缩放）",
+      "tokenList": [
+        {
+          "name": "motion-scale-float-origin",
+          "value": "0.5",
+          "comment": "浮入起始 / 浮出终 scale · 落点为 1"
         }
       ]
     },
@@ -265,6 +275,13 @@
       "blendDuration": 0.12,
       "reanimated": { "damping": 26, "stiffness": 305, "mass": 1 },
       "comment": "Semantic offset · 位移落点轻过冲回弹（≈ 3%）"
+    },
+    "float": {
+      "response": 0.38,
+      "dampingFraction": 0.62,
+      "blendDuration": 0.14,
+      "reanimated": { "damping": 18, "stiffness": 265, "mass": 1 },
+      "comment": "Semantic float · 较 offset 更强回弹、略低刚度柔和（≈ 7% 过冲）"
     },
     "menu-in": {
       "response": 0.36,

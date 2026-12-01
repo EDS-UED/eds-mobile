@@ -74,6 +74,7 @@ export function EgGlassCapsuleNative(props: EgGlassCapsuleProps & Pick<ViewProps
       accessibilityLabel={a11y}
       style={containerStyle}
       contentStyle={contentStyle}
+      pressDragStretch
     >
       <EgGlassCapsuleContent
         kind={kind}

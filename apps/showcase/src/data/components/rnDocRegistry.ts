@@ -30,6 +30,11 @@ import {
   sheetsCustomizeDefaults,
 } from './sheetsCustomizeModel.js';
 import {
+  buildVerifyUsageSnippet,
+  verifyCustomizeControls,
+  verifyCustomizeDefaults,
+} from './verifyCustomizeModel.js';
+import {
   dataListComponentCustomizeControls,
   dataListCustomizeDefaults,
   dataListSlotCustomizeCards,
@@ -214,6 +219,33 @@ import { EgMenu } from '@eds/mobile-components';`,
   };
 }
 
+function verifyBodyDoc(): RnDocConfig {
+  return {
+    componentTag: 'EgVerify',
+    previewSlug: 'verify-body',
+    importCode: `// EgVerifyRingDots · EgVerifySymbolRing · Security Verify
+import { EgVerify } from '@eds/mobile-components';`,
+    customizeDefaults: { ...verifyCustomizeDefaults },
+    customizeControls: verifyCustomizeControls,
+    propRows: [
+      { name: 'type', type: 'EgVerifyType', defaultValue: "'trade-password'", description: '验证方式 · Passkey / 交易密码 / Google / 邮箱 / 2FA' },
+      { name: 'state', type: 'EgVerifyState', defaultValue: "'idle'", description: '环点阵 + 输入区状态 · idle / verifying / success / error' },
+      { name: 'value', type: 'string', defaultValue: 'undefined', description: '受控口令 / 密码' },
+      { name: 'defaultValue', type: 'string', defaultValue: "''", description: '非受控初始值' },
+      { name: 'verification', type: 'string', defaultValue: 'undefined', description: '验证 · 副文本说明（缺省走类型 preset）' },
+      { name: 'passwordErrorText', type: 'string', defaultValue: "'密码有误，请重试'", description: '交易密码失败文案' },
+      { name: 'countdownSeconds', type: 'number | null', defaultValue: '60', description: '邮箱 / Google 等验证码倒计时' },
+      { name: 'onConfirm', type: '(value) => void', defaultValue: 'undefined', description: '确定 · 通常在 success 后可用' },
+      { name: 'onForgot', type: '() => void', defaultValue: 'undefined', description: '忘记密码' },
+      { name: 'onSwitch', type: '() => void', defaultValue: 'undefined', description: '切换验证方式' },
+      { name: 'onRetry', type: '() => void', defaultValue: 'undefined', description: '验证码失败重试' },
+      { name: 'mode', type: "'light' | 'dark'", defaultValue: "'light'", description: '主题' },
+    ],
+    propQueryKeys: Object.keys(verifyCustomizeDefaults),
+    buildUsageSnippet: buildVerifyUsageSnippet,
+  };
+}
+
 function sheetsBodyDoc(): RnDocConfig {
   return {
     componentTag: 'EgSheets',
@@ -265,7 +297,7 @@ function pageBodyDoc(): RnDocConfig {
   return {
     componentTag: 'EgPage',
     previewSlug: 'page-body',
-    importCode: `// EgPage 本体 + motion-page 栈（业务入口，非直接 EgEdsAnimaPage）
+    importCode: `// EgPage 本体 + createEgPageNavigator / egPageScreenOptions（EgEdsAnimaPage · EdsSemanticAnima('page')）
 import {
   createEgPageNavigator,
   egPageScreenOptions,
@@ -316,7 +348,15 @@ import {
           'iOS 26+ 由本页滚动驱动系统 scroll edge（静止 hidden · 滚入 soft）；页根须 EgPage 为首 ScrollView',
       },
     ],
-    propQueryKeys: ['mode', 'contentPaddingTopPreset', 'contentPaddingTopCustom'],
+    propQueryKeys: [
+      'mode',
+      'contentPaddingTopPreset',
+      'contentPaddingTopCustom',
+      'pageHorizontal',
+      'pageHorizontalReverse',
+      'pageVertical',
+      'pageDragDismiss',
+    ],
     buildUsageSnippet: (state) => {
       const top = pageBodyCustomizeSummary(state ?? pageBodyCustomizeDefaults);
       return `const Stack = createEgPageNavigator<ParamList>();
@@ -1050,6 +1090,124 @@ const MESSAGE_SHOWCASE_TONES = [
   { value: 'danger', label: '危险' },
   { value: 'shallow', label: '浅' },
 ] as const;
+
+const TOAST_DWELL_OPTIONS = [
+  { value: '3000', label: '3s（默认）' },
+  { value: '5000', label: '5s' },
+  { value: '2000', label: '2s' },
+  { value: '0', label: '不自动消失' },
+] as const;
+
+const STATUS_CARD_DWELL_OPTIONS = [
+  { value: '2000', label: '2s（默认）' },
+  { value: '3000', label: '3s' },
+  { value: '0', label: '不自动消失' },
+] as const;
+
+function statusCardDoc(): RnDocConfig {
+  const defaults = { label: '成功', visible: true, dwellDurationMs: '2000' };
+  return {
+    componentTag: 'EgStatusCard',
+    previewSlug: 'feedback-status-card',
+    importCode: `import { EgStatusCard } from '@eds/mobile-components';`,
+    customizeDefaults: defaults,
+    customizeControls: [
+      { kind: 'text', key: 'label', label: '文案' },
+      {
+        kind: 'boolean',
+        key: 'visible',
+        label: '显示',
+      },
+      {
+        kind: 'select',
+        key: 'dwellDurationMs',
+        label: '停留',
+        options: [...STATUS_CARD_DWELL_OPTIONS],
+      },
+    ],
+    propRows: [
+      { name: 'label', type: 'string', defaultValue: "'成功'", description: '底部文案' },
+      { name: 'visible', type: 'boolean', defaultValue: 'true', description: '浮入浮出显隐（motion-float · 中）' },
+      { name: 'overlay', type: 'boolean', defaultValue: 'true', description: '全屏居中浮层' },
+      { name: 'mode', type: "'light' | 'dark'", defaultValue: "'light'", description: '主题' },
+      {
+        name: 'dwellDurationMs',
+        type: 'number',
+        defaultValue: '2000',
+        description: '屏显停留（ms）；0 关闭自动消失',
+      },
+      { name: 'onDwellEnd', type: '() => void', defaultValue: '—', description: '停留结束回调' },
+    ],
+    propQueryKeys: ['label', 'visible', 'dwellDurationMs'],
+    buildUsageSnippet: (state) =>
+      buildRnSelfClosingSnippet(
+        'EgStatusCard',
+        { ...state, overlay: true },
+        { defaults: { ...defaults, overlay: true } },
+      ),
+  };
+}
+
+const TOAST_VARIANT_OPTIONS = [
+  { value: 'standard', label: '标准' },
+  { value: 'danger', label: '危险' },
+] as const;
+
+function toastDoc(): RnDocConfig {
+  const defaults = { variant: 'standard', label: '中文English', visible: true, dwellDurationMs: '3000' };
+  return {
+    componentTag: 'EgToast',
+    previewSlug: 'feedback-toast',
+    importCode: `import { EgToast } from '@eds/mobile-components';`,
+    customizeDefaults: defaults,
+    customizeControls: [
+      {
+        kind: 'select',
+        key: 'variant',
+        label: '类型',
+        options: [...TOAST_VARIANT_OPTIONS],
+      },
+      { kind: 'text', key: 'label', label: '文案' },
+      {
+        kind: 'boolean',
+        key: 'visible',
+        label: '显示',
+      },
+      {
+        kind: 'select',
+        key: 'dwellDurationMs',
+        label: '停留',
+        options: [...TOAST_DWELL_OPTIONS],
+      },
+    ],
+    propRows: [
+      {
+        name: 'variant',
+        type: "'standard' | 'danger'",
+        defaultValue: "'standard'",
+        description: '类型 · 标准 / 危险（status-danger · text-same-white）',
+      },
+      { name: 'label', type: 'string', defaultValue: "'中文English'", description: '吐司文案' },
+      { name: 'visible', type: 'boolean', defaultValue: 'true', description: '浮入浮出显隐（motion-float）' },
+      { name: 'overlay', type: 'boolean', defaultValue: 'true', description: '全屏底对齐浮层' },
+      { name: 'mode', type: "'light' | 'dark'", defaultValue: "'light'", description: '主题' },
+      {
+        name: 'dwellDurationMs',
+        type: 'number',
+        defaultValue: '3000',
+        description: '屏显停留（ms）· 按住暂停；0 关闭自动消失',
+      },
+      { name: 'onDwellEnd', type: '() => void', defaultValue: '—', description: '停留结束回调' },
+    ],
+    propQueryKeys: ['variant', 'label', 'visible', 'dwellDurationMs'],
+    buildUsageSnippet: (state) =>
+      buildRnSelfClosingSnippet(
+        'EgToast',
+        { ...state, overlay: true },
+        { defaults: { ...defaults, overlay: true } },
+      ),
+  };
+}
 
 function messageDoc(): RnDocConfig {
   const defaults = { tone: 'brand', label: '9' };
@@ -2038,6 +2196,9 @@ export const rnDocBySlug: Record<string, RnDocConfig> = {
   'dropdown-body': menuBodyDoc(),
   'dropdown-trigger': menuTriggerSceneDoc(),
   'sheets-body': sheetsBodyDoc(),
+  'verify-body': verifyBodyDoc(),
+  'page-body': pageBodyDoc(),
+  'page-shot-body': pageShotBodyDoc(),
   'data-list-body': dataListBodyDoc(),
   'item-body': itemBodyDoc(),
   'tab-bar-body': tabBarBaseDoc(),
@@ -2336,6 +2497,8 @@ import { EgNavBar, useEgNavBarScroll } from '@eds/mobile-components';`,
   'input-combo-text-input': minimalDoc('EgComboTextInput', 'input-combo-text-input'),
   'input-combo-textarea-input': minimalDoc('EgComboTextareaInput', 'input-combo-textarea-input'),
   'feedback-message': messageDoc(),
+  'feedback-status-card': statusCardDoc(),
+  'feedback-toast': toastDoc(),
   divider: dividerDoc(),
   'divider-end': dividerEndDoc(),
   popovers: popoversDoc(),

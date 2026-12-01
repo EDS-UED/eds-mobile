@@ -7,7 +7,11 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useShowcaseColors } from '@/hooks/useShowcaseColors';
-import { ShowcaseCardRow } from '@/views/shared/ShowcaseCardRow';
+import {
+  ShowcasePreviewLaunchBlock,
+  ShowcasePreviewSplitHost,
+  ShowcasePreviewSplitUpper,
+} from '@/views/shared/ShowcasePreviewSplitLayout';
 import { showcaseTheme } from '@/views/shared/showcaseTheme';
 
 type ShowcaseNavBarPreviewProps = Record<string, unknown> & {
@@ -28,8 +32,7 @@ const STAGE_HORIZONTAL_CHROME =
   2 * (showcaseTheme.layout.cardPaddingHorizontal + catalogPreviewCanvasStyle.padding);
 
 /**
- * 组件详情 — 卡片内为 Figma 对照（RN）；真实平台栈见「全屏演示」。
- * 不可嵌套 `ScreenStack`（会与 Expo Router Stack 冲突报错）。
+ * 组件详情 — 卡片内为 Figma 对照（RN）；真实平台栈见「打开交互」。
  */
 export function ShowcaseNavBarPreview(props: ShowcaseNavBarPreviewProps) {
   const {
@@ -72,38 +75,36 @@ export function ShowcaseNavBarPreview(props: ShowcaseNavBarPreviewProps) {
       },
     });
 
+  const hint = shouldUseEgNavBarNativeStack()
+    ? '真实状态栏 · 系统导航栏（Liquid Glass）'
+    : '真实状态栏 · EgNavBar（RN）';
+
   return (
-    <View style={styles.host}>
-      <View style={[styles.stage, { width: stageWidth, backgroundColor: colors.page as string }]}>
-        <EgNavBarRn
-          mode={mode}
-          title={title}
-          showLeft={showLeft}
-          showTitle={showTitle}
-          showRight={showRight}
-          right={right}
-          background={background}
-          topInset={statusBarZone ? insets.top : 0}
-          manageStatusBar={false}
-          style={styles.inFlowBar}
-        />
-      </View>
-      <ShowcaseCardRow
-        title="全屏演示"
-        hint={
-          shouldUseEgNavBarNativeStack()
-            ? '真实状态栏 · 系统导航栏（Liquid Glass）'
-            : '真实状态栏 · EgNavBar（RN）'
-        }
-        onPress={openFullScreenDemo}
-      />
-    </View>
+    <ShowcasePreviewSplitHost style={{ width: stageWidth }}>
+      <ShowcasePreviewSplitUpper style={styles.upperFlush}>
+        <View style={[styles.stage, { backgroundColor: colors.page as string }]}>
+          <EgNavBarRn
+            mode={mode}
+            title={title}
+            showLeft={showLeft}
+            showTitle={showTitle}
+            showRight={showRight}
+            right={right}
+            background={background}
+            topInset={statusBarZone ? insets.top : 0}
+            manageStatusBar={false}
+            style={styles.inFlowBar}
+          />
+        </View>
+      </ShowcasePreviewSplitUpper>
+      <ShowcasePreviewLaunchBlock title="打开交互" hint={hint} onPress={openFullScreenDemo} />
+    </ShowcasePreviewSplitHost>
   );
 }
 
 const styles = StyleSheet.create({
-  host: {
-    gap: showcaseTheme.layout.cardGap,
+  upperFlush: {
+    paddingHorizontal: 0,
   },
   stage: {
     overflow: 'hidden',

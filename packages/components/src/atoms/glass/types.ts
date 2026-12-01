@@ -47,6 +47,8 @@ export type GlassInteractionProps = {
   testID?: string;
   accessibilityLabel?: string;
   style?: ViewStyle;
+  /** 按住拖拽橡皮筋 · @default false */
+  pressDragStretch?: boolean;
   children: ReactNode;
 };
 
@@ -80,5 +82,7 @@ export type GlassControlShellProps = {
   style?: ViewStyle;
   /** Pressable 热区；`shellLayout="component"` 时不写 RN padding（避免与原生 inset 相加）。 */
   contentStyle?: ViewStyle;
+  /** 按住拖拽橡皮筋（RN `GlassInteraction` 栈）· `EgGlassCapsule` 默认开。 */
+  pressDragStretch?: boolean;
   children: ReactNode;
 };

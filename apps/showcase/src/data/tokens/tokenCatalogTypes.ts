@@ -1,4 +1,5 @@
-export type TokenLayer = 'base' | 'semantic' | 'recipe';
+/** 通用 catalog层；color palette 另含 hue / chart / tag。 */
+export type TokenLayer = 'base' | 'semantic' | 'recipe' | 'hue' | 'chart' | 'tag';
 
 export type TokenEntry = {
   name: string;

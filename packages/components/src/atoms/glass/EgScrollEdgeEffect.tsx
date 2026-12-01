@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { Platform, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 
 import { EgDivider } from '../divider/divider/EgDivider.js';
+import { isIos26OrLater } from '../../shared/iosVersion.js';
 import { getThemeColors, mobileTheme, type ThemeMode } from '../../theme/index.js';
 import { useGlassBlurTargetRef } from './GlassBlurScope.js';
 import { rnColorFromHex } from './glassBoxColorUtils.js';
@@ -12,7 +13,7 @@ import { getMaskedView } from './nativeMaskedView.js';
 /**
  * iOS 26 `ScrollEdgeEffectStyle` 同名四档：
  * - `soft`：轻模糊 + 色调自边缘向内淡出至透明，无分割线
- * - `hard`：轻模糊 + 色调整体更不透明、边界更清晰，带分割线
+ * - `hard`：轻模糊 + 色调整体更不透明、边界更清晰；RN module 分割线仅 Android · iOS ≤25（iOS 26+ 由系统 scroll edge）
  * - `automatic`：按宿主解析（页面 → soft · Sheet → hard）
  * - `hidden`：不绘制
  */
@@ -253,7 +254,7 @@ export function EgScrollEdgeEffect({
         layoutHeight={layoutHeight}
         contentInset={contentFadeInset}
       />
-      {resolved === 'hard' ? (
+      {resolved === 'hard' && !isIos26OrLater() ? (
         <View
           style={[styles.divider, edge === 'top' ? styles.dividerBottom : styles.dividerTop]}
           collapsable={false}

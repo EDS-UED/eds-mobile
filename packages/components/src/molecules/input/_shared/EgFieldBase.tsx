@@ -40,6 +40,7 @@ export type EgFieldBaseProps = EgCommonProps & {
   showChevron?: boolean;
   /** 容器浅底 · 默认 true；false → `material-hide`。 */
   showBackground?: boolean;
+  secureTextEntry?: boolean;
   style?: ViewStyle;
   mode?: ThemeMode;
 };
@@ -89,6 +90,7 @@ export function EgFieldBase({
   trailing,
   showChevron = kind === 'dropdown' || kind === 'menu',
   showBackground = true,
+  secureTextEntry = false,
   testID,
   mode = 'light',
   style,
@@ -177,6 +179,7 @@ export function EgFieldBase({
         placeholder={placeholder}
         placeholderTextColor={visual.placeholderColor}
         editable={!disabled}
+        secureTextEntry={secureTextEntry}
         multiline={resolvedKind === 'textarea'}
         autoFocus={autoFocus}
         onChangeText={handleChangeText}

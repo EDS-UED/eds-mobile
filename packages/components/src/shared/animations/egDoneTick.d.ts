@@ -1,0 +1,1 @@
+export { EgDoneTick, type EgDoneTickProps } from '@eds/mobile-animations/scene';

@@ -38,8 +38,8 @@ type ShowcaseCardRowProps = {
   monoTitle?: boolean;
   /** 族页 · 本体 600 · 场景 400。 */
   titleWeight?: '400' | '600';
-  /** `inset` — 组内一行（`ShowcaseSectionCard`）；`card` — 独立卡片。 */
-  variant?: 'card' | 'plain' | 'inset';
+  /** `inset` — 组内一行（`ShowcaseSectionCard`）；`card` — 独立卡片；`embedded` — 父级已铺色/内边距。 */
+  variant?: 'card' | 'plain' | 'inset' | 'embedded';
   showDivider?: boolean;
 };
 
@@ -58,6 +58,7 @@ export function ShowcaseCardRow({
   const inactiveOpacity = 0.5;
   const isPlain = variant === 'plain';
   const isInset = variant === 'inset';
+  const isEmbedded = variant === 'embedded';
   const interactive = !disabled && Boolean(onPress);
 
   const titleStyle: TextStyle = monoTitle
@@ -66,16 +67,23 @@ export function ShowcaseCardRow({
       ? { ...styles.title, ...edsTokenFont('body-medium', '400') }
       : styles.title;
 
+  const pressMotionEnabled = interactive && (isInset || isEmbedded);
   const { animatedStyle, onPressIn, onPressOut, pressing } = useMotionPressScale({
     pressRecipe: 'tap',
     pressIntensity: 'xs',
     pressScaleDirection: 'down',
-    enabled: interactive && isInset,
+    enabled: pressMotionEnabled,
   });
 
   const rowShell = (pressed: boolean): StyleProp<ViewStyle> => [
-    isInset ? styles.insetRow : isPlain ? styles.plainRow : styles.card,
-    !isInset && !isPlain ? showcaseCardChromeStyle(colors) : null,
+    isInset
+      ? styles.insetRow
+      : isEmbedded
+        ? styles.embeddedRow
+        : isPlain
+          ? styles.plainRow
+          : styles.card,
+    !isInset && !isPlain && !isEmbedded ? showcaseCardChromeStyle(colors) : null,
     isInset && pressed ? { backgroundColor: colors['event-tap'] as string } : null,
     { opacity: disabled ? inactiveOpacity : 1 },
   ];
@@ -128,16 +136,24 @@ export function ShowcaseCardRow({
     );
   }
 
+  if (isEmbedded && !interactive) {
+    return <View style={rowShell(false)}>{copy}</View>;
+  }
+
+  const RowPressable = pressMotionEnabled ? AnimatedPressable : Pressable;
+
   return (
-    <Pressable
+    <RowPressable
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={disabled ? undefined : onPress}
-      style={rowShell(false)}
+      onPressIn={pressMotionEnabled ? onPressIn : undefined}
+      onPressOut={pressMotionEnabled ? onPressOut : undefined}
+      style={[rowShell(false), pressMotionEnabled ? animatedStyle : null]}
     >
       {copy}
-    </Pressable>
+    </RowPressable>
   );
 }
 
@@ -152,6 +168,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 52,
     paddingVertical: theme.layout.cardPaddingVertical,
+  },
+  embeddedRow: {
+    justifyContent: 'center',
+    minHeight: 52,
+    alignSelf: 'stretch',
+    width: '100%',
   },
   insetRow: {
     justifyContent: 'center',

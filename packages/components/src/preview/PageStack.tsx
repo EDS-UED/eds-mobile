@@ -5,6 +5,7 @@ import type {
   EgEdsAnimaPageShotPageApi,
   EgEdsAnimaPageShotRootApi,
 } from '../shared/motion/EgEdsAnimaPageShot.js';
+import { EgPageContentRevealRow, useEgPageContentWaveOption } from '../shared/motion/EgPageContentReveal.js';
 import { EgPage } from '../templates/page/EgPage.js';
 import { EgPageShotContent } from '../templates/page-shot/EgPageShotContent.js';
 import { edsFontStyle } from '../shared/fontFamily.js';
@@ -32,6 +33,7 @@ export function PageStackDemoPage({
   contentInsetAdjustmentBehavior = topInset > 0 ? 'never' : 'automatic',
   pageShotApi,
   pageShotLayer = 'stack-page',
+  contentWave,
 }: {
   mode: ThemeMode;
   title: string;
@@ -49,31 +51,67 @@ export function PageStackDemoPage({
   /** `EgPageShot` api · `modal-root` 走弹层滚动（下拉关闭）；`stack-page` 标准 `EgPage`（motion-page）。 */
   pageShotApi?: EgEdsAnimaPageShotRootApi | EgEdsAnimaPageShotPageApi;
   pageShotLayer?: 'modal-root' | 'stack-page';
+  /** 未传时读 screenOptions `egContentWave`。 */
+  contentWave?: boolean;
 }) {
   const colors = getThemeColors(mode);
   const primary = colors['text-base-primary'] as string;
   const secondary = colors['text-base-secondary'] as string;
-  const list = (
-    <View style={styles.list}>
-      {rows.map((row) => (
-        <Pressable
-          key={row}
-          accessibilityRole="button"
-          onPress={() => onPush(row)}
-          style={[styles.row, { backgroundColor: colors['box-page-card'] as string }]}
-        >
-          <Text style={[styles.rowLabel, { color: primary }]}>{row}</Text>
-          <Text style={[styles.rowChevron, { color: secondary }]}>›</Text>
-        </Pressable>
-      ))}
-      <Text style={[styles.hint, { color: secondary }]}>
-        {showHeader
-          ? `点行推入下一页 · 点「${backLabel.replace('‹ ', '')}」或自左缘向右侧滑返回（跟手，松手按速度决定返回 / 复位）。`
-          : '点行推入下一页 · 点顶栏返回或拖拽返回。'}
-      </Text>
-      {footer}
-    </View>
+  const contentWaveFromOptions = useEgPageContentWaveOption();
+  const contentWaveActive = contentWave ?? contentWaveFromOptions;
+  const revealBlocks = rows.length + 1 + (footer ? 1 : 0);
+
+  const listBody = (
+    <>
+      {rows.map((row, index) => {
+        const rowNode = (
+          <Pressable
+            key={row}
+            accessibilityRole="button"
+            onPress={() => onPush(row)}
+            style={[styles.row, { backgroundColor: colors['box-page-card'] as string }]}
+          >
+            <Text style={[styles.rowLabel, { color: primary }]}>{row}</Text>
+            <Text style={[styles.rowChevron, { color: secondary }]}>›</Text>
+          </Pressable>
+        );
+        return contentWaveActive ? (
+          <EgPageContentRevealRow key={row} index={index}>
+            {rowNode}
+          </EgPageContentRevealRow>
+        ) : (
+          rowNode
+        );
+      })}
+      {contentWaveActive ? (
+        <EgPageContentRevealRow index={rows.length}>
+          <Text style={[styles.hint, { color: secondary }]}>
+            {showHeader
+              ? `点行推入下一页 · 点「${backLabel.replace('‹ ', '')}」或自左缘向右侧滑返回（跟手，松手按速度决定返回 / 复位）。`
+              : '点行推入下一页 · 点顶栏返回或拖拽返回。'}
+          </Text>
+        </EgPageContentRevealRow>
+      ) : (
+        <Text style={[styles.hint, { color: secondary }]}>
+          {showHeader
+            ? `点行推入下一页 · 点「${backLabel.replace('‹ ', '')}」或自左缘向右侧滑返回（跟手，松手按速度决定返回 / 复位）。`
+            : '点行推入下一页 · 点顶栏返回或拖拽返回。'}
+        </Text>
+      )}
+      {footer
+        ? contentWaveActive
+          ? (
+              <EgPageContentRevealRow index={rows.length + 1}>{footer}</EgPageContentRevealRow>
+            )
+          : footer
+        : null}
+    </>
   );
+
+  const list = <View style={styles.list}>{listBody}</View>;
+  const pageWaveProps = contentWaveActive
+    ? { contentWave: true as const, contentWaveBlockCount: revealBlocks }
+    : {};
   if (!showHeader) {
     if (pageShotApi && pageShotLayer === 'modal-root') {
       return (
@@ -97,6 +135,7 @@ export function PageStackDemoPage({
           contentInsetAdjustmentBehavior={pageShotApi.contentInsetAdjustmentBehavior}
           onScroll={onScrollProp}
           scrollEventThrottle={scrollThrottleProp}
+          {...pageWaveProps}
         >
           {list}
         </EgPage>
@@ -110,13 +149,14 @@ export function PageStackDemoPage({
         contentInsetAdjustmentBehavior={contentInsetAdjustmentBehavior}
         onScroll={onScrollProp}
         scrollEventThrottle={scrollThrottleProp}
+        {...pageWaveProps}
       >
         {list}
       </EgPage>
     );
   }
   return (
-    <EgPage mode={mode} contentInsetAdjustmentBehavior="automatic">
+    <EgPage mode={mode} contentInsetAdjustmentBehavior="automatic" {...pageWaveProps}>
       <Pressable accessibilityRole="button" onPress={onBack} style={styles.backHit}>
         <Text style={[styles.back, { color: colors.brand as string }]}>{backLabel}</Text>
       </Pressable>

@@ -542,6 +542,12 @@ export {
   resolveEgPageScrollContentStyle,
   resolveEgPageContentPaddingTopFromPreset,
   EG_PAGE_CONTENT_PADDING_TOP_PRESETS,
+  EG_PAGE_CONTENT_WAVE_OPTION,
+  EgPageContentRevealRow,
+  EgPageContentWaveProvider,
+  EgPageContentWaveScopeProvider,
+  useEgPageContentWaveOption,
+  useEgPageContentRevealClock,
 } from './templates/page/index.js';
 export type { EgPageProps, EgPageScrollViewHandle, EgPageDirection, EgPageScreenOptions, EgPageContentPaddingTopPreset } from './templates/page/index.js';
 export { EgPageShot, EgPageShotTrigger, EgPageShotContent } from './templates/page-shot/index.js';

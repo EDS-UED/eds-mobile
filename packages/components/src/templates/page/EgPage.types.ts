@@ -46,4 +46,11 @@ export type EgPageProps = Omit<ScrollViewProps, 'children' | 'contentContainerSt
    * `contentContainerStyle` 同字段后写时以业务为准。
    */
   contentPaddingBottom?: number;
+  /**
+   * 推入页内容逐行波浪（与 `egPageScreenOptions({ contentWave })` 同语义）· 默认关。
+   * 须对内容块包 `EgPageContentRevealRow`；`contentWaveBlockCount` 参与推算时钟总时长。
+   */
+  contentWave?: boolean;
+  /** `contentWave` 为 true 时必填 · 参与波浪的块数。 */
+  contentWaveBlockCount?: number;
 };

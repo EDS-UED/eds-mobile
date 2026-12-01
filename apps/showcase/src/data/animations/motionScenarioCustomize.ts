@@ -25,6 +25,8 @@ export type MotionScenarioCustomizeState = {
   pageHorizontalReverse: boolean;
   pageVertical: boolean;
   pageDragDismiss: boolean;
+  /** motion-page 推入页内容波浪 · 默认关。 */
+  pageContentWave: boolean;
   offsetHorizontal: boolean;
   offsetVertical: boolean;
   offsetTrigger: boolean;
@@ -49,6 +51,7 @@ export function defaultMotionScenarioCustomizeState(): MotionScenarioCustomizeSt
     pageHorizontalReverse: false,
     pageVertical: false,
     pageDragDismiss: true,
+    pageContentWave: false,
     offsetHorizontal: true,
     offsetVertical: false,
     offsetTrigger: false,
@@ -181,7 +184,7 @@ export function motionScenarioCustomizeControls(scenario: MotionScenarioId): Doc
   }
 
   if (scenario === 'page') {
-    return [];
+    return [{ kind: 'boolean', key: 'pageContentWave', label: '内容波浪', row: 0 }];
   }
 
   if (scenario === 'press') {

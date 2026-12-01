@@ -1,8 +1,17 @@
 import { EdsRecipeAnima, EdsSemanticAnima } from '@eds/mobile-animations';
-import { Easing } from 'react-native-reanimated';
 
 import { mobileTheme } from '../../theme/index.js';
 import { cloneSpringConfig } from '../slideMotion.js';
+import {
+  CONTENT_REVEAL_START,
+  contentRevealRowStyle,
+  contentRevealTotalMs,
+  menuContentRevealTotalMs,
+  menuContentRowStyle,
+} from './contentRevealWaveMotion.js';
+
+export { CONTENT_REVEAL_START as MENU_CONTENT_START };
+export { contentRevealTotalMs, menuContentRevealTotalMs, contentRevealRowStyle, menuContentRowStyle };
 
 /** 浮层倒出 · EdsSemanticAnima('menu') → spring.menu-in。 */
 export const menuInSpringConfig = cloneSpringConfig(EdsSemanticAnima('menu').springConfig);
@@ -168,8 +177,6 @@ export const menuOriginScale = mobileTheme.motion.scale['scale-menu-origin'] ?? 
 export const menuTriggerLift = mobileTheme.motion.scale['scale-menu-trigger-lift'] ?? 1.15;
 /** 触发器与水滴在 progress 这段内交叉融合：展开时触发器鼓起淡出、水滴淡入；收回逆序。 */
 const MENU_HANDOFF = 0.22;
-/** 内容自该 progress 起逐行显出（启动 `menuContentRow*` 时钟）；外壳圆角至 `MENU_CONTENT_END` 到位。 */
-export const MENU_CONTENT_START = 0.35;
 const MENU_CONTENT_END = 0.85;
 /**
  * scaleY 相对 scaleX 的领先量（竖长水滴，仅展开）：`p + k·p·(1−p)²`。
@@ -267,88 +274,6 @@ export function menuContentOpacity(progress: number, reduceMotion: boolean, clos
   return smooth01(
     (progress - MENU_CLOSE_CONTENT_START) / (MENU_CLOSE_CONTENT_END - MENU_CLOSE_CONTENT_START),
   );
-}
-
-function readMenuTiming(iosKey: string) {
-  const timing = mobileTheme.motion.timings[iosKey];
-  if (!timing?.duration) {
-    throw new Error(`menuMotion: missing mobileTheme.motion.timings['${iosKey}']`);
-  }
-  return timing;
-}
-
-function bezierFromCss(cubicBezier: string | undefined): [number, number, number, number] {
-  const match = /cubic-bezier\(\s*([^)]+)\s*\)/.exec(cubicBezier ?? '');
-  const parts = match?.[1]?.split(',').map((part) => Number.parseFloat(part.trim()));
-  return parts && parts.length === 4 && parts.every((value) => Number.isFinite(value))
-    ? (parts as [number, number, number, number])
-    : [0, 0, 0.2, 1];
-}
-
-const contentOpacity = readMenuTiming('ios-menu-content-in');
-const contentStagger = readMenuTiming('ios-menu-content-in-stagger');
-const contentOpacityMs = contentOpacity.duration as number;
-const contentStaggerMs = contentStagger.duration as number;
-const contentOpacityEasing = Easing.bezierFn(...bezierFromCss(contentOpacity.easing as string));
-const contentOffsetY = mobileTheme.motion.offset['offset-menu-content-y'] ?? 16;
-
-const contentWave = mobileTheme.motion.springByName['menu-content-wave'];
-const waveMass = contentWave?.mass ?? 1;
-const waveStiffness = contentWave?.stiffness ?? 385;
-const waveDamping = contentWave?.damping ?? 20;
-const waveOmega = Math.sqrt(waveStiffness / waveMass);
-const waveZeta = Math.min(1, waveDamping / (2 * Math.sqrt(waveStiffness * waveMass)));
-const waveDampedOmega = waveOmega * Math.sqrt(1 - waveZeta * waveZeta);
-/** 包络衰减到起始偏移 1% 的时长（毫秒）— 逐行时钟需覆盖到此才算落定。 */
-const waveSettleMs = (Math.log(100) / (waveZeta * waveOmega)) * 1000;
-
-/** spring.menu-content-wave 自位移 1 释放（初速 0）· t 秒后剩余位移（欠阻尼时会冲过 0 再回落）。 */
-function waveDisplacement(t: number) {
-  'worklet';
-  if (t <= 0) {
-    return 1;
-  }
-  const decay = Math.exp(-waveZeta * waveOmega * t);
-  if (waveDampedOmega < 1e-6) {
-    return decay * (1 + waveOmega * t);
-  }
-  return (
-    decay *
-    (Math.cos(waveDampedOmega * t) +
-      ((waveZeta * waveOmega) / waveDampedOmega) * Math.sin(waveDampedOmega * t))
-  );
-}
-
-/** 逐行显出时钟总时长（毫秒）：末行起步延迟 + 单行淡入 / 波浪落定较长者。 */
-export function menuContentRevealTotalMs(count: number) {
-  return Math.max(0, count - 1) * contentStaggerMs + Math.max(contentOpacityMs, waveSettleMs);
-}
-
-/**
- * 展开 · 第 `index` 行；`elapsedMs` 自 progress 越过 `MENU_CONTENT_START` 起计。
- * 自上而下逐行起步（menu-content-in-stagger）：淡入（menu-content-in）先完成，
- * 自 offset-menu-content-y 上移走 spring.menu-content-wave — 冲过落点再回落，逐行错峰成波浪。
- */
-export function menuContentRowStyle(
-  elapsedMs: number,
-  index: number,
-  reduceMotion: boolean,
-  /** Android 为 true：`translateY` 与 `measureLayout` 不同步时关掉波浪位移。 */
-  disableWaveTranslate = false,
-) {
-  'worklet';
-  if (reduceMotion) {
-    return { opacity: 1, transform: [{ translateY: 0 }] };
-  }
-  const local = elapsedMs - index * contentStaggerMs;
-  const opacity = contentOpacityEasing(clamp01(local / contentOpacityMs));
-  const waveTranslateY = disableWaveTranslate
-    ? 0
-    : contentOffsetY * waveDisplacement(local / 1000);
-  return {
-    opacity,
-    transform: [{ translateY: waveTranslateY }],
-  };
 }
 
 /** 触发器交接：展开时鼓起后隐去；收回时重新出现并鼓起回弹。 */

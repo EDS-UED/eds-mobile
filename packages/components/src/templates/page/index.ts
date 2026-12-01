@@ -20,3 +20,11 @@ export type {
   EgEdsAnimaPageDirection as EgPageDirection,
   EgEdsAnimaPageOptions as EgPageScreenOptions,
 } from '../../shared/motion/EgEdsAnimaPage.js';
+export {
+  EG_PAGE_CONTENT_WAVE_OPTION,
+  EgPageContentRevealRow,
+  EgPageContentWaveProvider,
+  EgPageContentWaveScopeProvider,
+  useEgPageContentWaveOption,
+  useEgPageContentRevealClock,
+} from '../../shared/motion/EgPageContentReveal.js';

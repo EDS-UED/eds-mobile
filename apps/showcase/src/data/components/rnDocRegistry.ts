@@ -356,6 +356,7 @@ import {
       'pageHorizontalReverse',
       'pageVertical',
       'pageDragDismiss',
+      'pageContentWave',
     ],
     buildUsageSnippet: (state) => {
       const top = pageBodyCustomizeSummary(state ?? pageBodyCustomizeDefaults);

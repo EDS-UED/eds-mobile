@@ -254,7 +254,7 @@
       "motion-ratio-menu-stretch-inside": "0.02",
       "motion-ratio-menu-stretch-couple": "0.32",
       "motion-offset-layout-deform-y": "var(--spacing-2-5)",
-      "motion-offset-menu-content-y": "var(--spacing-4)",
+      "motion-offset-menu-content-y": "var(--spacing-3)",
       "motion-offset-sheets-inset": "var(--spacing-2)",
       "motion-offset-sheets-top": "var(--spacing-0)",
       "motion-radius-sheets-floating": "var(--radius-2xl)",
@@ -2043,7 +2043,7 @@
         "file": "base.css",
         "startLine": 67,
         "endLine": 67,
-        "snippet": "  --motion-offset-menu-content-y: var(--spacing-4); /* 16px · Menu 展开时每行内容自下方上移（spring.menu-content-wave）的起始偏移 */"
+        "snippet": "  --motion-offset-menu-content-y: var(--spacing-3); /* 12px · Menu 展开时每行内容自下方上移（spring.menu-content-wave）的起始偏移 */"
       },
       "motion-offset-sheets-inset": {
         "file": "base.css",
@@ -3241,14 +3241,14 @@
       },
       "motion-page": {
         "file": "semantic.css",
-        "startLine": 200,
-        "endLine": 203,
+        "startLine": 201,
+        "endLine": 204,
         "snippet": ".motion-page\ntransition: var(--motion-recipe-page);\ntransform: translateX(0);"
       },
       "motion-page-shot": {
         "file": "semantic.css",
-        "startLine": 228,
-        "endLine": 232,
+        "startLine": 229,
+        "endLine": 233,
         "snippet": ".motion-page-shot\ntransition: var(--motion-recipe-page-shot);\ntransform: none;\nborder-radius: 0;"
       },
       "motion-none": {

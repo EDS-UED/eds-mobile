@@ -13,6 +13,7 @@ import {
   type EgPageShotRootApi,
   type EgPageShotSource,
 } from '@eds/mobile-components';
+import { EgPageContentWaveScopeProvider } from '@eds/mobile-components';
 import { EgEdsAnimaOverlayModal, PageStackDemoPage } from '@eds/mobile-components/preview/motion';
 import {
   DefaultTheme,
@@ -72,7 +73,10 @@ function LauncherScreen({ navigation }: NativeStackScreenProps<StackParams, 'Lau
   return null;
 }
 
+const PageContentWaveContext = createContext(false);
+
 function PageScreen({ navigation, route }: NativeStackScreenProps<StackParams, 'Page'>) {
+  const contentWave = useContext(PageContentWaveContext);
   const colors = useShowcaseColors();
   const insets = useSafeAreaInsets();
   const nativePage = shouldUseEgPageNativeStack();
@@ -161,6 +165,7 @@ function PageScreen({ navigation, route }: NativeStackScreenProps<StackParams, '
         contentInsetAdjustmentBehavior={nativePage ? 'automatic' : 'never'}
         showHeader={false}
         rows={rows}
+        contentWave={contentWave}
         onScroll={navScroll.onScroll}
         scrollEventThrottle={navScroll.scrollEventThrottle}
         onBack={() => navigation.goBack()}
@@ -187,6 +192,7 @@ function PageScreen({ navigation, route }: NativeStackScreenProps<StackParams, '
 export function ShowcasePageNavigationDemo({
   direction = 'horizontal',
   dragDismiss = true,
+  contentWave = false,
   showTrigger = true,
   open: openProp,
   onOpenChange,
@@ -194,6 +200,8 @@ export function ShowcasePageNavigationDemo({
   direction?: EgPageDirection;
   /** 按住页面拖拽返回；关闭后仅点按返回。 */
   dragDismiss?: boolean;
+  /** motion-page 内容波浪（`egPageScreenOptions`）。 */
+  contentWave?: boolean;
   /** 展示内嵌「打开全屏页面」按钮（Animas 场景页）；详情预览由卡片触发时关。 */
   showTrigger?: boolean;
   /** 受控打开 motion-page 浮层。 */
@@ -235,10 +243,17 @@ export function ShowcasePageNavigationDemo({
                 <NavigationContainer
                   theme={{ ...DefaultTheme, colors: { ...DefaultTheme.colors, background: 'transparent' } }}
                 >
-                  <Stack.Navigator
-                    {...({ detachInactiveScreens: false } as object)}
-                    screenOptions={egPageScreenOptions({ direction, dragDismiss, mode: 'light' })}
-                  >
+                  <EgPageContentWaveScopeProvider enabled={contentWave}>
+                    <PageContentWaveContext.Provider value={contentWave}>
+                      <Stack.Navigator
+                        {...({ detachInactiveScreens: false } as object)}
+                        screenOptions={egPageScreenOptions({
+                          direction,
+                          dragDismiss,
+                          contentWave,
+                          mode: 'light',
+                        })}
+                      >
                     <Stack.Screen
                       name="Launcher"
                       options={
@@ -265,7 +280,9 @@ export function ShowcasePageNavigationDemo({
                         }) as object
                       }
                     />
-                  </Stack.Navigator>
+                      </Stack.Navigator>
+                    </PageContentWaveContext.Provider>
+                  </EgPageContentWaveScopeProvider>
                 </NavigationContainer>
               </NavigationIndependentTree>
             </ExitContext.Provider>

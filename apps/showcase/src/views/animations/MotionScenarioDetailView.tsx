@@ -160,6 +160,8 @@ export function MotionScenarioDetailView({ scenarioId }: MotionScenarioDetailVie
                     ...mergeDeformMode(prev, next),
                     pageDragDismiss:
                       typeof next.pageDragDismiss === 'boolean' ? next.pageDragDismiss : prev.pageDragDismiss,
+                    pageContentWave:
+                      typeof next.pageContentWave === 'boolean' ? next.pageContentWave : prev.pageContentWave,
                   }))
                 }
               />

@@ -129,8 +129,8 @@
         },
         {
           "name": "motion-offset-menu-content-y",
-          "value": "var(--spacing-4)",
-          "comment": "16px · Menu 展开时每行内容自下方上移（spring.menu-content-wave）的起始偏移"
+          "value": "var(--spacing-3)",
+          "comment": "12px · Menu 展开时每行内容自下方上移（spring.menu-content-wave）的起始偏移"
         },
         {
           "name": "motion-offset-sheets-inset",

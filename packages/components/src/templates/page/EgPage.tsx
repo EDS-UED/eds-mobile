@@ -11,6 +11,9 @@ import {
   resolveEgPageScrollContentStyle,
   resolveEgPageScrollPaddingTop,
 } from '../_shared/egPageContentLayout.js';
+import {
+  EgPageContentWaveProvider,
+} from '../../shared/motion/EgPageContentReveal.js';
 import type { EgPageProps } from './EgPage.types.js';
 
 /**
@@ -34,6 +37,8 @@ export function EgPage({
   contentPaddingHorizontal,
   contentPaddingTop,
   contentPaddingBottom,
+  contentWave = false,
+  contentWaveBlockCount,
   ...rest
 }: EgPageProps) {
   const colors = getThemeColors(mode);
@@ -68,6 +73,15 @@ export function EgPage({
     contentContainerStyle,
   ] as StyleProp<ViewStyle>;
 
+  const waveActive = contentWave && contentWaveBlockCount != null && contentWaveBlockCount > 0;
+  const body = waveActive ? (
+    <EgPageContentWaveProvider enabled blockCount={contentWaveBlockCount}>
+      {children}
+    </EgPageContentWaveProvider>
+  ) : (
+    children
+  );
+
   return (
     <ScrollView
       ref={scrollViewRef as ComponentProps<typeof ScrollView>['ref']}
@@ -78,7 +92,7 @@ export function EgPage({
       scrollEventThrottle={scrollEventThrottle ?? navScroll.scrollEventThrottle}
       {...rest}
     >
-      {children}
+      {body}
     </ScrollView>
   );
 }

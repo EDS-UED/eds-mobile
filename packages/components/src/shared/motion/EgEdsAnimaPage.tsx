@@ -11,6 +11,7 @@ import type { EgNavBarScrollEdgeEffect } from '../../organisms/tab-bar/nav-bar/E
 import { egNavBarNativeStackScreenOptions } from '../../organisms/tab-bar/nav-bar/egNavBarNativeStackOptions.js';
 import { markEgNavBarScrollEdgeFixed } from '../../organisms/tab-bar/nav-bar/useEgNavBarScroll.js';
 import type { ThemeMode } from '../../theme/index.js';
+import { EG_PAGE_CONTENT_WAVE_OPTION } from './EgPageContentReveal.js';
 import {
   pageBackSpringConfig,
   pageDimOpacity,
@@ -223,6 +224,12 @@ export type EgEdsAnimaPageOptions = {
    * 栈内是否绘制 `EgNavBar` header。Expo / 自挂顶栏用 `none`。默认 `inline`。
    */
   stackHeader?: 'inline' | 'none';
+  /**
+   * 推入页内容逐行波浪（复用 menu-content-* token）· 与 EgMenu 独立。
+   * 屏内用 `EgPageContentWaveProvider` + `EgPageContentRevealRow`；iOS 26+ 仍走系统转场。
+   * @default false
+   */
+  contentWave?: boolean;
 };
 
 type PageNavigation = { goBack: () => void };
@@ -262,7 +269,9 @@ export function EgEdsAnimaPage({
   dragDismiss = true,
   mode = 'light',
   scrollEdgeEffect,
+  contentWave = false,
 }: EgEdsAnimaPageOptions = {}) {
+  const contentWaveOption = { [EG_PAGE_CONTENT_WAVE_OPTION]: contentWave } as const;
   const vertical = direction === 'vertical';
   const reverse = direction === 'horizontal-reverse';
   if (shouldUseEgEdsAnimaNativePage()) {
@@ -273,6 +282,7 @@ export function EgEdsAnimaPage({
       );
       return {
         ...egNavBarNativeStackScreenOptions({ onBack: () => navigation.goBack(), mode, scrollEdgeEffect }),
+        ...contentWaveOption,
         animation: vertical ? 'slide_from_bottom' : reverse ? 'slide_from_left' : 'default',
         gestureEnabled: dragDismiss,
         fullScreenGestureEnabled: false,
@@ -283,6 +293,7 @@ export function EgEdsAnimaPage({
   return ({ navigation, route }: { navigation: PageNavigation; route: { key: string } }) => {
     wirePageEvents(navigation as unknown as PageNavigationEvents, route.key, !vertical);
     return {
+      ...contentWaveOption,
       gestureEnabled: dragDismiss && Platform.OS !== 'android',
       gestureDirection: vertical ? 'vertical' : reverse ? 'horizontal-inverted' : 'horizontal',
       cardOverlayEnabled: true,

@@ -115,6 +115,7 @@ export function MotionScenarioPreview({
           <ShowcasePageNavigationDemo
             direction={pageDirectionOf(customize)}
             dragDismiss={customize.pageDragDismiss}
+            contentWave={customize.pageContentWave}
           />
         </View>
       );

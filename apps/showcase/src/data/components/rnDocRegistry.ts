@@ -357,6 +357,7 @@ import {
       'pageVertical',
       'pageDragDismiss',
       'pageContentWave',
+      'pageScrollIndicator',
     ],
     buildUsageSnippet: (state) => {
       const top = pageBodyCustomizeSummary(state ?? pageBodyCustomizeDefaults);
@@ -377,8 +378,8 @@ function pageShotBodyDoc(): RnDocConfig {
     previewSlug: 'page-shot-body',
     importCode: `// motion-page-shot · 根页须 EgPageShotContent（收回触发卡片含滚后 scroll 同轨已内建）
 import { EgPageShot, EgPageShotContent, EgPageShotTrigger } from '@eds/mobile-components';`,
-    customizeDefaults: { mode: 'light' },
-    customizeControls: [],
+    customizeDefaults: { mode: 'light', pageScrollIndicator: false },
+    customizeControls: [{ kind: 'boolean', key: 'pageScrollIndicator', label: '滚动条' }],
     propRows: [
       { name: 'mode', type: "'light' | 'dark'", defaultValue: "'light'", description: '主题' },
       { name: 'renderRoot', type: '(api) => ReactNode', defaultValue: '—', description: '弹层根页 · api.topInset / scrollTopInset / push / close' },
@@ -387,7 +388,7 @@ import { EgPageShot, EgPageShotContent, EgPageShotTrigger } from '@eds/mobile-co
       { name: 'scrollEdgeEffect', type: "'automatic' | 'hard' | 'soft' | 'hidden'", defaultValue: 'undefined', description: '顶栏 scroll edge' },
       { name: 'children', type: 'ReactNode', defaultValue: '—', description: '下层页面 + EgPageShotTrigger' },
     ],
-    propQueryKeys: ['mode'],
+    propQueryKeys: ['mode', 'pageScrollIndicator'],
     buildUsageSnippet: () => `<EgPageShot mode="light" renderRoot={(api) => (
   <EgPageShotContent mode="light" api={api}>{/* Hero + 正文 */}</EgPageShotContent>
 )}>

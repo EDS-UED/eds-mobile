@@ -80,7 +80,15 @@ function ScaledPage({
 }
 
 /** 卡片触发的整页根内容 · Hero 与正文同一 ScrollView；`EgNavBar` 仍由壳层浮在页上。 */
-function CardShotRoot({ mode, api }: { mode: ThemeMode; api: EgEdsAnimaPageShotRootApi }) {
+function CardShotRoot({
+  mode,
+  api,
+  scrollIndicator = false,
+}: {
+  mode: ThemeMode;
+  api: EgEdsAnimaPageShotRootApi;
+  scrollIndicator?: boolean;
+}) {
   const colors = getThemeColors(mode);
   const primary = colors['text-base-primary'] as string;
   const secondary = colors['text-base-secondary'] as string;
@@ -90,6 +98,7 @@ function CardShotRoot({ mode, api }: { mode: ThemeMode; api: EgEdsAnimaPageShotR
       api={api}
       contentPaddingHorizontal={0}
       contentPaddingTop={0}
+      showsVerticalScrollIndicator={scrollIndicator}
       style={{ backgroundColor: 'transparent' }}
     >
       <Hero mode={mode} />
@@ -204,7 +213,13 @@ function TriggerFace({
  * motion-page-shot · EdsSemanticAnima('page-shot')
  * 卡片 / 按钮 / 文字按钮 / 胶囊按钮 / 数据列等触发元素 · 同一动效：自触发元素展开整页、弹层内可左右切换（page）、收起飞回触发元素。
  */
-export function PageShotDemo({ mode }: { mode: ThemeMode }) {
+export function PageShotDemo({
+  mode,
+  scrollIndicator = false,
+}: {
+  mode: ThemeMode;
+  scrollIndicator?: boolean;
+}) {
   const colors = getThemeColors(mode);
   const { width: pageWidth } = Dimensions.get('window');
   const [cardWidth, setCardWidth] = useState(0);
@@ -222,7 +237,7 @@ export function PageShotDemo({ mode }: { mode: ThemeMode }) {
       title={(shot, pageKey) => pageKey ?? (shot.id === 'card' ? undefined : shotTitle(shot.id))}
       renderRoot={(api) =>
         api.source.id === 'card' ? (
-          <CardShotRoot mode={mode} api={api} />
+          <CardShotRoot mode={mode} api={api} scrollIndicator={scrollIndicator} />
         ) : (
           <PageStackDemoPage
             mode={mode}
@@ -232,6 +247,7 @@ export function PageShotDemo({ mode }: { mode: ThemeMode }) {
             pageShotLayer="modal-root"
             showHeader={false}
             rows={SHOT_ROWS}
+            scrollIndicator={scrollIndicator}
             onBack={api.close}
             onPush={api.push}
           />
@@ -246,6 +262,7 @@ export function PageShotDemo({ mode }: { mode: ThemeMode }) {
           pageShotLayer="stack-page"
           showHeader={false}
           rows={api.canPush ? [`${api.pageKey} · 下一层`] : []}
+          scrollIndicator={scrollIndicator}
           onBack={api.back}
           onPush={api.push}
         />

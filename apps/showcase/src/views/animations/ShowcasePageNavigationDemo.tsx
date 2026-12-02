@@ -74,9 +74,11 @@ function LauncherScreen({ navigation }: NativeStackScreenProps<StackParams, 'Lau
 }
 
 const PageContentWaveContext = createContext(false);
+const PageScrollIndicatorContext = createContext(false);
 
 function PageScreen({ navigation, route }: NativeStackScreenProps<StackParams, 'Page'>) {
   const contentWave = useContext(PageContentWaveContext);
+  const scrollIndicator = useContext(PageScrollIndicatorContext);
   const colors = useShowcaseColors();
   const insets = useSafeAreaInsets();
   const nativePage = shouldUseEgPageNativeStack();
@@ -139,6 +141,7 @@ function PageScreen({ navigation, route }: NativeStackScreenProps<StackParams, '
           contentInsetAdjustmentBehavior={api.contentInsetAdjustmentBehavior}
           showHeader={false}
           rows={['相关文章', '开发者信息']}
+          scrollIndicator={scrollIndicator}
           onBack={api.close}
           onPush={api.push}
         />
@@ -152,6 +155,7 @@ function PageScreen({ navigation, route }: NativeStackScreenProps<StackParams, '
           contentInsetAdjustmentBehavior={api.contentInsetAdjustmentBehavior}
           showHeader={false}
           rows={api.canPush ? [`${api.pageKey} · 下一层`] : []}
+          scrollIndicator={scrollIndicator}
           onBack={api.back}
           onPush={api.push}
         />
@@ -166,6 +170,7 @@ function PageScreen({ navigation, route }: NativeStackScreenProps<StackParams, '
         showHeader={false}
         rows={rows}
         contentWave={contentWave}
+        scrollIndicator={scrollIndicator}
         onScroll={navScroll.onScroll}
         scrollEventThrottle={navScroll.scrollEventThrottle}
         onBack={() => navigation.goBack()}
@@ -193,6 +198,7 @@ export function ShowcasePageNavigationDemo({
   direction = 'horizontal',
   dragDismiss = true,
   contentWave = false,
+  scrollIndicator = false,
   showTrigger = true,
   open: openProp,
   onOpenChange,
@@ -202,6 +208,8 @@ export function ShowcasePageNavigationDemo({
   dragDismiss?: boolean;
   /** motion-page 内容波浪（`egPageScreenOptions`）。 */
   contentWave?: boolean;
+  /** 页面滚动条。默认关。 */
+  scrollIndicator?: boolean;
   /** 展示内嵌「打开全屏页面」按钮（Animas 场景页）；详情预览由卡片触发时关。 */
   showTrigger?: boolean;
   /** 受控打开 motion-page 浮层。 */
@@ -244,6 +252,7 @@ export function ShowcasePageNavigationDemo({
                   theme={{ ...DefaultTheme, colors: { ...DefaultTheme.colors, background: 'transparent' } }}
                 >
                   <EgPageContentWaveScopeProvider enabled={contentWave}>
+                    <PageScrollIndicatorContext.Provider value={scrollIndicator}>
                     <PageContentWaveContext.Provider value={contentWave}>
                       <Stack.Navigator
                         {...({ detachInactiveScreens: false } as object)}
@@ -282,6 +291,7 @@ export function ShowcasePageNavigationDemo({
                     />
                       </Stack.Navigator>
                     </PageContentWaveContext.Provider>
+                    </PageScrollIndicatorContext.Provider>
                   </EgPageContentWaveScopeProvider>
                 </NavigationContainer>
               </NavigationIndependentTree>

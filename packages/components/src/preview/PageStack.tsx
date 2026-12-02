@@ -34,6 +34,7 @@ export function PageStackDemoPage({
   pageShotApi,
   pageShotLayer = 'stack-page',
   contentWave,
+  scrollIndicator = false,
 }: {
   mode: ThemeMode;
   title: string;
@@ -51,8 +52,9 @@ export function PageStackDemoPage({
   /** `EgPageShot` api · `modal-root` 走弹层滚动（下拉关闭）；`stack-page` 标准 `EgPage`（motion-page）。 */
   pageShotApi?: EgEdsAnimaPageShotRootApi | EgEdsAnimaPageShotPageApi;
   pageShotLayer?: 'modal-root' | 'stack-page';
-  /** 未传时读 screenOptions `egContentWave`。 */
   contentWave?: boolean;
+  /** 纵向滚动条。默认关。 */
+  scrollIndicator?: boolean;
 }) {
   const colors = getThemeColors(mode);
   const primary = colors['text-base-primary'] as string;
@@ -112,6 +114,9 @@ export function PageStackDemoPage({
   const pageWaveProps = contentWaveActive
     ? { contentWave: true as const, contentWaveBlockCount: revealBlocks }
     : {};
+  const scrollIndicatorProps = {
+    showsVerticalScrollIndicator: scrollIndicator,
+  };
   if (!showHeader) {
     if (pageShotApi && pageShotLayer === 'modal-root') {
       return (
@@ -121,6 +126,7 @@ export function PageStackDemoPage({
           nativeScrollEdge={false}
           onScroll={onScrollProp}
           scrollEventThrottle={scrollThrottleProp}
+          {...scrollIndicatorProps}
         >
           {list}
         </EgPageShotContent>
@@ -136,6 +142,7 @@ export function PageStackDemoPage({
           onScroll={onScrollProp}
           scrollEventThrottle={scrollThrottleProp}
           {...pageWaveProps}
+          {...scrollIndicatorProps}
         >
           {list}
         </EgPage>
@@ -150,13 +157,14 @@ export function PageStackDemoPage({
         onScroll={onScrollProp}
         scrollEventThrottle={scrollThrottleProp}
         {...pageWaveProps}
+        {...scrollIndicatorProps}
       >
         {list}
       </EgPage>
     );
   }
   return (
-    <EgPage mode={mode} contentInsetAdjustmentBehavior="automatic" {...pageWaveProps}>
+    <EgPage mode={mode} contentInsetAdjustmentBehavior="automatic" {...pageWaveProps} {...scrollIndicatorProps}>
       <Pressable accessibilityRole="button" onPress={onBack} style={styles.backHit}>
         <Text style={[styles.back, { color: colors.brand as string }]}>{backLabel}</Text>
       </Pressable>

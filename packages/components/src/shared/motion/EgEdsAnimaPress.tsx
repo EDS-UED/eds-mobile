@@ -7,6 +7,9 @@ import { useMotionPressDragStretch } from './useMotionPressDragStretch.js';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
+/** 按住拖拽与纯点击区分 — 超出视为拖拽，松手不触发 `onPress`（EgGlassCapsule 等）。 */
+const PRESS_DRAG_TAP_SLOP_PX = 10;
+
 export type EgEdsAnimaPressProps = {
   children: ReactNode | ((state: { pressed: boolean }) => ReactNode);
   disabled?: boolean;
@@ -78,6 +81,7 @@ export function EgEdsAnimaPress({
   } = useMotionPressDragStretch({ enabled: pressDragStretch });
   const touchActiveRef = useRef(false);
   const touchOriginRef = useRef({ x: 0, y: 0 });
+  const dragPastTapSlopRef = useRef(false);
 
   const beginPress = useCallback(
     (event?: { nativeEvent: { pageX: number; pageY: number } }) => {
@@ -87,6 +91,7 @@ export function EgEdsAnimaPress({
       if (event) {
         touchOriginRef.current = { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY };
       }
+      dragPastTapSlopRef.current = false;
       touchActiveRef.current = true;
       scalePressIn();
       onStretchBegin();
@@ -115,10 +120,11 @@ export function EgEdsAnimaPress({
 
   const handleResponderRelease = useCallback(() => {
     endPress();
-    if (!disabled) {
+    const suppressPress = pressDragStretch && dragPastTapSlopRef.current;
+    if (!disabled && !suppressPress) {
       onPress?.();
     }
-  }, [disabled, endPress, onPress]);
+  }, [disabled, endPress, onPress, pressDragStretch]);
 
   const handleResponderGrant = useCallback(
     (event: { nativeEvent: { pageX: number; pageY: number } }) => {
@@ -134,7 +140,12 @@ export function EgEdsAnimaPress({
       }
       const { pageX, pageY } = event.nativeEvent;
       const origin = touchOriginRef.current;
-      onStretchMove(pageX - origin.x, pageY - origin.y);
+      const dx = pageX - origin.x;
+      const dy = pageY - origin.y;
+      if (Math.hypot(dx, dy) > PRESS_DRAG_TAP_SLOP_PX) {
+        dragPastTapSlopRef.current = true;
+      }
+      onStretchMove(dx, dy);
     },
     [onStretchMove, pressDragStretch],
   );

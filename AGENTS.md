@@ -14,9 +14,9 @@
 4. **202 个 Figma 组件**必须在 catalog；export / slug 由 `generate-catalog.mjs` 驱动。
 5. **公共 API 不留 `@deprecated`**（§2）。
 6. **场景组件** preset 在 `packages/components` 统一维护（§8）。
-7. **业务 consumer** — 本仓任意改动（含 **推送**）**不会**自动更新业务 App；业务侧**不受影响**，直至用户说 **「同步」** 才 §5.2 刷最新 EDS。日常只验证本仓 + Showcase（§9）；**禁止**未说「同步」就 `pnpm sync` / 改 consumer。
+7. **业务 consumer 实时跟随** — 本仓构建（§9）即经 `postbuild` → `scripts/push-linked-consumers.mjs` 组装 `packages/mobile/dist` 并推到 link consumer（token 另 reload 业务 Metro），**无需口令**；依赖层变更 Agent 主动 `pnpm sync`。业务**源码**仍只读，需配合改动先列清单询问；EDS 默认开启的能力须在 EDS 内部生效（§8）。详案：`.cursor/rules/work.mdc` **§5**。
 8. **无明确原生增强声明 → 一律 RN 栈**（token + RN `boxShadow` / blur / Reanimated 等同路径）；禁止默认 `Platform.OS` 双实现或 elevation/Skia 替 token 语义。详案：`.cursor/rules/work.mdc` **§6.0**。
-9. 用户说 **「推送」** → `.cursor/rules/work.mdc` **§10**（§9 → **全量 commit、工作区干净** → push → 确认 EAS Showcase **`preview`** SUCCESS 或 `pnpm preview:update`；与业务「同步」无关）。
+9. 用户说 **「推送」** → `.cursor/rules/work.mdc` **§10**（§9 → **全量 commit、工作区干净** → push → 确认 EAS Showcase **`preview`** SUCCESS 或 `pnpm preview:update`；本地业务已在构建时实时更新，与推送无关）。
 
 ## Preview
 

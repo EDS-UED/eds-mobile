@@ -133,6 +133,11 @@
           "comment": "12px · Menu 展开时每行内容自下方上移（spring.menu-content-wave）的起始偏移"
         },
         {
+          "name": "motion-offset-page-content-y",
+          "value": "var(--spacing-2-5)",
+          "comment": "10px · EgPage 内容波浪每行自下方上移（spring.page-content-wave）的起始偏移 · 较 Menu 幅度更小"
+        },
+        {
           "name": "motion-offset-sheets-inset",
           "value": "var(--spacing-2)",
           "comment": "8px · Sheets 悬浮档 Sheet 与屏幕左右 / 底边间隙；升至全高档时收为 0"
@@ -310,6 +315,13 @@
       "blendDuration": 0.10,
       "reanimated": { "damping": 20, "stiffness": 385, "mass": 1 },
       "comment": "Menu 展开 · 单行自 offset-menu-content-y 上移 · 欠阻尼约 16% 过冲（冲过落点再回落）· 逐行错峰（menu-content-in-stagger）自上而下叠出波浪"
+    },
+    "page-content-wave": {
+      "response": 0.34,
+      "dampingFraction": 0.6,
+      "blendDuration": 0.10,
+      "reanimated": { "damping": 22, "stiffness": 342, "mass": 1 },
+      "comment": "EgPage 内容波浪 · 单行自 offset-page-content-y 上移 · 欠阻尼约 10% 过冲（较 menu-content-wave 柔和）· 逐行错峰沿用 menu-content-in-stagger"
     },
     "sheets-present": {
       "response": 0.42,

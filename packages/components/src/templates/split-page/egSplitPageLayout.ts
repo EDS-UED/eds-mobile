@@ -2,6 +2,11 @@ import { PixelRatio } from 'react-native';
 
 import { egButtonGlassIconMinSize } from '../../molecules/button/button-glass/_shared/resolveEgGlassCapsuleShellStyle.js';
 import { SHEETS_MAX_WIDTH } from '../../organisms/sheets/egSheetsChromeMetrics.js';import { sheetsFloatingRadius, sheetsInset } from '../../shared/motion/sheetsMotion.js';
+import {
+  EG_EXPANDED_MIN_WIDTH,
+  EG_SIDE_TOOLBAR_ACTIONS_TOP,
+  EG_SIDE_TOOLBAR_CENTER_FROM_EDGE,
+} from '../../shared/sideToolbar.js';
 import { mobileTheme } from '../../theme/index.js';
 
 /**
@@ -11,12 +16,15 @@ import { mobileTheme } from '../../theme/index.js';
  *   Compact / Medium 一律单列。
  * - 辅视图 standard：SwiftUI `navigationSplitViewColumnWidth(min:ideal:max:)` 习惯区间。
  */
-export const EG_SPLIT_PAGE_EXPANDED_MIN_WIDTH = 840;
-export const EG_SPLIT_PAGE_AUXILIARY_MIN_WIDTH = 320;
+export const EG_SPLIT_PAGE_EXPANDED_MIN_WIDTH = EG_EXPANDED_MIN_WIDTH;
+export const EG_SPLIT_PAGE_AUXILIARY_MIN_WIDTH = 240;
 export const EG_SPLIT_PAGE_AUXILIARY_IDEAL_WIDTH = 360;
 export const EG_SPLIT_PAGE_AUXILIARY_MAX_WIDTH = 440;
-/** standard 档辅视图占内容宽上限 — 保证主视图始终为视觉主体。 */
-export const EG_SPLIT_PAGE_AUXILIARY_MAX_RATIO = 0.4;
+/**
+ * standard 档辅视图占内容宽上限 — 保证主视图始终为视觉主体。
+ * iPhone Duo 内屏横向可用宽 867（951 − 侧边工具栏 84）× 0.36 ≈ 312。
+ */
+export const EG_SPLIT_PAGE_AUXILIARY_MAX_RATIO = 0.36;
 /** 主视图最小内容宽；不足时 automatic 回落单列。 */
 export const EG_SPLIT_PAGE_PRIMARY_MIN_WIDTH = 400;
 /** 叠放浮层最大宽 · 与 EgSheets 浮层同 580 pt。 */
@@ -26,13 +34,10 @@ export const EG_SPLIT_PAGE_OVERLAY_HEIGHT_RATIO = 0.5;
 /** 侧边控制栏最小宽 = 玻璃 icon 钮 44 + 两侧 spacing-2。 */
 export const EG_SPLIT_PAGE_CONTROL_RAIL_MIN_WIDTH =
   egButtonGlassIconMinSize() + 2 * (mobileTheme.spacing['spacing-2'] as number);
-/**
- * 侧边控制栏首个操作顶边 — iPhone Duo 横向时系统状态区（时间 · 信号）竖排于控制栏顶端，系统未暴露其尺寸；
- * 对齐系统 App（照片）实测 124 pt。
- */
-export const EG_SPLIT_PAGE_RAIL_ACTIONS_TOP = 124;
-/** 侧边控制栏内容中线距屏幕边 — 与系统状态区 / 系统 Tab 同一竖线，对齐系统 App 实测 48 pt。 */
-export const EG_SPLIT_PAGE_RAIL_CENTER_FROM_EDGE = 48;
+/** 侧边控制栏首个操作顶边 — 系统实测 124 pt（同 `EG_SIDE_TOOLBAR_ACTIONS_TOP`）。 */
+export const EG_SPLIT_PAGE_RAIL_ACTIONS_TOP = EG_SIDE_TOOLBAR_ACTIONS_TOP;
+/** 侧边控制栏内容中线距屏幕边 — 系统实测 48 pt（同 `EG_SIDE_TOOLBAR_CENTER_FROM_EDGE`）。 */
+export const EG_SPLIT_PAGE_RAIL_CENTER_FROM_EDGE = EG_SIDE_TOOLBAR_CENTER_FROM_EDGE;
 
 /** `split` 分栏（左右 / 上下）；`single` 单列只显示一栏；`overlay` 一栏铺满、另一栏底部浮层叠放。 */
 export type EgSplitPageLayoutMode = 'split' | 'single' | 'overlay';

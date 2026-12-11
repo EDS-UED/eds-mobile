@@ -2,16 +2,10 @@ import { EdsRecipeAnima, EdsSemanticAnima } from '@eds/mobile-animations';
 
 import { mobileTheme } from '../../theme/index.js';
 import { cloneSpringConfig } from '../slideMotion.js';
-import {
-  CONTENT_REVEAL_START,
-  contentRevealRowStyle,
-  contentRevealTotalMs,
-  menuContentRevealTotalMs,
-  menuContentRowStyle,
-} from './contentRevealWaveMotion.js';
+import { CONTENT_REVEAL_START, menuContentRevealTotalMs, menuContentRowStyle } from './contentRevealWaveMotion.js';
 
 export { CONTENT_REVEAL_START as MENU_CONTENT_START };
-export { contentRevealTotalMs, menuContentRevealTotalMs, contentRevealRowStyle, menuContentRowStyle };
+export { menuContentRevealTotalMs, menuContentRowStyle };
 
 /** 浮层倒出 · EdsSemanticAnima('menu') → spring.menu-in。 */
 export const menuInSpringConfig = cloneSpringConfig(EdsSemanticAnima('menu').springConfig);

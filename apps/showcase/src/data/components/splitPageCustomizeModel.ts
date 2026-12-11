@@ -3,6 +3,9 @@ import type {
   EgSplitPageAuxiliaryWidth,
   EgSplitPageInsets,
   EgSplitPageLayout,
+  EgSplitPageNavBarActionPlacement,
+  EgSplitPageNavBarTitleAlign,
+  EgSplitPageNavBarTitleSize,
   EgSplitPagePane,
   EgSplitPagePosture,
   EgSplitPageSplitAxes,
@@ -49,6 +52,9 @@ export const splitPageCustomizeDefaults: Record<string, unknown> = {
   centerGap: '0',
   auxiliaryNavBar: true,
   primaryNavBar: true,
+  navTitleAlign: 'leading',
+  navTitleSize: 'title',
+  navActionPlacement: 'toolbar',
 };
 
 export const splitPageCustomizeControls: DocCustomizeControl[] = [
@@ -168,7 +174,7 @@ export const splitPageCustomizeControls: DocCustomizeControl[] = [
     key: 'auxiliaryWidth',
     label: '辅视图宽度',
     options: [
-      { value: 'standard', label: '标准（320–440 · ≤ 40%）' },
+      { value: 'standard', label: '标准（240–440 · ≤ 36%）' },
       { value: 'half', label: '50% 平分' },
     ],
   },
@@ -207,6 +213,40 @@ export const splitPageCustomizeControls: DocCustomizeControl[] = [
   { kind: 'heading', key: 'splitNavBarHeading', label: '顶栏 · EgNavBar' },
   { kind: 'boolean', key: 'auxiliaryNavBar', label: '辅视图顶栏', row: 4 },
   { kind: 'boolean', key: 'primaryNavBar', label: '主视图顶栏', row: 4 },
+  {
+    kind: 'select',
+    key: 'navTitleAlign',
+    label: '标题位置',
+    row: 7,
+    options: [
+      { value: 'leading', label: '左' },
+      { value: 'center', label: '中' },
+      { value: 'trailing', label: '右' },
+      { value: 'none', label: '空' },
+    ],
+  },
+  {
+    kind: 'select',
+    key: 'navTitleSize',
+    label: '标题字号（分栏 · 单列恒 Title）',
+    row: 7,
+    options: [
+      { value: 'title', label: 'Title 21' },
+      { value: 'headline', label: 'Headline 26' },
+      { value: 'display', label: 'Display 34' },
+    ],
+  },
+  {
+    kind: 'select',
+    key: 'navActionPlacement',
+    label: '其他按钮位置（返回 / 关闭恒在工具栏）',
+    options: [
+      { value: 'toolbar', label: '工具栏（默认）' },
+      { value: 'leading', label: '顶栏 · 左' },
+      { value: 'center', label: '顶栏 · 中' },
+      { value: 'trailing', label: '顶栏 · 右' },
+    ],
+  },
   { kind: 'heading', key: 'splitSeamHeading', label: '分栏缝' },
   { kind: 'boolean', key: 'showDivider', label: '分割线', row: 3 },
   {
@@ -261,13 +301,27 @@ const SPLIT_PAGE_DEMO_KEYS = [
   'centerGap',
   'auxiliaryNavBar',
   'primaryNavBar',
+  'navTitleAlign',
+  'navTitleSize',
+  'navActionPlacement',
 ] as const;
 
-/** 演示顶栏开关（非 EgSplitPage props · 顶栏由栏内容自行放置）。 */
+const TITLE_ALIGNS: EgSplitPageNavBarTitleAlign[] = ['leading', 'center', 'trailing', 'none'];
+const TITLE_SIZES: EgSplitPageNavBarTitleSize[] = ['title', 'headline', 'display'];
+const ACTION_PLACEMENTS: EgSplitPageNavBarActionPlacement[] = ['toolbar', 'leading', 'center', 'trailing'];
+
+function pick<T extends string>(value: unknown, options: T[], fallback: T): T {
+  return options.includes(value as T) ? (value as T) : fallback;
+}
+
+/** 演示顶栏配置 → `EgSplitPageNavBar` 字段（开关 · 标题位置 / 字号 · 其他按钮位置）。 */
 export function splitPageDemoNavBarsOf(state: Record<string, unknown>) {
   return {
     auxiliaryNavBar: state.auxiliaryNavBar !== false,
     primaryNavBar: state.primaryNavBar !== false,
+    titleAlign: pick(state.navTitleAlign, TITLE_ALIGNS, 'leading'),
+    titleSize: pick(state.navTitleSize, TITLE_SIZES, 'title'),
+    actionPlacement: pick(state.navActionPlacement, ACTION_PLACEMENTS, 'toolbar'),
   };
 }
 

@@ -6,6 +6,7 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { useEgSplitPagePane } from '../split-page/EgSplitPage.js';
 
 import { useEgNavBarScroll } from '../../organisms/tab-bar/nav-bar/useEgNavBarScroll.js';
+import { EG_SCROLL_INDICATOR_HIDDEN } from '../../shared/scrollIndicator.js';
 import { getThemeColors } from '../../theme/index.js';
 import {
   EG_PAGE_CONTENT_PADDING_BOTTOM,
@@ -104,6 +105,7 @@ export function EgPage({
       onScroll={handleScroll}
       scrollEventThrottle={scrollEventThrottle ?? navScroll.scrollEventThrottle}
       {...rest}
+      {...EG_SCROLL_INDICATOR_HIDDEN}
     >
       {body}
     </ScrollView>

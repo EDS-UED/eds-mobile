@@ -28,7 +28,11 @@ async function buildAndPush(reason) {
   building = true;
   console.log(`[watch:linked-consumers] token rebuild (${reason})…`);
 
-  const tokenResult = spawnSync('pnpm', ['build:tokens'], { cwd: repoRoot, stdio: 'inherit' });
+  const tokenResult = spawnSync('pnpm', ['build:tokens'], {
+    cwd: repoRoot,
+    stdio: 'inherit',
+    env: { ...process.env, EDS_SKIP_LINKED_PUSH: '1' },
+  });
   if (tokenResult.status !== 0) {
     building = false;
     console.error('[watch:linked-consumers] build:tokens failed');

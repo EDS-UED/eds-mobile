@@ -81,7 +81,7 @@
     "prebuild": "node scripts/generate-catalog.mjs && pnpm generate:assets",
     "generate:tab-icons": "node scripts/generate-native-tab-icons.mjs",
     "build": "rm -rf dist && tsc -p tsconfig.json && node scripts/copy-static-assets.mjs",
-    "postbuild": "pnpm --filter @eds-evergreen/mobile build",
+    "postbuild": "node ../../scripts/push-linked-consumers.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "echo \"No linter configured yet\""
   },

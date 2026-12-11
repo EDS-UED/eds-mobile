@@ -37,7 +37,6 @@ export type ShowcasePageScrollProps = {
   contentInsetAdjustmentBehavior?: EgPageProps['contentInsetAdjustmentBehavior'];
   nestedScrollEnabled?: boolean;
   keyboardShouldPersistTaps?: EgPageProps['keyboardShouldPersistTaps'];
-  scrollIndicatorInsets?: EgPageProps['scrollIndicatorInsets'];
   scrollViewRef?: Ref<EgPageScrollViewHandle>;
   /** 内容顶边距（px）· Tab 首页传 `0`；未传则 EgPage 默认 lg 12。 */
   contentPaddingTop?: number;
@@ -62,7 +61,6 @@ export function ShowcasePageScroll({
   contentInsetAdjustmentBehavior,
   nestedScrollEnabled,
   keyboardShouldPersistTaps,
-  scrollIndicatorInsets,
   scrollViewRef,
   contentPaddingTop,
   stickyHeaderIndices,
@@ -93,7 +91,6 @@ export function ShowcasePageScroll({
       nativeScrollEdge={nativeScrollEdge ?? false}
       nestedScrollEnabled={nestedScrollEnabled}
       keyboardShouldPersistTaps={keyboardShouldPersistTaps}
-      scrollIndicatorInsets={scrollIndicatorInsets}
       stickyHeaderIndices={stickyHeaderIndices}
       contentContainerStyle={[
         sectionStackGap,

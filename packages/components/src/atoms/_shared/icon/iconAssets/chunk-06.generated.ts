@@ -125,7 +125,7 @@ const assets: Record<string, Asset> = {
     "fillTone": "primary"
   },
   "eds-coin-btc": {
-    "markup": "<svg viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<path opacity=\"0.701381\" d=\"M15.5 10V8.5M15.5 23.5V22M18 15.5H11.5M29.5 16C29.5 23.4558 23.4558 29.5 16 29.5C8.54416 29.5 2.5 23.4558 2.5 16C2.5 8.54416 8.54416 2.5 16 2.5C23.4558 2.5 29.5 8.54416 29.5 16ZM19.8053 13.0418C19.8192 11.7117 18.6327 10.6001 17.0921 10.5H12.5658C11.9772 10.5 11.5 10.9108 11.5 11.4176V20.5824C11.5 20.8258 11.6123 21.0592 11.8122 21.2312C12.012 21.4033 12.2831 21.5 12.5658 21.5H17.0395C18.9507 21.5 20.5 20.1661 20.5 18.5206C20.5 16.8751 18.9112 15.5 17 15.5C18.5424 15.4237 19.7914 14.3719 19.8053 13.0418Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"eds-i-s\"/>\n</svg>",
+    "markup": "<svg viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<path d=\"M15.5 10V8.5M15.5 23.5V22M18 15.5H11.5M29.5 16C29.5 23.4558 23.4558 29.5 16 29.5C8.54416 29.5 2.5 23.4558 2.5 16C2.5 8.54416 8.54416 2.5 16 2.5C23.4558 2.5 29.5 8.54416 29.5 16ZM19.8053 13.0418C19.8192 11.7117 18.6327 10.6001 17.0921 10.5H12.5658C11.9772 10.5 11.5 10.9108 11.5 11.4176V20.5824C11.5 20.8258 11.6123 21.0592 11.8122 21.2312C12.012 21.4033 12.2831 21.5 12.5658 21.5H17.0395C18.9507 21.5 20.5 20.1661 20.5 18.5206C20.5 16.8751 18.9112 15.5 17 15.5C18.5424 15.4237 19.7914 14.3719 19.8053 13.0418Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"eds-i-s\"/>\n</svg>",
     "colorMode": "token",
     "kind": "stroke",
     "fillTone": "primary"
@@ -244,6 +244,12 @@ const assets: Record<string, Asset> = {
     "kind": "stroke",
     "fillTone": "primary"
   },
+  "eds-safety-trust": {
+    "markup": "<svg viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<g clip-path=\"url(#eds-safety-trust-clip0_5133_25581)\">\n<path d=\"M27.25 3.5H4.75C3.50737 3.5 2.5 4.50737 2.5 5.75V11.7697C2.5 20.2679 7.93793 27.8126 16 30.5C24.062 27.8126 29.5 20.2679 29.5 11.7697V5.75C29.5 4.50737 28.4927 3.5 27.25 3.5ZM10.4976 16.6016C9.83413 16.4842 9.83413 15.5158 10.4976 15.3984C12.9012 14.9732 14.8129 13.1115 15.3346 10.6881L15.3746 10.5023C15.5181 9.83555 16.4519 9.8314 16.601 10.4969L16.6496 10.7134C17.1907 13.1254 19.1028 14.9713 21.4999 15.3953C22.1667 15.5133 22.1667 16.4867 21.4999 16.6047C19.1028 17.0287 17.1907 18.8746 16.6496 21.2866L16.601 21.5031C16.4519 22.1686 15.5181 22.1644 15.3746 21.4977L15.3346 21.3119C14.8129 18.8885 12.9012 17.0268 10.4976 16.6016Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"eds-i-s\"/>\n</g>\n<defs>\n<clipPath id=\"eds-safety-trust-clip0_5133_25581\">\n<rect width=\"32\" height=\"32\" fill=\"white\"/>\n</clipPath>\n</defs>\n</svg>",
+    "colorMode": "token",
+    "kind": "stroke",
+    "fillTone": "primary"
+  },
   "eds-share": {
     "markup": "<svg viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<path d=\"M11 12.5C10.0175 12.5 9.49123 12.5 7.52632 12.5C6.13108 12.5 5 13.5848 5 14.9231V27.0769C5 28.4152 6.13108 29.5 7.52632 29.5H24.4737C25.869 29.5 27 28.4152 27 27.0769V14.9231C27 13.5848 25.869 12.5 24.4737 12.5C22.4598 12.5 21.9334 12.5 21 12.5M21.25 7L16 1.5L10.75 7M16 3V19.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"eds-i-s\"/>\n</svg>",
     "colorMode": "token",
@@ -306,6 +312,12 @@ const assets: Record<string, Asset> = {
   },
   "eds-tick": {
     "markup": "<svg viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<g clip-path=\"url(#eds-tick-clip0_173_299)\">\n<path d=\"M6 15.1667L13.5455 23.5L26 8.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"eds-i-s\"/>\n</g>\n<defs>\n<clipPath id=\"eds-tick-clip0_173_299\">\n<rect width=\"32\" height=\"32\" fill=\"white\"/>\n</clipPath>\n</defs>\n</svg>",
+    "colorMode": "token",
+    "kind": "stroke",
+    "fillTone": "primary"
+  },
+  "eds-tick-mini": {
+    "markup": "<svg viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<g clip-path=\"url(#eds-tick-mini-clip0_281_3642)\">\n<path d=\"M10 15.7143L14.3636 22L22 10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"eds-i-s\"/>\n</g>\n<defs>\n<clipPath id=\"eds-tick-mini-clip0_281_3642\">\n<rect width=\"32\" height=\"32\" fill=\"white\"/>\n</clipPath>\n</defs>\n</svg>",
     "colorMode": "token",
     "kind": "stroke",
     "fillTone": "primary"

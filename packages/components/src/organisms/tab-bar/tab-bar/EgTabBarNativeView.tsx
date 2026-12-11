@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Tabs, type TabsHostProps, type TabsScreenProps } from 'react-native-screens';
 
+import { useEgSideToolbarWindow } from '../../../shared/sideToolbar.js';
 import { getThemeColors, resolveThemeMode, type ThemeMode } from '../../../theme/index.js';
 import { egTabBarNativeActiveTintColor } from '../_shared/tabBarSelectionAccent.js';
 import { normalizeTabIndex } from '../_shared/useEgTabBarController.js';
@@ -45,6 +46,7 @@ export function EgTabBarNativeView({
   const colors = getThemeColors(mode);
   const tintColor =
     tintColorProp ?? egTabBarNativeActiveTintColor(colors, selectionAccent);
+  const sideToolbar = useEgSideToolbarWindow();
 
   const fallbackIndex = normalizeTabIndex(defaultSelectedIndex, 0);
   const [internalIndex, setInternalIndex] = useState(fallbackIndex);
@@ -89,7 +91,7 @@ export function EgTabBarNativeView({
       colorScheme={mode}
       navStateRequest={{ selectedScreenKey: selectedTab.routeName, baseProvenance: provenance }}
       onTabSelected={onTabSelected}
-      ios={{ tabBarTintColor: tintColor, tabBarMinimizeBehavior: minimizeBehavior }}
+      ios={{ tabBarTintColor: tintColor, tabBarMinimizeBehavior: sideToolbar ? 'never' : minimizeBehavior }}
     >
       {tabs
         .filter((tab) => !tab.hidden)

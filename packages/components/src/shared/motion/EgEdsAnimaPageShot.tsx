@@ -16,6 +16,8 @@ import {
   type GestureType,
 } from 'react-native-gesture-handler';
 import Animated, {
+  Easing,
+  useAnimatedReaction,
   useAnimatedStyle,
   useDerivedValue,
   useReducedMotion,
@@ -54,8 +56,16 @@ import {
 } from '../../organisms/tab-bar/nav-bar/egNavBarNativeStackOptions.js';
 import { EgEdsAnimaPress } from './EgEdsAnimaPress.js';
 import { EgEdsAnimaOverlayModal } from './overlayModal.js';
+import { EgSideToolbarColumn } from '../EgSideToolbarColumn.js';
+import { useEgSideToolbarHost } from '../sideToolbar.js';
+import {
+  EG_PAGE_CONTENT_REVEAL_FULL_MS,
+  EgPageContentRevealClockProvider,
+  type EgPageContentRevealClock,
+} from './EgPageContentReveal.js';
 import { PAGE_STACK_MAX_DEPTH, PageStackLayer, usePageStack } from './pageStack.js';
 import {
+  pageShotBodyInStartRatio,
   pageShotCloseLaunchVelocity,
   pageShotCloseSpringConfig,
   pageShotFrame,
@@ -143,6 +153,15 @@ export type EgEdsAnimaPageShotProps = {
   title?: (source: EgEdsAnimaPageShotSource, pageKey: string | null) => string | undefined;
   /** iOS 26+ 系统栏 scroll edge · 缺省 `hidden`（弹层顶栏不随滚动显现材质）。 */
   scrollEdgeEffect?: EgNavBarScrollEdgeEffect;
+  /**
+   * 内容逐行波浪（`offset-page-content-y` · `spring.page-content-wave`）· 默认开。
+   * 根页随正文淡入（`ratio-page-shot-body-in-start`）起播，弹层内子页推入即播；内容块包 `EgPageContentRevealRow`。
+   */
+  contentWave?: boolean;
+  /**
+   * 长按后下滑关页（任意滚动位置 · 默认开启）。关闭后仅保留停顶下拉关页 + 左缘侧滑。
+   */
+  longPressDismiss?: boolean;
   children: ReactNode;
 };
 
@@ -230,6 +249,7 @@ export function EgEdsAnimaPageShotTrigger({
  * 自触发元素（`EgEdsAnimaPageShotTrigger`）frame 展开整页 · 圆角 → 0 · 背后压暗 · 正文后段淡入；弹层内嵌 motion-page 页面栈；
  * 关闭 / 下拉 / 根页左缘侧滑跟手缩小，松手飞回触发元素（recipe page-shot-dismiss）；
  * 当前页滚动区停在顶部时，长按任意处即可下拉关闭（滚动区经 `useEgNavBarScroll().onScroll` 上报位置）。
+ * 置于横向 `EgSplitPage` 内时：只铺内容区、不盖侧边工具栏（TabBar 保留），关闭 / 返回接管工具栏操作位。
  */
 export function EgEdsAnimaPageShot({
   mode,
@@ -238,6 +258,8 @@ export function EgEdsAnimaPageShot({
   renderPage,
   title,
   scrollEdgeEffect,
+  contentWave = true,
+  longPressDismiss = true,
   children,
 }: EgEdsAnimaPageShotProps) {
   const [source, setSource] = useState<EgEdsAnimaPageShotSource | null>(null);
@@ -259,6 +281,8 @@ export function EgEdsAnimaPageShot({
         renderPage={renderPage}
         title={title}
         scrollEdgeEffect={scrollEdgeEffect}
+        contentWave={contentWave}
+        longPressDismiss={longPressDismiss}
       />
     </PageShotContext.Provider>
   );
@@ -274,6 +298,8 @@ function PageShotLayer({
   renderPage,
   title,
   scrollEdgeEffect,
+  contentWave,
+  longPressDismiss,
 }: {
   mode: ThemeMode;
   source: EgEdsAnimaPageShotSource | null;
@@ -284,15 +310,25 @@ function PageShotLayer({
   renderPage: EgEdsAnimaPageShotProps['renderPage'];
   title: EgEdsAnimaPageShotProps['title'];
   scrollEdgeEffect: EgEdsAnimaPageShotProps['scrollEdgeEffect'];
+  contentWave: boolean;
+  longPressDismiss: boolean;
 }) {
   const colors = getThemeColors(mode);
   const native = shouldUseEgNavBarNativeStack();
   const reduceMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
+  /** 宿主（EgSplitPage）横向侧边工具栏 — 弹层舞台让出该条，关闭 / 返回移入工具栏。 */
+  const toolbar = useEgSideToolbarHost();
+  const toolbarWidth = toolbar?.width ?? 0;
+  /** 舞台相对窗口的水平偏移（工具栏在左时）· 触发元素 `measureInWindow` 须扣除。 */
+  const stageOffsetX = toolbar?.edge === 'left' ? toolbarWidth : 0;
+  const toStage = (rect: PageShotRect): PageShotRect =>
+    stageOffsetX ? { ...rect, x: rect.x - stageOffsetX } : rect;
   /** 弹层宿主实测尺寸优先 · Android `window` 不含导航栏，外壳会短一截。 */
   const [hostSize, setHostSize] = useState<{ width: number; height: number } | null>(null);
   const pendingHostSizeRef = useRef<{ width: number; height: number } | null>(null);
-  const fallbackSize = Dimensions.get(Platform.OS === 'android' ? 'screen' : 'window');
+  const windowSize = Dimensions.get(Platform.OS === 'android' ? 'screen' : 'window');
+  const fallbackSize = { width: windowSize.width - toolbarWidth, height: windowSize.height };
   const pageWidth = hostSize?.width ?? fallbackSize.width;
   const pageHeight = hostSize?.height ?? fallbackSize.height;
   /** 展开 spring 中勿 React 重排 · 几何走 shared value（iOS 26+ 不测 host，故更平滑）。 */
@@ -331,6 +367,25 @@ function PageShotLayer({
   /** 收回飞行中 · 顶栏关闭钮立刻撤下（不等落回触发元素）。 */
   const [closing, setClosing] = useState(false);
   const closingSv = useSharedValue(false);
+  /** 根页内容波浪时钟 · 展开越过正文淡入起点后起播，每场只播一次。 */
+  const waveActive = contentWave && !reduceMotion;
+  const rootRevealMs = useSharedValue(0);
+  const rootRevealStartedSv = useSharedValue(false);
+  useAnimatedReaction(
+    () => progress.value >= pageShotBodyInStartRatio && !closingSv.value,
+    (reached) => {
+      if (!reached || rootRevealStartedSv.value) return;
+      rootRevealStartedSv.value = true;
+      rootRevealMs.value = withTiming(EG_PAGE_CONTENT_REVEAL_FULL_MS, {
+        duration: EG_PAGE_CONTENT_REVEAL_FULL_MS,
+        easing: Easing.linear,
+      });
+    },
+  );
+  const rootRevealClock = useMemo<EgPageContentRevealClock>(
+    () => ({ elapsedMs: rootRevealMs, reduceMotion: false }),
+    [rootRevealMs],
+  );
   /** 各页滚动区是否停在顶部（键 -1 = 根页）· 未上报视为顶部。 */
   const [atTopByPage, setAtTopByPage] = useState<Record<number, boolean>>({});
   const topInset = native && nativeBarHeight > 0 ? nativeBarHeight : egNavBarScrollContentReserve(insets.top);
@@ -363,6 +418,8 @@ function PageShotLayer({
     progress.value = 0;
     fade.value = 1;
     drag.value = 0;
+    rootRevealMs.value = 0;
+    rootRevealStartedSv.value = false;
   }
 
   useEffect(() => {
@@ -418,6 +475,9 @@ function PageShotLayer({
   useEffect(() => {
     if (nativeStack.length > 0) setNativeStackEngaged(true);
   }, [nativeStack.length]);
+
+  const presented = shown !== null;
+  useEffect(() => (toolbar && presented ? toolbar.cover() : undefined), [presented, toolbar]);
 
   /**
    * 先恢复原位触发元素（外壳此刻与其重合），同一次提交撤下 `morph` 外观；隔两帧再撤 Modal，避免中间帧空缺 / 回退。
@@ -484,8 +544,9 @@ function PageShotLayer({
     }
     shown.remeasure((next) => {
       if (next.width > 0 && next.height > 0) {
-        sourceRectSv.value = next;
-        setLandRect(next);
+        const staged = toStage(next);
+        sourceRectSv.value = staged;
+        setLandRect(staged);
       }
       flyBack();
     });
@@ -626,8 +687,8 @@ function PageShotLayer({
     [allowPageShotDismiss, buildDismissDown, scrollNative],
   );
   const dismissDownScroll = useMemo(
-    () => buildDismissDown(scrollNative, allowPageShotDismiss, true),
-    [allowPageShotDismiss, buildDismissDown, scrollNative],
+    () => buildDismissDown(scrollNative, allowPageShotDismiss, longPressDismiss),
+    [allowPageShotDismiss, buildDismissDown, longPressDismiss, scrollNative],
   );
 
   const rootEdgeSwipe = useMemo(
@@ -659,12 +720,21 @@ function PageShotLayer({
   const shotShellGestures = useMemo(
     () =>
       allowPageShotDismiss && enabled
-        ? Gesture.Simultaneous(longPressDismissShell, dismissDownShell, rootEdgeSwipe)
+        ? longPressDismiss
+          ? Gesture.Simultaneous(longPressDismissShell, dismissDownShell, rootEdgeSwipe)
+          : Gesture.Simultaneous(dismissDownShell, rootEdgeSwipe)
         : Gesture.Native(),
-    [allowPageShotDismiss, dismissDownShell, enabled, longPressDismissShell, rootEdgeSwipe],
+    [
+      allowPageShotDismiss,
+      dismissDownShell,
+      enabled,
+      longPressDismiss,
+      longPressDismissShell,
+      rootEdgeSwipe,
+    ],
   );
 
-  const rect = landRect ?? shown?.rect ?? { x: 0, y: 0, width: pageWidth, height: pageHeight };
+  const rect = landRect ?? (shown ? toStage(shown.rect) : { x: 0, y: 0, width: pageWidth, height: pageHeight });
   const radius = shown?.radius ?? 0;
   useEffect(() => {
     sourceRectSv.value = rect;
@@ -820,13 +890,17 @@ function PageShotLayer({
     close: () => close(),
     ...insetApi,
   });
+  const waveRoot = (node: ReactNode) => (
+    <EgPageContentRevealClockProvider clock={waveActive ? rootRevealClock : null}>{node}</EgPageContentRevealClockProvider>
+  );
+  const wavePage = (node: ReactNode) => <PageShotPageWave active={waveActive}>{node}</PageShotPageWave>;
   const rnBar = (pageKey: string | null) => (
     <EgNavBar
       key={`page-shot-eg-nav-bar-${chromeSession}-${pageKey ?? 'root'}`}
       title={titleOf(pageKey)}
-      showLeft={pageKey !== null}
+      showLeft={pageKey !== null && !toolbar}
       left={backAction}
-      showRight={pageKey === null}
+      showRight={pageKey === null && !toolbar}
       right={pageKey === null ? closeAction : undefined}
       background={pageKey === null ? 'hidden' : 'auto'}
       scrollEdgeEffect={pageKey === null ? (scrollEdgeEffect ?? 'hidden') : 'automatic'}
@@ -842,8 +916,8 @@ function PageShotLayer({
   const showNativeStack = native && openSettled && nativeStackEngaged;
   /** 浮于 `contentStyle` 变换之外 · 原生 GlassView 不可挂在 scale/opacity 动画子树内。 */
   const floatingRootBarChrome =
-    shown && !closing && stack.length === 0 && (rootUsesOverlayBar || !native) ? (
-      useNativeGlassRootOverlay ? (
+    shown && !closing && stack.length === 0 && (rootUsesOverlayBar || !native) && !(toolbar && !rootTitle) ? (
+      useNativeGlassRootOverlay && !toolbar ? (
         <Animated.View
           key={`page-shot-native-glass-bar-${chromeSession}`}
           pointerEvents="box-none"
@@ -887,6 +961,10 @@ function PageShotLayer({
     >
       <GestureHandlerRootView style={styles.fill}>
         <View
+          pointerEvents="box-none"
+          style={[styles.stage, toolbar ? { [toolbar.edge]: toolbarWidth } : null]}
+        >
+        <View
           pointerEvents="none"
           style={StyleSheet.absoluteFill}
           onLayout={measureHost}
@@ -922,18 +1000,19 @@ function PageShotLayer({
                   closing={closing}
                   chromeSession={chromeSession}
                   floatingRoot={rootUsesOverlayBar}
+                  toolbarActions={toolbar != null}
                   scrollEdgeEffect={scrollEdgeEffect}
                   hostOf={hostOf}
-                  renderRoot={() => (shown ? renderRoot(rootApi(shown)) : null)}
+                  renderRoot={() => (shown ? waveRoot(renderRoot(rootApi(shown))) : null)}
                   renderPage={(pageKey, index) =>
-                    shown && renderPage ? renderPage(pageApi(shown, pageKey, index)) : null
+                    shown && renderPage ? wavePage(renderPage(pageApi(shown, pageKey, index))) : null
                   }
                 />
               ) : (
                 <>
                   <View style={styles.fill}>
                     <EgNavBarScrollEdgeContext.Provider value={hostOf(-1, openSettled)}>
-                      {shown ? renderRoot(rootApi(shown)) : null}
+                      {shown ? waveRoot(renderRoot(rootApi(shown))) : null}
                     </EgNavBarScrollEdgeContext.Provider>
                   </View>
                   {shown && renderPage
@@ -953,7 +1032,7 @@ function PageShotLayer({
                           onSwipeEnd={pages.finishSwipe}
                         >
                           <EgNavBarScrollEdgeContext.Provider value={hostOf(index)}>
-                            {renderPage(pageApi(shown, pageKey, index))}
+                            {wavePage(renderPage(pageApi(shown, pageKey, index)))}
                           </EgNavBarScrollEdgeContext.Provider>
                           {!closing ? (
                             <View
@@ -981,14 +1060,57 @@ function PageShotLayer({
             </Animated.View>
           </GestureDetector>
         </EgPageShotPullBridgeProvider>
+        </View>
+        {toolbar && shown && !closing ? (
+          <Animated.View
+            key={`page-shot-toolbar-${chromeSession}`}
+            pointerEvents="box-none"
+            style={[styles.toolbarStrip, { [toolbar.edge]: 0, width: toolbarWidth }, bodyStyle]}
+          >
+            <EgSideToolbarColumn
+              edge={toolbar.edge}
+              width={toolbarWidth}
+              insets={toolbar.insets}
+              actions={stack.length > 0 ? [backAction] : [closeAction]}
+              mode={mode}
+            />
+          </Animated.View>
+        ) : null}
       </GestureHandlerRootView>
     </EgEdsAnimaOverlayModal>
   );
 }
 
+/** 弹层内子页内容波浪 · 推入挂载即播（与 motion-page 转场同起）。 */
+function PageShotPageWave({ active, children }: { active: boolean; children: ReactNode }) {
+  const elapsedMs = useSharedValue(active ? 0 : EG_PAGE_CONTENT_REVEAL_FULL_MS);
+  useEffect(() => {
+    if (!active) return;
+    elapsedMs.value = withTiming(EG_PAGE_CONTENT_REVEAL_FULL_MS, {
+      duration: EG_PAGE_CONTENT_REVEAL_FULL_MS,
+      easing: Easing.linear,
+    });
+  }, [active, elapsedMs]);
+  const clock = useMemo<EgPageContentRevealClock>(() => ({ elapsedMs, reduceMotion: false }), [elapsedMs]);
+  return <EgPageContentRevealClockProvider clock={active ? clock : null}>{children}</EgPageContentRevealClockProvider>;
+}
+
 const styles = StyleSheet.create({
   fill: {
     flex: 1,
+  },
+  stage: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+  },
+  toolbarStrip: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    flexDirection: 'row',
   },
   shot: {
     position: 'absolute',
@@ -1036,6 +1158,7 @@ function PageShotNativeStack({
   closing,
   chromeSession,
   floatingRoot,
+  toolbarActions,
   scrollEdgeEffect,
   hostOf: layerHostOf,
   renderRoot,
@@ -1058,6 +1181,8 @@ function PageShotNativeStack({
   chromeSession: number;
   /** 卡片等无系统标题根页 · 内容顶满、仅 RN 浮栏，不走根 `ScreenStackItem`（避免 iOS 26+ 栏把内容顶下去）。 */
   floatingRoot: boolean;
+  /** 关闭 / 返回已移入宿主侧边工具栏 · 系统栏不再绘制。 */
+  toolbarActions: boolean;
   scrollEdgeEffect: EgNavBarScrollEdgeEffect | undefined;
   /** 层级宿主（上报滚动区是否在顶部）· 本栈补上 scroll edge 切换。 */
   hostOf: (index: number, settled?: boolean) => EgNavBarScrollEdgeHost;
@@ -1085,8 +1210,8 @@ function PageShotNativeStack({
       title,
       mode,
       showTitle: true,
-      showLeft: isStackPage,
-      left: isStackPage ? backAction : undefined,
+      showLeft: isStackPage && !toolbarActions,
+      left: isStackPage && !toolbarActions ? backAction : undefined,
       showRight: false,
       background: isStackPage ? 'auto' : 'hidden',
       scrollEdgeEffect: isStackPage ? 'automatic' : scrollEdgeEffect ?? 'hidden',
@@ -1106,12 +1231,12 @@ function PageShotNativeStack({
       experimental_userInterfaceStyle: mode === 'dark' ? ('dark' as const) : ('light' as const),
       children: (
         <>
-          {pageKey !== null ? (
+          {pageKey !== null && !toolbarActions ? (
             <ScreenStackHeaderLeftView hidesSharedBackground>
               <EgNavBarActionView action={backAction} mode={mode} />
             </ScreenStackHeaderLeftView>
           ) : null}
-          {pageKey === null && !closing ? (
+          {pageKey === null && !closing && !toolbarActions ? (
             <ScreenStackHeaderRightView key={`page-shot-native-close-${chromeSession}`} hidesSharedBackground>
               {shouldUseEgGlassCapsuleNativeStack() ? (
                 <GlassContainer morph={false}>

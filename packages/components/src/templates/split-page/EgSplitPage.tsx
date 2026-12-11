@@ -1,13 +1,21 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import { egDividerStrokeLayoutThickness } from '../../atoms/divider/divider/egDividerMetrics.js';
 import { GlassMaskScrollEdgeHost, GlassMaskScrollEdgeScope } from '../../atoms/glass/GlassMaskScrollEdge.js';
 import { isIos26OrLater } from '../../shared/iosVersion.js';
-import { EgGlassCapsule } from '../../molecules/button/button-glass/EgGlassCapsule.js';
 import { EgNavBar } from '../../organisms/tab-bar/nav-bar/EgNavBar.js';
 import type { EgNavBarAction } from '../../organisms/tab-bar/nav-bar/EgNavBar.types.js';
-import { egNavBarContentHeight, egNavBarScrollContentReserve } from '../../organisms/tab-bar/nav-bar/egNavBarMetrics.js';
+import { EgNavBarActionView } from '../../organisms/tab-bar/nav-bar/EgNavBarActionView.js';
+import {
+  EG_NAV_BAR_TITLE_GAP,
+  egNavBarContentHeight,
+  egNavBarScrollContentReserve,
+} from '../../organisms/tab-bar/nav-bar/egNavBarMetrics.js';
+import { EgSideToolbarColumn } from '../../shared/EgSideToolbarColumn.js';
+import { EG_SCROLL_INDICATOR_HIDDEN } from '../../shared/scrollIndicator.js';
+import { EgSideToolbarContext, type EgSideToolbarHost } from '../../shared/sideToolbar.js';
+import { presetDisplay, presetHeadline, presetTitle } from '../../shared/typographyStyles.js';
 import { useEgNavBarScroll } from '../../organisms/tab-bar/nav-bar/useEgNavBarScroll.js';
 import { shouldUseEgTabBarNativeStack } from '../../organisms/tab-bar/_shared/resolveEgTabBarStack.js';
 import { EgTabBarRn } from '../../organisms/tab-bar/tab-bar/EgTabBarRn.js';
@@ -17,13 +25,14 @@ import type {
   EgSplitPageOverlayFrame,
   EgSplitPagePane,
   EgSplitPagePaneFrame,
-  EgSplitPageRail,
   EgSplitPageResolvedLayout,
 } from './egSplitPageLayout.js';
-import { EG_SPLIT_PAGE_RAIL_ACTIONS_TOP, EG_SPLIT_PAGE_RAIL_CENTER_FROM_EDGE } from './egSplitPageLayout.js';
 import type {
   EgSplitPageNavBar,
   EgSplitPageNavBarSlot,
+  EgSplitPageNavBarSystemAction,
+  EgSplitPageNavBarTitleAlign,
+  EgSplitPageNavBarTitleSize,
   EgSplitPagePaneBaseContext,
   EgSplitPagePaneContext,
   EgSplitPageProps,
@@ -32,8 +41,10 @@ import type {
 } from './EgSplitPage.types.js';
 import { useEgSplitPageLayout } from './useEgSplitPageLayout.js';
 
-const RAIL_ACTION_GAP = mobileTheme.spacing['spacing-3'] as number;
-const RAIL_PADDING_BOTTOM = mobileTheme.spacing['spacing-4'] as number;
+/** 栏内顶栏组内 / 组间距。 */
+const BAR_GROUP_GAP = mobileTheme.spacing['spacing-2'] as number;
+/** 分栏栏内顶栏左右内边距 — 距栏边 / 屏幕边 20。 */
+const PANE_NAV_BAR_PADDING_HORIZONTAL = mobileTheme.spacing['spacing-5'] as number;
 /** iOS 26+ 系统栏未回传栏高时兜底切回 `never`（ms）。 */
 const NATIVE_EDGE_INSET_LOCK_TIMEOUT_MS = 500;
 
@@ -53,9 +64,122 @@ function resolveNavBar(slot: EgSplitPageNavBarSlot | undefined, context: EgSplit
   return (typeof slot === 'function' ? slot(context) : slot) ?? null;
 }
 
-/** 图标操作入侧边控制栏；文字操作留在横排顶栏（HIG：带文字的按钮保持水平栏）。 */
-function isRailAction(action: EgNavBarAction | undefined): action is EgNavBarAction {
-  return action != null && (action.kind ?? 'icon') === 'icon';
+/** 图标操作可入侧边工具栏；文字操作留在横排顶栏（HIG：带文字的按钮保持水平栏）。 */
+function isRailAction(action: EgNavBarAction): boolean {
+  return (action.kind ?? 'icon') === 'icon';
+}
+
+function systemAction(
+  action: EgSplitPageNavBarSystemAction | undefined,
+  icon: string,
+  label: string,
+): EgNavBarAction | null {
+  if (!action) return null;
+  return {
+    kind: 'icon',
+    icon,
+    accessibilityLabel: action.accessibilityLabel ?? label,
+    disabled: action.disabled,
+    onPress: action.onPress,
+  };
+}
+
+type NavBarSlots = {
+  toolbar: EgNavBarAction[];
+  leading: EgNavBarAction[];
+  center: EgNavBarAction[];
+  trailing: EgNavBarAction[];
+};
+
+const EMPTY_SLOTS: NavBarSlots = { toolbar: [], leading: [], center: [], trailing: [] };
+
+/**
+ * 顶栏操作分流 — 有工具栏时：返回 → 关闭 → `toolbar` 操作依次入工具栏（顺序固定）；
+ * 无工具栏时：返回栏内最前、关闭栏内最后、`toolbar` 操作落栏内右侧。
+ */
+function resolveNavBarSlots(nav: EgSplitPageNavBar | null, inRail: boolean): NavBarSlots {
+  if (!nav) return EMPTY_SLOTS;
+  const slots: NavBarSlots = { toolbar: [], leading: [], center: [], trailing: [] };
+  const back = systemAction(nav.back, 'eds-arrow-left-ios', '返回');
+  const close = systemAction(nav.close, 'eds-close', '关闭');
+  if (back) (inRail ? slots.toolbar : slots.leading).push(back);
+  if (close && inRail) slots.toolbar.push(close);
+  for (const { placement = 'toolbar', ...action } of nav.actions ?? []) {
+    if (placement === 'leading') slots.leading.push(action);
+    else if (placement === 'center') slots.center.push(action);
+    else if (placement === 'trailing') slots.trailing.push(action);
+    else if (inRail && isRailAction(action)) slots.toolbar.push(action);
+    else slots.trailing.push(action);
+  }
+  if (close && !inRail) slots.trailing.push(close);
+  return slots;
+}
+
+const TITLE_PRESETS: Record<EgSplitPageNavBarTitleSize, () => TextStyle> = {
+  title: presetTitle,
+  headline: presetHeadline,
+  display: presetDisplay,
+};
+
+/** 栏顶栏内容行 — 左 / 中 / 右三组；有中组时左右等分以保证中组几何居中。 */
+function PaneNavBarContent({
+  title,
+  titleAlign,
+  titleStyle,
+  slots,
+  mode,
+  testID,
+}: {
+  title?: string;
+  titleAlign: EgSplitPageNavBarTitleAlign;
+  titleStyle: TextStyle;
+  slots: NavBarSlots;
+  mode: ThemeMode;
+  testID?: string;
+}) {
+  const titleNode =
+    title && titleAlign !== 'none' ? (
+      <Text
+        accessibilityRole="header"
+        numberOfLines={1}
+        ellipsizeMode="tail"
+        style={[titleStyle, styles.barTitle, { color: getThemeColors(mode)['text-base-primary'] as string }]}
+      >
+        {title}
+      </Text>
+    ) : null;
+  const actions = (list: EgNavBarAction[], group: string) =>
+    list.map((action, index) => (
+      <EgNavBarActionView
+        key={`${group}-${index}`}
+        action={action}
+        mode={mode}
+        testID={testID ? `${testID}-${group}-${index}` : undefined}
+      />
+    ));
+  const hasCenter = slots.center.length > 0 || (titleNode != null && titleAlign === 'center');
+  const trailingTitle = !hasCenter && titleNode != null && titleAlign === 'trailing';
+  return (
+    <View style={styles.barRow} pointerEvents="box-none">
+      <View style={[styles.barGroup, hasCenter || !trailingTitle ? styles.barGroupFill : null]} pointerEvents="box-none">
+        {actions(slots.leading, 'leading')}
+        {titleAlign === 'leading' ? titleNode : null}
+      </View>
+      {hasCenter ? (
+        <View style={styles.barGroup} pointerEvents="box-none">
+          {titleAlign === 'center' ? titleNode : null}
+          {actions(slots.center, 'center')}
+        </View>
+      ) : null}
+      <View
+        style={[styles.barGroup, styles.barGroupEnd, hasCenter || trailingTitle ? styles.barGroupFill : null]}
+        pointerEvents="box-none"
+      >
+        {titleAlign === 'trailing' ? titleNode : null}
+        {actions(slots.trailing, 'trailing')}
+      </View>
+    </View>
+  );
 }
 
 type PaneProps = {
@@ -67,6 +191,8 @@ type PaneProps = {
   overlay: EgSplitPageOverlayFrame | null;
   background: string;
   navBar: EgSplitPageNavBar | null;
+  /** 本栏顶栏操作分流结果（工具栏项由 EgSplitPage 统一渲染）。 */
+  navSlots: NavBarSlots;
   actionsInRail: boolean;
   slot: EgSplitPageSlot;
   themeMode: ThemeMode;
@@ -82,6 +208,7 @@ function EgSplitPagePaneView({
   overlay,
   background,
   navBar,
+  navSlots,
   actionsInRail,
   slot,
   themeMode,
@@ -124,13 +251,13 @@ function EgSplitPagePaneView({
       ...baseContext,
       contentInsets,
       actionsInRail,
-      scroll: { onScroll, scrollEventThrottle, contentInsetAdjustmentBehavior },
+      scroll: { onScroll, scrollEventThrottle, contentInsetAdjustmentBehavior, ...EG_SCROLL_INDICATOR_HIDDEN },
     }),
     [baseContext, contentInsets, actionsInRail, onScroll, scrollEventThrottle, contentInsetAdjustmentBehavior],
   );
   const { visible } = baseContext;
-  const left = navBar?.left && !(actionsInRail && isRailAction(navBar.left)) ? navBar.left : undefined;
-  const right = navBar?.right && !(actionsInRail && isRailAction(navBar.right)) ? navBar.right : undefined;
+  /** 单列保持 Title；分栏 / 叠放按 `titleSize`。 */
+  const titleStyle = TITLE_PRESETS[baseContext.mode === 'single' ? 'title' : (navBar?.titleSize ?? 'title')]();
 
   const sizeStyle: ViewStyle =
     sizing === 'fill'
@@ -188,10 +315,20 @@ function EgSplitPagePaneView({
             mode={themeMode}
             title={navBar.title}
             titleAlign="leading"
-            left={left}
-            showLeft={left != null}
-            right={right}
-            showRight={right != null}
+            leadingTitleInset={0}
+            contentPaddingHorizontal={PANE_NAV_BAR_PADDING_HORIZONTAL}
+            showLeft={false}
+            showRight={false}
+            titleContent={
+              <PaneNavBarContent
+                title={navBar.title}
+                titleAlign={navBar.titleAlign ?? 'leading'}
+                titleStyle={titleStyle}
+                slots={navSlots}
+                mode={themeMode}
+                testID={testID ? `${testID}-${baseContext.pane}-nav-bar` : undefined}
+              />
+            }
             background={navBar.background ?? 'auto'}
             scrollEdgeEffect="soft"
             scrollOffset={navScroll.scrollOffset}
@@ -206,75 +343,17 @@ function EgSplitPagePaneView({
   );
 }
 
-function RailActionButtons({ action, mode }: { action: EgNavBarAction; mode: ThemeMode }) {
-  const icons =
-    action.iconCount === 2 && action.iconLayout !== 'combined' ? [action.icon, action.iconAlt] : [action.icon];
-  return (
-    <>
-      {icons.map((icon, index) => (
-        <EgGlassCapsule
-          key={index}
-          kind="icon"
-          icon={icon}
-          iconCount={action.iconCount === 2 && action.iconLayout === 'combined' ? 2 : 1}
-          iconAlt={action.iconLayout === 'combined' ? action.iconAlt : undefined}
-          size={action.size ?? 'md'}
-          mode={mode}
-          disabled={action.disabled}
-          onPress={action.onPress}
-          accessibilityLabel={action.accessibilityLabel}
-        />
-      ))}
-    </>
-  );
-}
-
-function EgSplitPageRailView({
-  rail,
-  actions,
-  footer,
-  mode,
-  testID,
-}: {
-  rail: EgSplitPageRail;
-  actions: EgNavBarAction[];
-  footer?: ReactNode;
-  mode: ThemeMode;
-  testID?: string;
-}) {
-  /** 内容中线对齐系统状态区 / 系统 Tab — 贴屏边一侧补内距把中线推到 `EG_SPLIT_PAGE_RAIL_CENTER_FROM_EDGE`。 */
-  const edgePadding = Math.max(0, 2 * EG_SPLIT_PAGE_RAIL_CENTER_FROM_EDGE - rail.width);
-  return (
-    <View
-      style={[
-        styles.rail,
-        {
-          width: rail.width,
-          paddingTop: rail.insets.top + EG_SPLIT_PAGE_RAIL_ACTIONS_TOP,
-          paddingBottom: rail.insets.bottom + RAIL_PADDING_BOTTOM,
-          [rail.edge === 'left' ? 'paddingLeft' : 'paddingRight']: edgePadding,
-        },
-      ]}
-      testID={testID ? `${testID}-rail` : undefined}
-    >
-      <View style={styles.railGroup}>
-        {actions.map((action, index) => (
-          <RailActionButtons key={index} action={action} mode={mode} />
-        ))}
-      </View>
-      {footer ? <View style={styles.railGroup}>{footer}</View> : null}
-    </View>
-  );
-}
-
 /**
  * Templates · 主视图 / 辅视图分栏页（iPhone Duo 内屏 · Android 折叠屏展开 · 平板）。
  *
  * 只管断点、两栏几何、背景、顶栏与侧边控制栏，不管栏内内容与导航容器。强制规则：
  * - 顶栏固定于各栏顶部，各栏独立滚动（栏内滚动容器展开 `ctx.scroll`）；scroll edge 静止隐藏、滚入栏下 soft，
  *   iOS 26+ 由系统栏承载，其余平台 RN 绘制。
- * - 横向出现侧边控制栏时，顶栏左右图标操作移入控制栏竖排（HIG iPhone Duo Vertical controls）：分栏时辅视图在前、
- *   主视图在后，顶栏只留标题与文字操作；首个操作让开竖排状态区，中线对齐系统 Tab。
+ * - 横向出现侧边工具栏时（HIG iPhone Duo Vertical controls）：返回 / 关闭恒入工具栏，其他操作默认入工具栏、
+ *   可经 `placement` 放栏内左 / 中 / 右；分栏时辅视图在前、主视图在后。工具栏位置、顺序、间距对齐系统，业务不可改。
+ * - 标题默认靠左，`titleAlign` 左 / 中 / 右 / 空四档；分栏 / 叠放 `titleSize` 可调，单列恒 Title。
+ * - TabBar：横向恒在侧边工具栏（RN 由本组件绘制；iOS 26+ 系统 Tab 由 `EgTabBarNative*` 承载并禁止收起）。
+ * - 栏内滚动容器展开 `ctx.scroll` 即隐藏滚动条。
  * - 主背景贯穿全屏含侧边控制栏；主视图背景默认关闭（即主背景），辅视图背景默认开启。
  */
 export function EgSplitPage({
@@ -309,7 +388,6 @@ export function EgSplitPage({
   showDivider = false,
   safeAreaEdges,
   safeAreaInsets,
-  controlInsets,
   tabBar,
   onLayoutModeChange,
   onLayoutResolved,
@@ -340,7 +418,6 @@ export function EgSplitPage({
     centerGap,
     safeAreaEdges,
     safeAreaInsets,
-    controlInsets,
     tabBar: tabBar != null,
     tabBarNative: !rnTabs,
   });
@@ -412,18 +489,42 @@ export function EgSplitPage({
   const primaryNav = resolveNavBar(primaryNavBar, primaryBase);
 
   const rail = layout.rail;
-  /** 出现控制栏时：分栏两栏顶栏图标操作均入控制栏（辅视图在前）；单列 / 叠放仅贴边栏。 */
+  /** 出现工具栏时：分栏两栏均入工具栏（辅视图在前）；单列 / 叠放仅贴边栏。 */
   const railPanes: EgSplitPagePane[] = rail ? (split ? ['auxiliary', 'primary'] : [edgePane]) : [];
-  const railActions = railPanes.flatMap((pane) => {
-    const nav = pane === 'auxiliary' ? auxNav : primaryNav;
-    return nav ? [nav.left, nav.right].filter(isRailAction) : [];
-  });
+  const auxSlots = resolveNavBarSlots(auxNav, railPanes.includes('auxiliary'));
+  const primarySlots = resolveNavBarSlots(primaryNav, railPanes.includes('primary'));
+  /** 全屏浮层（page-shot）接管工具栏期间计数 — 隐藏本页工具栏操作，TabBar 保留。 */
+  const [coverCount, setCoverCount] = useState(0);
+  const cover = useCallback(() => {
+    setCoverCount((count) => count + 1);
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      setCoverCount((count) => count - 1);
+    };
+  }, []);
+  const railActions = coverCount > 0 ? [] : [...auxSlots.toolbar, ...primarySlots.toolbar];
+  const toolbarHost = useMemo<EgSideToolbarHost | null>(
+    () =>
+      rail
+        ? {
+            edge: rail.edge === 'left' ? 'left' : 'right',
+            width: rail.width,
+            insets: { top: rail.insets.top, bottom: rail.insets.bottom },
+            cover,
+          }
+        : null,
+    [cover, rail],
+  );
   const dividerOffset =
     (vertical ? layout.auxiliary.height : layout.auxiliary.width) + layout.centerGap / 2 - dividerThickness / 2;
 
   const railView = rail ? (
-    <EgSplitPageRailView
-      rail={rail}
+    <EgSideToolbarColumn
+      edge={rail.edge === 'left' ? 'left' : 'right'}
+      width={rail.width}
+      insets={rail.insets}
       actions={railActions}
       footer={
         rnTabs && tabBar ? (
@@ -431,7 +532,7 @@ export function EgSplitPage({
         ) : null
       }
       mode={mode}
-      testID={testID}
+      testID={testID ? `${testID}-rail` : undefined}
     />
   ) : null;
   const bottomTabBar =
@@ -442,6 +543,7 @@ export function EgSplitPage({
     ) : null;
 
   return (
+    <EgSideToolbarContext.Provider value={toolbarHost}>
     <View
       style={[styles.root, { backgroundColor: surfaceColor(mode, background) }, style] as StyleProp<ViewStyle>}
       onLayout={onContainerLayout}
@@ -458,6 +560,7 @@ export function EgSplitPage({
             sizing={auxState.sizing}
             background={auxState.background}
             navBar={auxNav}
+            navSlots={auxSlots}
             actionsInRail={railPanes.includes('auxiliary')}
             slot={auxiliary}
             themeMode={mode}
@@ -477,6 +580,7 @@ export function EgSplitPage({
             sizing={primaryState.sizing}
             background={primaryState.background}
             navBar={primaryNav}
+            navSlots={primarySlots}
             actionsInRail={railPanes.includes('primary')}
             slot={primary}
             themeMode={mode}
@@ -503,6 +607,7 @@ export function EgSplitPage({
       {rail?.side === 'trailing' ? railView : null}
       {bottomTabBar}
     </View>
+    </EgSideToolbarContext.Provider>
   );
 }
 
@@ -551,20 +656,34 @@ const styles = StyleSheet.create({
   divider: {
     position: 'absolute',
   },
-  rail: {
-    alignSelf: 'stretch',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  railGroup: {
-    alignItems: 'center',
-    gap: RAIL_ACTION_GAP,
-  },
   bottomTabBar: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
     zIndex: 2,
+  },
+  /** 抵消 EgNavBar 标题区右侧 `EG_NAV_BAR_TITLE_GAP`，右组贴齐行内边距。 */
+  barRow: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: BAR_GROUP_GAP,
+    marginRight: -EG_NAV_BAR_TITLE_GAP,
+  },
+  barGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: BAR_GROUP_GAP,
+    minWidth: 0,
+  },
+  barGroupFill: {
+    flex: 1,
+  },
+  barGroupEnd: {
+    justifyContent: 'flex-end',
+  },
+  barTitle: {
+    flexShrink: 1,
   },
 });

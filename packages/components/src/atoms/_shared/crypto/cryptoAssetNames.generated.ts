@@ -1,6 +1,9 @@
 /** Auto-generated crypto asset names. Run: pnpm generate:assets */
 export const cryptoAssetNames = [
   "Arbitrum One",
+  "Base",
+  "Cardano",
+  "Cosmos Hub",
   "Cronos Mainnet",
   "eds-1inch-1inch network",
   "eds-aave-aave",
@@ -9,6 +12,7 @@ export const cryptoAssetNames = [
   "eds-apt-aptos",
   "eds-ar-arweave",
   "eds-arb-arbitrum",
+  "eds-atom-cosmos hub",
   "eds-audio-audius",
   "eds-avax-avalanche",
   "eds-axs-axie infinity",
@@ -108,7 +112,9 @@ export const cryptoAssetNames = [
   "eds-vet-vechain",
   "eds-wal-walrus",
   "eds-weth-weth",
+  "eds-xlm-stellar",
   "eds-xmr-monero",
+  "eds-xrp-xrp-ledger",
   "eds-xtz-tezos",
   "eds-yfi-yearn.finance",
   "eds-ygg-yield guild games",
@@ -121,9 +127,13 @@ export const cryptoAssetNames = [
   "MovaChain",
   "Mprph Mainnet",
   "Sei",
+  "Stellar",
+  "Sui",
   "The Open Network",
   "Unichain",
-  "X Layer"
+  "X Layer",
+  "XRP Ledger",
+  "Zcash"
 ] as const;
 
 const cryptoAssetNameSet = new Set<string>(cryptoAssetNames);

@@ -1,6 +1,9 @@
 /** Auto-generated crypto chunk routing. Run: pnpm generate:assets */
 export const cryptoAssetChunkByFileName: Record<string, number> = {
   "Arbitrum One": 4,
+  "Base": 1,
+  "Cardano": 2,
+  "Cosmos Hub": 15,
   "Cronos Mainnet": 6,
   "eds-1inch-1inch network": 14,
   "eds-aave-aave": 4,
@@ -9,6 +12,7 @@ export const cryptoAssetChunkByFileName: Record<string, number> = {
   "eds-apt-aptos": 8,
   "eds-ar-arweave": 14,
   "eds-arb-arbitrum": 3,
+  "eds-atom-cosmos hub": 2,
   "eds-audio-audius": 7,
   "eds-avax-avalanche": 11,
   "eds-axs-axie infinity": 11,
@@ -108,7 +112,9 @@ export const cryptoAssetChunkByFileName: Record<string, number> = {
   "eds-vet-vechain": 1,
   "eds-wal-walrus": 2,
   "eds-weth-weth": 4,
+  "eds-xlm-stellar": 8,
   "eds-xmr-monero": 15,
+  "eds-xrp-xrp-ledger": 0,
   "eds-xtz-tezos": 5,
   "eds-yfi-yearn.finance": 3,
   "eds-ygg-yield guild games": 4,
@@ -121,8 +127,12 @@ export const cryptoAssetChunkByFileName: Record<string, number> = {
   "MovaChain": 4,
   "Mprph Mainnet": 11,
   "Sei": 7,
+  "Stellar": 5,
+  "Sui": 7,
   "The Open Network": 7,
   "Unichain": 1,
-  "X Layer": 9
+  "X Layer": 9,
+  "XRP Ledger": 3,
+  "Zcash": 13
 };
 export const cryptoAssetChunkCount = 16;

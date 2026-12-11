@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import { Children, isValidElement, type ComponentProps } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
 import type {
@@ -6,6 +6,10 @@ import type {
   EgEdsAnimaPageShotRootApi,
 } from '../../shared/motion/EgEdsAnimaPageShot.js';
 import { useEgPageShotPullBridge } from '../../shared/motion/egPageShotInteraction.js';
+import {
+  EgPageContentRevealAutoBlock,
+  useEgPageContentRevealClock,
+} from '../../shared/motion/EgPageContentReveal.js';
 import { getThemeColors, type ThemeMode } from '../../theme/index.js';
 import {
   EG_PAGE_CONTENT_PADDING_BOTTOM,
@@ -52,6 +56,15 @@ export function EgPageShotContent({
   ...rest
 }: EgPageShotContentProps) {
   const pullBridge = useEgPageShotPullBridge();
+  const revealClock = useEgPageContentRevealClock();
+  const body =
+    revealClock == null
+      ? children
+      : Children.toArray(children).map((child, index) => (
+          <EgPageContentRevealAutoBlock key={isValidElement(child) && child.key != null ? child.key : index} index={index}>
+            {child}
+          </EgPageContentRevealAutoBlock>
+        ));
   const resolvedTop = contentPaddingTop ?? EG_PAGE_CONTENT_PADDING_TOP;
   const paddingTop = resolveEgPageScrollPaddingTop({
     contentInsetAdjustmentBehavior,
@@ -90,7 +103,7 @@ export function EgPageShotContent({
         scrollViewRef={scrollViewRef}
         {...rest}
       >
-        {children}
+        {body}
       </EgPage>
     );
   }
@@ -104,7 +117,7 @@ export function EgPageShotContent({
       nativeScrollEdge={nativeScrollEdge}
       {...rest}
     >
-      {children}
+      {body}
     </EgPageShotScroll>
   );
 }

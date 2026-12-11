@@ -23,6 +23,7 @@ const AnimatedScrollView = Reanimated.createAnimatedComponent(RnScrollView);
 
 import { useEgPageShotPullBridge } from '../../shared/motion/egPageShotInteraction.js';
 import { useEgNavBarScroll } from '../../organisms/tab-bar/nav-bar/useEgNavBarScroll.js';
+import { EG_SCROLL_INDICATOR_HIDDEN } from '../../shared/scrollIndicator.js';
 import {
   EG_PAGE_SHOT_DISMISS_TOP_Y,
   EG_PAGE_SHOT_SCROLL_LEAVE_TOP_Y,
@@ -30,7 +31,10 @@ import {
   resolveEgPageShotVerticalBounce,
 } from './egPageShotScrollBounces.js';
 
-export type EgPageShotScrollProps = Omit<ScrollViewProps, 'bounces' | 'overScrollMode'> & {
+export type EgPageShotScrollProps = Omit<
+  ScrollViewProps,
+  'bounces' | 'overScrollMode' | 'scrollIndicatorInsets' | keyof typeof EG_SCROLL_INDICATOR_HIDDEN
+> & {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
   contentContainerStyle?: StyleProp<ViewStyle>;
@@ -59,20 +63,16 @@ export function EgPageShotScroll({
 }: EgPageShotScrollProps) {
   const {
     onContentSizeChange: onContentSizeChangeProp,
-    showsVerticalScrollIndicator: showsVerticalScrollIndicatorProp,
     scrollEnabled: scrollEnabledProp,
     ...scrollRest
   } = rest;
   const navScroll = useEgNavBarScroll({ nativeScrollEdge });
   const pullBridge = useEgPageShotPullBridge();
-  const indicatorUnlessClosing = showsVerticalScrollIndicatorProp ?? true;
 
   const scrollBouncesFlag = useSharedValue(scrollBounces);
   scrollBouncesFlag.value = scrollBounces;
   const scrollEnabledUser = useSharedValue(scrollEnabledProp ?? true);
   scrollEnabledUser.value = scrollEnabledProp ?? true;
-  const showIndicatorDefault = useSharedValue(indicatorUnlessClosing);
-  showIndicatorDefault.value = indicatorUnlessClosing;
 
   const animatedScrollRef = useAnimatedRef<{ scrollTo?: (options: { y: number; animated?: boolean }) => void }>();
   const scrollOffsetYRef = useRef(0);
@@ -166,11 +166,7 @@ export function EgPageShotScroll({
         layoutHeightSv.value,
       );
     const scrollOn = settled && !pullBridge.closingSv.value && scrollEnabledUser.value;
-    const showIndicator = showIndicatorDefault.value && !pullBridge.closingSv.value;
-    const chrome = {
-      scrollEnabled: scrollOn,
-      showsVerticalScrollIndicator: showIndicator,
-    };
+    const chrome = { scrollEnabled: scrollOn };
     if (Platform.OS === 'android') {
       return {
         ...chrome,
@@ -202,15 +198,15 @@ export function EgPageShotScroll({
     keyboardShouldPersistTaps: 'handled' as const,
     ...scrollRest,
     ...(pullBridge
-      ? { scrollEnabled: scrollEnabledProp ?? true, showsVerticalScrollIndicator: indicatorUnlessClosing }
+      ? { scrollEnabled: scrollEnabledProp ?? true }
       : {
           onScroll: handlePlainScroll,
           scrollEnabled: scrollEnabledProp ?? true,
-          showsVerticalScrollIndicator: indicatorUnlessClosing,
           ...(Platform.OS === 'android'
             ? { overScrollMode: (staticBounces ? 'always' : 'never') as 'always' | 'never' }
             : { bounces: staticBounces }),
         }),
+    ...EG_SCROLL_INDICATOR_HIDDEN,
   } as ScrollViewProps;
 
   const presentationSession = pullBridge?.chromeSession ?? -1;

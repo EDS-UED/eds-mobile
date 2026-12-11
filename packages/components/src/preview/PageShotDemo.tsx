@@ -12,6 +12,7 @@ import Animated from 'react-native-reanimated';
 import { EgGlassCapsule } from '../molecules/button/button-glass/EgGlassCapsule.js';
 import { edsFontStyle } from '../shared/fontFamily.js';
 import type { EgEdsAnimaPageShotRootApi } from '../shared/motion/EgEdsAnimaPageShot.js';
+import { EgPageContentRevealRow, EgPageContentRevealStatic } from '../shared/motion/EgPageContentReveal.js';
 import { EgPageShot, EgPageShotTrigger } from '../templates/page-shot/EgPageShot.js';
 import { EgPageShotContent } from '../templates/page-shot/EgPageShotContent.js';
 import {
@@ -83,11 +84,9 @@ function ScaledPage({
 function CardShotRoot({
   mode,
   api,
-  scrollIndicator = false,
 }: {
   mode: ThemeMode;
   api: EgEdsAnimaPageShotRootApi;
-  scrollIndicator?: boolean;
 }) {
   const colors = getThemeColors(mode);
   const primary = colors['text-base-primary'] as string;
@@ -98,31 +97,39 @@ function CardShotRoot({
       api={api}
       contentPaddingHorizontal={0}
       contentPaddingTop={0}
-      showsVerticalScrollIndicator={scrollIndicator}
       style={{ backgroundColor: 'transparent' }}
     >
-      <Hero mode={mode} />
+      <EgPageContentRevealStatic>
+        <Hero mode={mode} />
+      </EgPageContentRevealStatic>
       <Animated.View style={[styles.body, api.bodyStyle]}>
-        <Text style={[styles.bodyTitle, { color: primary }]}>EdsSemanticAnima('page-shot')</Text>
-        <Text style={[styles.bodyText, { color: secondary }]}>
-          自触发元素展开铺满整页，正文在展开后段淡入。弹层内可继续左右切换页面（page）；关闭、下拉或根页左缘侧滑飞回触发元素。
-        </Text>
-        {SHOT_ROWS.map((row) => (
-          <Pressable
-            key={row}
-            accessibilityRole="button"
-            onPress={() => api.push(row)}
-            style={[styles.row, { backgroundColor: colors['box-page-card'] as string }]}
-          >
-            <Text style={[styles.rowLabel, { color: primary }]}>{row}</Text>
-            <Text style={[styles.rowLabel, { color: secondary }]}>›</Text>
-          </Pressable>
+        <EgPageContentRevealRow index={0}>
+          <Text style={[styles.bodyTitle, { color: primary }]}>EdsSemanticAnima('page-shot')</Text>
+        </EgPageContentRevealRow>
+        <EgPageContentRevealRow index={1}>
+          <Text style={[styles.bodyText, { color: secondary }]}>
+            自触发元素展开铺满整页，正文在展开后段淡入。弹层内可继续左右切换页面（page）；关闭、下拉或根页左缘侧滑飞回触发元素。
+          </Text>
+        </EgPageContentRevealRow>
+        {SHOT_ROWS.map((row, index) => (
+          <EgPageContentRevealRow key={row} index={2 + index}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => api.push(row)}
+              style={[styles.row, { backgroundColor: colors['box-page-card'] as string }]}
+            >
+              <Text style={[styles.rowLabel, { color: primary }]}>{row}</Text>
+              <Text style={[styles.rowLabel, { color: secondary }]}>›</Text>
+            </Pressable>
+          </EgPageContentRevealRow>
         ))}
-        {CARD_SCROLL_FILLER.map((row) => (
-          <View key={row.id} style={[styles.row, { backgroundColor: colors['box-page-card'] as string }]}>
-            <Text style={[styles.rowLabel, { color: primary }]}>{row.label}</Text>
-            <Text style={[styles.rowValue, { color: secondary }]}>{row.detail}</Text>
-          </View>
+        {CARD_SCROLL_FILLER.map((row, index) => (
+          <EgPageContentRevealRow key={row.id} index={2 + SHOT_ROWS.length + index}>
+            <View style={[styles.row, { backgroundColor: colors['box-page-card'] as string }]}>
+              <Text style={[styles.rowLabel, { color: primary }]}>{row.label}</Text>
+              <Text style={[styles.rowValue, { color: secondary }]}>{row.detail}</Text>
+            </View>
+          </EgPageContentRevealRow>
         ))}
       </Animated.View>
     </EgPageShotContent>
@@ -215,10 +222,11 @@ function TriggerFace({
  */
 export function PageShotDemo({
   mode,
-  scrollIndicator = false,
+  contentWave = true,
 }: {
   mode: ThemeMode;
-  scrollIndicator?: boolean;
+  /** 弹层内容逐行波浪 · 默认开。 */
+  contentWave?: boolean;
 }) {
   const colors = getThemeColors(mode);
   const { width: pageWidth } = Dimensions.get('window');
@@ -233,11 +241,12 @@ export function PageShotDemo({
   return (
     <EgPageShot
       mode={mode}
+      contentWave={contentWave}
       background={(shot) => (shot.id === 'card' ? colors['box-flotation'] : colors.page) as string}
       title={(shot, pageKey) => pageKey ?? (shot.id === 'card' ? undefined : shotTitle(shot.id))}
       renderRoot={(api) =>
         api.source.id === 'card' ? (
-          <CardShotRoot mode={mode} api={api} scrollIndicator={scrollIndicator} />
+          <CardShotRoot mode={mode} api={api} />
         ) : (
           <PageStackDemoPage
             mode={mode}
@@ -247,7 +256,6 @@ export function PageShotDemo({
             pageShotLayer="modal-root"
             showHeader={false}
             rows={SHOT_ROWS}
-            scrollIndicator={scrollIndicator}
             onBack={api.close}
             onPush={api.push}
           />
@@ -262,7 +270,6 @@ export function PageShotDemo({
           pageShotLayer="stack-page"
           showHeader={false}
           rows={api.canPush ? [`${api.pageKey} · 下一层`] : []}
-          scrollIndicator={scrollIndicator}
           onBack={api.back}
           onPush={api.push}
         />

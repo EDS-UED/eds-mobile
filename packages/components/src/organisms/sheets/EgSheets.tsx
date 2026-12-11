@@ -58,6 +58,7 @@ import {
   SHEETS_GRABBER_BAR_HEIGHT,
   SHEETS_GRABBER_BAR_WIDTH,
   SHEETS_GRABBER_PADDING_TOP,
+  SHEETS_MAX_WIDTH,
 } from './egSheetsChromeMetrics.js';
 import type { EgSheetsDetent, EgSheetsProps } from './EgSheets.types.js';
 
@@ -133,17 +134,37 @@ export function EgSheets({
   const colors = getThemeColors(mode);
   const reduceMotion = useReducedMotion();
   const safeArea = useSafeAreaInsets();
-  const flushToEdgesSV = useSharedValue(flushToEdges);
-  useEffect(() => {
-    flushToEdgesSV.value = flushToEdges;
-  }, [flushToEdges, flushToEdgesSV]);
-  const sheetLayoutInset = flushToEdges ? 0 : sheetsFrameTokens.inset;
   const [containerHeight, setContainerHeight] = useState(() => Dimensions.get('window').height);
   const [containerWidth, setContainerWidth] = useState(() => Dimensions.get('window').width);
+  /**
+   * 宽屏（宿主宽于 Form Sheet 上限）：居中浮动卡片，任何档位都不贴边；
+   * 上下外边距取浮动 inset 与安全区较大值，大档高度扣除两端外边距。
+   */
+  const wideLayout = containerWidth > SHEETS_MAX_WIDTH + 2 * sheetsFrameTokens.inset;
+  const flushEffective = flushToEdges && !wideLayout;
+  const flushToEdgesSV = useSharedValue(flushEffective);
+  useEffect(() => {
+    flushToEdgesSV.value = flushEffective;
+  }, [flushEffective, flushToEdgesSV]);
+  const sheetLayoutInset = flushEffective ? 0 : sheetsFrameTokens.inset;
+  const wideTopMargin = Math.max(sheetsFrameTokens.inset, safeArea.top + sheetsTopOffset);
+  const wideBottomMargin = Math.max(sheetsFrameTokens.inset, safeArea.bottom);
+  /** 宽屏底边在 frame.inset 之外再上抬的距离（让出底部安全区）。 */
+  const sheetBottomLift = wideLayout ? wideBottomMargin - sheetsFrameTokens.inset : 0;
+  const sheetBottomLiftSV = useSharedValue(sheetBottomLift);
+  useEffect(() => {
+    sheetBottomLiftSV.value = sheetBottomLift;
+  }, [sheetBottomLift, sheetBottomLiftSV]);
 
   const detentKey = normalizeDetents(detentsProp).join(',');
   const detentNames = useMemo(() => detentKey.split(',') as EgSheetsDetent[], [detentKey]);
-  const largeHeight = Math.round(containerHeight - safeArea.top - sheetsTopOffset);
+  const largeHeight = Math.round(
+    wideLayout
+      ? containerHeight - wideTopMargin - wideBottomMargin
+      : containerHeight - safeArea.top - sheetsTopOffset,
+  );
+  /** 贴边过渡终点 · 宽屏恒浮动（attach 恒 0）。 */
+  const attachTo = wideLayout ? Number.MAX_SAFE_INTEGER : largeHeight;
   const mediumHeight = Math.round(containerHeight * DETENT_FRACTION.medium);
   const [measuredContentHeight, setMeasuredContentHeight] = useState(0);
   const hasActions = showActions;
@@ -228,7 +249,7 @@ export function EgSheets({
   const maxHeight = Math.max(...detentHeights);
   const floatingHeights = detentHeights.filter((_, index) => detentNames[index] !== 'large');
   const attachFrom = floatingHeights.length > 0 ? Math.max(...floatingHeights) : mediumHeight;
-  const hiddenOffset = maxHeight + sheetLayoutInset + safeArea.bottom;
+  const hiddenOffset = maxHeight + sheetLayoutInset + sheetBottomLift + safeArea.bottom;
   const initialDetentName = detent ?? initialDetent ?? 'medium';
   const initialIndex = Math.max(0, detentNames.indexOf(initialDetentName));
   const topIndex = useMemo(() => {
@@ -350,7 +371,7 @@ export function EgSheets({
         scheduleOnRN(finishClose);
       }
     };
-    const target = sheetHeight.value + sheetLayoutInset;
+    const target = sheetHeight.value + sheetLayoutInset + sheetBottomLiftSV.value;
     exitFrom.value = offsetY.value;
     exitDimFrom.value = 1;
     exitDistance.value = target;
@@ -533,7 +554,10 @@ export function EgSheets({
             closing.value = 1;
             scheduleOnRN(markClosing);
             const layoutInset = flushToEdgesSV.value ? 0 : sheetsFrameTokens.inset;
-            const target = Math.max(offsetY.value, sheetHeight.value + layoutInset);
+            const target = Math.max(
+              offsetY.value,
+              sheetHeight.value + layoutInset + sheetBottomLiftSV.value,
+            );
             exitFrom.value = offsetY.value;
             exitDimFrom.value = 1 - Math.min(1, Math.max(0, offsetY.value / hiddenOffset));
             exitDistance.value = target;
@@ -608,9 +632,12 @@ export function EgSheets({
     sheetLayoutInset +
     RUBBER_HEADROOM_PX +
     Math.max(sheetsFrameTokens.floatingRadius, sheetsFrameTokens.attachedRadius);
+  /** 宽屏居中浮层 · 卡片可视宽 = SHEETS_MAX_WIDTH（列宽含两侧浮动 inset），遮罩仍全屏。 */
+  const sheetColumnWidth = wideLayout ? SHEETS_MAX_WIDTH + 2 * sheetsFrameTokens.inset : containerWidth;
+  const sheetColumnLeft = Math.max(0, Math.round((containerWidth - sheetColumnWidth) / 2));
   const clipSize = useMemo(
-    () => ({ width: containerWidth, height: clipHeight }),
-    [clipHeight, containerWidth],
+    () => ({ width: sheetColumnWidth, height: clipHeight }),
+    [clipHeight, sheetColumnWidth],
   );
   /** 最高档且插槽内容超出视口才滚动；未溢出时内容区与小 / 中档一样直接拖拽容器。 */
   const contentScrollable =
@@ -674,11 +701,11 @@ export function EgSheets({
     const frame = sheetsFrameForSheet(
       sheetHeight.value,
       attachFrom,
-      largeHeight,
+      attachTo,
       sheetsFrameTokens,
       flushToEdgesSV.value,
     );
-    const bottomEdge = frame.inset;
+    const bottomEdge = frame.inset + sheetBottomLiftSV.value;
     return {
       borderRadius: frame.bottomRadius,
       opacity: presence.value,
@@ -690,7 +717,7 @@ export function EgSheets({
     const frame = sheetsFrameForSheet(
       sheetHeight.value,
       attachFrom,
-      largeHeight,
+      attachTo,
       sheetsFrameTokens,
       flushToEdgesSV.value,
     );
@@ -705,7 +732,7 @@ export function EgSheets({
     const frame = sheetsFrameForSheet(
       sheetHeight.value,
       attachFrom,
-      largeHeight,
+      attachTo,
       sheetsFrameTokens,
       flushToEdgesSV.value,
     );
@@ -720,7 +747,7 @@ export function EgSheets({
     const frame = sheetsFrameForSheet(
       sheetHeight.value,
       attachFrom,
-      largeHeight,
+      attachTo,
       sheetsFrameTokens,
       flushToEdgesSV.value,
     );
@@ -735,7 +762,7 @@ export function EgSheets({
     const frame = sheetsFrameForSheet(
       sheetHeight.value,
       attachFrom,
-      largeHeight,
+      attachTo,
       sheetsFrameTokens,
       flushToEdgesSV.value,
     );
@@ -750,7 +777,7 @@ export function EgSheets({
     const frame = sheetsFrameForSheet(
       sheetHeight.value,
       attachFrom,
-      largeHeight,
+      attachTo,
       sheetsFrameTokens,
       flushToEdgesSV.value,
     );
@@ -777,7 +804,7 @@ export function EgSheets({
       const attach = sheetsFrameForSheet(
       sheetHeight.value,
       attachFrom,
-      largeHeight,
+      attachTo,
       sheetsFrameTokens,
       flushToEdgesSV.value,
     ).attach;
@@ -789,7 +816,7 @@ export function EgSheets({
         scheduleOnRN(flushContentHeight);
       }
     },
-    [attachFrom, largeHeight],
+    [attachFrom, attachTo],
   );
   const onContentSizeChange = useCallback(
     (_: number, height: number) => {
@@ -809,7 +836,7 @@ export function EgSheets({
     const frame = sheetsFrameForSheet(
       sheetHeight.value,
       attachFrom,
-      largeHeight,
+      attachTo,
       sheetsFrameTokens,
       flushToEdgesSV.value,
     );
@@ -821,7 +848,7 @@ export function EgSheets({
     const frame = sheetsFrameForSheet(
       sheetHeight.value,
       attachFrom,
-      largeHeight,
+      attachTo,
       sheetsFrameTokens,
       flushToEdgesSV.value,
     );
@@ -834,7 +861,7 @@ export function EgSheets({
     const frame = sheetsFrameForSheet(
       sheetHeight.value,
       attachFrom,
-      largeHeight,
+      attachTo,
       sheetsFrameTokens,
       flushToEdgesSV.value,
     );
@@ -845,7 +872,7 @@ export function EgSheets({
     const frame = sheetsFrameForSheet(
       sheetHeight.value,
       attachFrom,
-      largeHeight,
+      attachTo,
       sheetsFrameTokens,
       flushToEdgesSV.value,
     );
@@ -938,7 +965,12 @@ export function EgSheets({
           <Pressable style={StyleSheet.absoluteFill} onPress={requestDismiss} accessibilityLabel="关闭" />
         </View>
         <Animated.View
-          style={[styles.sheetClip, clipSize, clipBottomLeftStyle]}
+          style={[
+            styles.sheetClip,
+            clipSize,
+            { left: sheetColumnLeft },
+            clipBottomLeftStyle,
+          ]}
           pointerEvents="box-none"
           testID={testID}
         >

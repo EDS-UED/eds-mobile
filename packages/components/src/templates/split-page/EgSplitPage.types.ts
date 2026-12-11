@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { EgNavBarAction, EgNavBarBackground } from '../../organisms/tab-bar/nav-bar/EgNavBar.types.js';
+import type { EG_SCROLL_INDICATOR_HIDDEN } from '../../shared/scrollIndicator.js';
 import type { useEgNavBarScroll } from '../../organisms/tab-bar/nav-bar/useEgNavBarScroll.js';
 import type { EgTabBarProps } from '../../organisms/tab-bar/tab-bar/EgTabBar.types.js';
 import type { ThemeMode } from '../../theme/index.js';
@@ -46,25 +47,57 @@ export type EgSplitPagePaneContext = {
   /**
    * 本栏滚动容器须整体展开挂载 — 驱动本栏顶栏 scroll edge；各栏独立。
    * `contentInsetAdjustmentBehavior`：iOS 26+ 本栏 scroll edge 由系统栏承载，挂载期须 `automatic`、测得栏高后切 `never`。
+   * 滚动条恒隐（`EG_SCROLL_INDICATOR_HIDDEN`）— 展开即生效。
    */
   scroll: Pick<ReturnType<typeof useEgNavBarScroll>, 'onScroll' | 'scrollEventThrottle'> & {
     contentInsetAdjustmentBehavior: 'automatic' | 'never';
-  };
+  } & typeof EG_SCROLL_INDICATOR_HIDDEN;
 };
 
 /** 顶栏 / 控制栏解析前的栏上下文（无 `contentInsets` 顶栏占位与 `scroll`）。 */
 export type EgSplitPagePaneBaseContext = Omit<EgSplitPagePaneContext, 'scroll' | 'actionsInRail'>;
 
+/** 标题位置 — `none` 不显示标题（仍作栏无障碍标签）。 */
+export type EgSplitPageNavBarTitleAlign = 'leading' | 'center' | 'trailing' | 'none';
+
+/**
+ * 标题字号 — 分栏 / 叠放时生效：`title` Title 21（默认）· `headline` Headline 26 · `display` Display 34。
+ * 单列恒 `title`。
+ */
+export type EgSplitPageNavBarTitleSize = 'title' | 'headline' | 'display';
+
+/**
+ * 操作位置 — `toolbar` 侧边工具栏（默认）；`leading` / `center` / `trailing` 栏内顶栏左 / 中 / 右。
+ * 无侧边工具栏（竖向）或文字操作时，`toolbar` 落到栏内顶栏右侧。
+ */
+export type EgSplitPageNavBarActionPlacement = 'toolbar' | 'leading' | 'center' | 'trailing';
+
+export type EgSplitPageNavBarAction = EgNavBarAction & { placement?: EgSplitPageNavBarActionPlacement };
+
+/** 返回 / 关闭 — 图标与位置由 EDS 固定（有侧边工具栏时恒在工具栏），业务只给行为。 */
+export type EgSplitPageNavBarSystemAction = {
+  onPress?: () => void;
+  disabled?: boolean;
+  accessibilityLabel?: string;
+};
+
 /**
  * 栏顶栏（EgNavBar · RN overlay 栏）— 由 EgSplitPage 固定在栏顶、绑定本栏滚动。
- * 横向时贴边栏（分栏主视图 · 单列显示栏 · 叠放铺满栏）的 `left` / `right` 强制移入侧边控制栏竖排，栏内只留标题。
+ * 横向出现侧边工具栏时：`back` / `close` 恒入工具栏；`actions` 默认入工具栏，可放栏内左 / 中 / 右。
+ * 工具栏排列顺序、间距与位置由 EDS 对齐系统，业务不可改。
  */
 export type EgSplitPageNavBar = {
   title?: string;
-  /** 前缘操作（返回 / 关闭 / 编辑）。 */
-  left?: EgNavBarAction;
-  /** 后缘操作（保存 / 页面 IconBar）。 */
-  right?: EgNavBarAction;
+  /** 标题位置。默认 `leading`。 */
+  titleAlign?: EgSplitPageNavBarTitleAlign;
+  /** 分栏 / 叠放时标题字号。默认 `title`。 */
+  titleSize?: EgSplitPageNavBarTitleSize;
+  /** 返回（`eds-arrow-left-ios`）。无工具栏时在栏内最前。 */
+  back?: EgSplitPageNavBarSystemAction;
+  /** 关闭（`eds-close`）。无工具栏时在栏内最后。 */
+  close?: EgSplitPageNavBarSystemAction;
+  /** 其他操作（保存 / 更多 …）。 */
+  actions?: EgSplitPageNavBarAction[];
   /** 背景显隐。默认 `auto`（内容滚入栏下显现）。 */
   background?: EgNavBarBackground;
 };
@@ -128,13 +161,13 @@ export type EgSplitPageProps = {
 
   /** 辅视图宽度档 — `standard` 计算宽 · `half` 50% 平分。默认 `standard`。 */
   auxiliaryWidth?: EgSplitPageAuxiliaryWidth;
-  /** standard 档 · 辅视图最小内容宽。默认 320。 */
+  /** standard 档 · 辅视图最小内容宽。默认 240。 */
   auxiliaryMinWidth?: number;
   /** standard 档 · 辅视图理想内容宽。默认 360。 */
   auxiliaryIdealWidth?: number;
   /** standard 档 · 辅视图最大内容宽。默认 440。 */
   auxiliaryMaxWidth?: number;
-  /** standard 档 · 辅视图占可用宽上限比例。默认 0.4。 */
+  /** standard 档 · 辅视图占可用宽上限比例。默认 0.36（iPhone Duo 内屏横向 ≈ 312）。 */
   auxiliaryMaxRatio?: number;
   /** 主视图最小内容宽，不足时 automatic 回落单列。默认 400。 */
   primaryMinWidth?: number;
@@ -161,8 +194,6 @@ export type EgSplitPageProps = {
   safeAreaEdges?: EgSplitPageEdge[];
   /** 覆盖系统安全区（嵌入非全屏容器 / 预览）。默认读 `SafeAreaProvider`。 */
   safeAreaInsets?: Partial<EgSplitPageInsets>;
-  /** 业务自绘控制区额外内距（如自定义侧栏工具条），与安全区叠加。 */
-  controlInsets?: Partial<EgSplitPageInsets>;
   /**
    * 常驻 EgTabBar — 横向：侧边控制栏底部竖排；竖向：页面底部横排（`contentInsets.bottom` 含 Tab 占位）。
    * iOS 26+ 系统 Tab 由外层 `EgTabBarNativeView` / `EgTabBarNativeLayout` 承载（系统自动侧置），本组件只让位。

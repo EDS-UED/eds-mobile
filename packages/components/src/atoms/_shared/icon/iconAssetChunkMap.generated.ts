@@ -254,6 +254,7 @@ export const iconAssetChunkByFileName: Record<string, number> = {
   "eds-key-fill": 2,
   "eds-landline-phonease": 2,
   "eds-laptop": 3,
+  "eds-laptop-fill": 5,
   "eds-launch": 4,
   "eds-light": 5,
   "eds-link": 3,
@@ -327,6 +328,7 @@ export const iconAssetChunkByFileName: Record<string, number> = {
   "eds-safely-dollar": 6,
   "eds-safes": 5,
   "eds-safes-fill": 3,
+  "eds-safety-trust": 6,
   "eds-scan-code": 4,
   "eds-search": 1,
   "eds-secure-signature": 3,
@@ -388,6 +390,7 @@ export const iconAssetChunkByFileName: Record<string, number> = {
   "eds-thumbs-up": 2,
   "eds-tick": 6,
   "eds-tick-fill": 2,
+  "eds-tick-mini": 6,
   "eds-tick-strong-fill": 2,
   "eds-time-wait": 4,
   "eds-time-wait-fill": 4,
@@ -441,8 +444,6 @@ export const iconAssetChunkByFileName: Record<string, number> = {
   "eds-work-done": 5,
   "eds-world-dollar": 0,
   "eds-zoom-in": 6,
-  "eds-zoom-out": 5,
-  "oval-laptop-fill": 3,
-  "oval-tick-mini": 4
+  "eds-zoom-out": 5
 };
 export const iconAssetChunkCount = 8;

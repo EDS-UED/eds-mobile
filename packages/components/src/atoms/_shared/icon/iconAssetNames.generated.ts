@@ -254,6 +254,7 @@ export const iconAssetNames = [
   "eds-key-fill",
   "eds-landline-phonease",
   "eds-laptop",
+  "eds-laptop-fill",
   "eds-launch",
   "eds-light",
   "eds-link",
@@ -327,6 +328,7 @@ export const iconAssetNames = [
   "eds-safely-dollar",
   "eds-safes",
   "eds-safes-fill",
+  "eds-safety-trust",
   "eds-scan-code",
   "eds-search",
   "eds-secure-signature",
@@ -388,6 +390,7 @@ export const iconAssetNames = [
   "eds-thumbs-up",
   "eds-tick",
   "eds-tick-fill",
+  "eds-tick-mini",
   "eds-tick-strong-fill",
   "eds-time-wait",
   "eds-time-wait-fill",
@@ -441,7 +444,5 @@ export const iconAssetNames = [
   "eds-work-done",
   "eds-world-dollar",
   "eds-zoom-in",
-  "eds-zoom-out",
-  "oval-laptop-fill",
-  "oval-tick-mini"
+  "eds-zoom-out"
 ] as const;

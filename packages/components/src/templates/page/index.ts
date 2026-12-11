@@ -23,6 +23,7 @@ export type {
 export {
   EG_PAGE_CONTENT_WAVE_OPTION,
   EgPageContentRevealRow,
+  EgPageContentRevealStatic,
   EgPageContentWaveProvider,
   EgPageContentWaveScopeProvider,
   useEgPageContentWaveOption,

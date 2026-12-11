@@ -2,7 +2,7 @@
 
 **单向**：只改 `eds-mobile`；业务仓不改 EDS、不写回 `../eds-mobile`。
 
-**默认**：本仓怎么改、是否 push，业务侧**都不会**因此自动更新；只有口令 **「同步」** 才按 `work.mdc` §5.2 刷最新设计系统（`pnpm sync` 等）。联调 watch 见下文，**不能**代替「同步」。**何时升级依赖与 preview 由业务决定。**
+**默认**：业务实时跟随本仓构建 — `build:tokens` / `build:animations` / `build:components` 的 `postbuild`（`scripts/push-linked-consumers.mjs`）组装 `packages/mobile/dist`，业务 Metro 直读即更新；token 另 reload 业务 Metro（`EDS_CONSUMER_METRO_PORT`，默认 8081）。依赖层变更跑 `pnpm sync`（`work.mdc` §5.2）。EAS preview 何时发由业务决定。
 
 ## 业务侧（配一次）
 

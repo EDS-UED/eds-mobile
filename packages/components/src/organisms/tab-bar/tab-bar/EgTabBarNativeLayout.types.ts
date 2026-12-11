@@ -31,6 +31,7 @@ export type EgTabBarNativeLayoutProps = {
   tintColor?: string;
   /** 未传 `tintColor` 时 — Cregis 用 `decor`。默认 `brand`。 */
   selectionAccent?: EgTabBarSelectionAccent;
+  /** 竖向 / 窄窗口生效（默认 `onScrollDown`）；内屏横向（侧边工具栏）恒 `never` — TabBar 常驻工具栏。 */
   minimizeBehavior?: 'automatic' | 'onScrollDown' | 'never';
   /** `text` — EgTabBarText 纯文案（忽略 icon · body-medium-heavy）；iOS 26 系统 Tab 项文案位置由系统布局决定。默认 `icon`。 */
   itemPresentation?: 'icon' | 'text';
@@ -48,5 +49,6 @@ export type EgTabBarNativeViewProps = {
   mode?: ThemeMode;
   tintColor?: string;
   selectionAccent?: EgTabBarSelectionAccent;
+  /** 竖向 / 窄窗口生效（默认 `onScrollDown`）；内屏横向（侧边工具栏）恒 `never` — TabBar 常驻工具栏。 */
   minimizeBehavior?: 'automatic' | 'onScrollDown' | 'never';
 };

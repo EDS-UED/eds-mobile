@@ -73,6 +73,7 @@ import {
 import {
   splitPageCustomizeControls,
   splitPageCustomizeDefaults,
+  splitPageDemoNavBarsOf,
   splitPagePropsFromCustomize,
 } from './splitPageCustomizeModel.js';
 import { switchCustomizeControls, switchCustomizeDefaults } from './switchCustomizeModel.js';
@@ -362,7 +363,6 @@ import {
       'pageVertical',
       'pageDragDismiss',
       'pageContentWave',
-      'pageScrollIndicator',
     ],
     buildUsageSnippet: (state) => {
       const top = pageBodyCustomizeSummary(state ?? pageBodyCustomizeDefaults);
@@ -383,10 +383,9 @@ function pageShotBodyDoc(): RnDocConfig {
     previewSlug: 'page-shot-body',
     importCode: `// motion-page-shot · 根页须 EgPageShotContent（收回触发卡片含滚后 scroll 同轨已内建）
 import { EgPageContentRevealRow, EgPageShot, EgPageShotContent, EgPageShotTrigger } from '@eds/mobile-components';`,
-    customizeDefaults: { mode: 'light', pageShotContentWave: true, pageScrollIndicator: false },
+    customizeDefaults: { mode: 'light', pageShotContentWave: true },
     customizeControls: [
       { kind: 'boolean', key: 'pageShotContentWave', label: '内容波浪' },
-      { kind: 'boolean', key: 'pageScrollIndicator', label: '滚动条' },
     ],
     propRows: [
       { name: 'mode', type: "'light' | 'dark'", defaultValue: "'light'", description: '主题' },
@@ -398,7 +397,7 @@ import { EgPageContentRevealRow, EgPageShot, EgPageShotContent, EgPageShotTrigge
       { name: 'scrollEdgeEffect', type: "'automatic' | 'hard' | 'soft' | 'hidden'", defaultValue: 'undefined', description: '顶栏 scroll edge' },
       { name: 'children', type: 'ReactNode', defaultValue: '—', description: '下层页面 + EgPageShotTrigger' },
     ],
-    propQueryKeys: ['mode', 'pageShotContentWave', 'pageScrollIndicator'],
+    propQueryKeys: ['mode', 'pageShotContentWave'],
     buildUsageSnippet: (state) => `<EgPageShot mode="light"${state?.pageShotContentWave === false ? ' contentWave={false}' : ''} renderRoot={(api) => (
   <EgPageShotContent mode="light" api={api}>
     {rows.map((row, i) => (
@@ -437,22 +436,25 @@ import { EgSplitPage, useEgSplitPagePane } from '@eds/mobile-components';`,
       { name: 'singlePane', type: "'auxiliary' | 'primary'", defaultValue: "'auxiliary'", description: '单列时显示哪一栏（受控）' },
       { name: 'keepInactivePaneMounted', type: 'boolean', defaultValue: 'true', description: '单列隐藏栏保持挂载 · 折叠 / 展开不丢滚动与状态' },
       { name: 'auxiliaryWidth', type: "'standard' | 'half'", defaultValue: "'standard'", description: '辅视图宽度档 — standard 计算宽 · half 50% 平分（Duo 半折叠）' },
-      { name: 'auxiliaryMinWidth', type: 'number', defaultValue: '320', description: 'standard · 辅视图最小内容宽' },
+      { name: 'auxiliaryMinWidth', type: 'number', defaultValue: '240', description: 'standard · 辅视图最小内容宽' },
       { name: 'auxiliaryIdealWidth', type: 'number', defaultValue: '360', description: 'standard · 辅视图理想内容宽' },
       { name: 'auxiliaryMaxWidth', type: 'number', defaultValue: '440', description: 'standard · 辅视图最大内容宽' },
-      { name: 'auxiliaryMaxRatio', type: 'number', defaultValue: '0.4', description: 'standard · 辅视图占可用宽上限' },
+      { name: 'auxiliaryMaxRatio', type: 'number', defaultValue: '0.36', description: 'standard · 辅视图占可用宽上限（Duo 内屏横向 867 × 0.36 ≈ 312）' },
       { name: 'primaryMinWidth', type: 'number', defaultValue: '400', description: '主视图最小内容宽 · 不足时 automatic 回落单列' },
       { name: 'centerGap', type: 'number', defaultValue: '0', description: '两栏间折痕 / 铰链避让带' },
-      { name: 'auxiliaryNavBar', type: 'EgSplitPageNavBar | (ctx) => EgSplitPageNavBar | null', defaultValue: 'undefined', description: '辅视图顶栏 { title, left, right, background } — 固定栏顶、绑定本栏滚动；恒在辅视图上方横排' },
-      { name: 'primaryNavBar', type: 'EgSplitPageNavBar | (ctx) => EgSplitPageNavBar | null', defaultValue: 'undefined', description: '主视图顶栏 — 横向时贴边栏图标操作强制移入侧边控制栏竖排，文字操作留在栏内' },
+      { name: 'auxiliaryNavBar', type: 'EgSplitPageNavBar | (ctx) => EgSplitPageNavBar | null', defaultValue: 'undefined', description: '辅视图顶栏 { title, titleAlign, titleSize, back, close, actions, background } — 固定栏顶、绑定本栏滚动' },
+      { name: 'primaryNavBar', type: 'EgSplitPageNavBar | (ctx) => EgSplitPageNavBar | null', defaultValue: 'undefined', description: '主视图顶栏 — 字段同 auxiliaryNavBar' },
+      { name: 'NavBar.titleAlign', type: "'leading' | 'center' | 'trailing' | 'none'", defaultValue: "'leading'", description: '标题位置 · none 不显示' },
+      { name: 'NavBar.titleSize', type: "'title' | 'headline' | 'display'", defaultValue: "'title'", description: '分栏 / 叠放标题字号；单列恒 title' },
+      { name: 'NavBar.back / close', type: '{ onPress, disabled?, accessibilityLabel? }', defaultValue: 'undefined', description: '有侧边工具栏时恒在工具栏（位置 / 顺序 / 间距对齐系统，不可改）；无工具栏时返回在栏左、关闭在栏右末' },
+      { name: 'NavBar.actions', type: "(EgNavBarAction & { placement?: 'toolbar' | 'leading' | 'center' | 'trailing' })[]", defaultValue: 'undefined', description: "其他按钮 — 默认 toolbar（无工具栏 / 文字按钮落栏右）；可放栏内左 / 中 / 右" },
       { name: 'background', type: "'box-page' | 'box-page-card' | 'box-flotation'", defaultValue: "'box-page'", description: '主背景 — 贯穿全屏，含侧边控制栏与单列' },
       { name: 'auxiliaryBackground', type: 'EgSplitPageSurface', defaultValue: "'box-page-card'", description: '辅视图背景（默认开 · transparent 关）' },
       { name: 'primaryBackground', type: 'EgSplitPageSurface', defaultValue: "'transparent'", description: '主视图背景（默认关 = 主背景）' },
       { name: 'showDivider', type: 'boolean', defaultValue: 'false', description: '两栏分割线 · stroke-divider-deep' },
       { name: 'safeAreaEdges', type: "('top' | 'bottom' | 'left' | 'right')[]", defaultValue: "['left', 'right']", description: '壳层让位的安全区边 — 系统侧栏 Tab / 工具条 / 摄像头；栏背景铺满到边' },
       { name: 'safeAreaInsets', type: 'Partial<EgSplitPageInsets>', defaultValue: 'SafeAreaProvider', description: '覆盖系统安全区（嵌入非全屏容器 / 预览）' },
-      { name: 'controlInsets', type: 'Partial<EgSplitPageInsets>', defaultValue: 'undefined', description: '业务自绘控制区额外内距，与安全区叠加' },
-      { name: 'tabBar', type: 'EgSplitPageTabBar', defaultValue: 'undefined', description: '常驻 EgTabBar { items, selectedIndex, onSelectedIndexChange } — 横向侧边控制栏底部竖排，竖向底部横排；iOS 26+ 由外层 EgTabBarNativeView 系统 Tab 承载（系统自动侧置），本组件只让位' },
+      { name: 'tabBar', type: 'EgSplitPageTabBar', defaultValue: 'undefined', description: '常驻 EgTabBar { items, selectedIndex, onSelectedIndexChange } — 横向恒在侧边工具栏底部竖排，竖向底部横排；iOS 26+ 由外层 EgTabBarNativeView 系统 Tab 承载（内屏横向禁止收起），本组件只让位' },
       { name: 'onLayoutModeChange', type: '(mode, layout) => void', defaultValue: 'undefined', description: '单列 / 并排切换' },
       { name: 'onLayoutResolved', type: '(layout) => void', defaultValue: 'undefined', description: '每次布局解算（含宽度变化）' },
       { name: 'auxiliaryAccessibilityLabel', type: 'string', defaultValue: "'辅视图'", description: '辅视图无障碍标签' },
@@ -475,6 +477,9 @@ import { EgSplitPage, useEgSplitPagePane } from '@eds/mobile-components';`,
       'primaryBackground',
       'showDivider',
       'centerGap',
+      'navTitleAlign',
+      'navTitleSize',
+      'navActionPlacement',
     ],
     buildUsageSnippet: (state) => {
       const p = splitPagePropsFromCustomize(state ?? splitPageCustomizeDefaults);
@@ -497,14 +502,20 @@ import { EgSplitPage, useEgSplitPagePane } from '@eds/mobile-components';`,
         p.centerGap ? `centerGap={${p.centerGap}}` : null,
         'singlePane={pane}',
       ].filter(Boolean);
+      const nav = splitPageDemoNavBarsOf(state ?? splitPageCustomizeDefaults);
+      const navAttrs = [
+        nav.titleAlign !== 'leading' ? `\n    titleAlign: '${nav.titleAlign}',` : '',
+        nav.titleSize !== 'title' ? `\n    titleSize: '${nav.titleSize}',` : '',
+      ].join('');
+      const placementAttr = nav.actionPlacement !== 'toolbar' ? `, placement: '${nav.actionPlacement}'` : '';
       return `<EgSplitPage
   ${attrs.join('\n  ')}
   tabBar={{ items: tabs, selectedIndex: tab, onSelectedIndexChange: setTab }}
-  auxiliaryNavBar={{ title: '辅视图', right: { icon: 'eds-close', onPress: close } }}
+  auxiliaryNavBar={{ title: '辅视图', close: { onPress: close } }}
   primaryNavBar={({ mode }) => ({
-    title: '主视图',
-    left: mode === 'single' ? { icon: 'eds-arrow-left-ios', onPress: () => setPane('auxiliary') } : undefined,
-    right: { icon: 'eds-more-ios', onPress: openMenu },
+    title: '主视图',${navAttrs}
+    back: mode === 'single' ? { onPress: () => setPane('auxiliary') } : undefined,
+    actions: [{ kind: 'icon', icon: 'eds-more-ios', onPress: openMenu${placementAttr} }],
   })}
   auxiliary={({ mode, contentInsets, scroll }) => (
     <ScrollView {...scroll} contentContainerStyle={{ paddingTop: contentInsets.top, paddingBottom: contentInsets.bottom }}>

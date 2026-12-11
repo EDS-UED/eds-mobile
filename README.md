@@ -88,12 +88,12 @@ pnpm publish:mobile
 
 ## Consumer preview（Cregis）
 
-业务 consumer [`work-cregis-mobile`](../work-cregis-mobile) 可配 **EAS Update · channel `preview`**（`eas.json` + `docs/eas-expo-go-preview.md`）。**本仓改动与 push 不会自动更新业务 App**；只有说 **「同步」** 才刷最新 EDS（`work.mdc` §5.2）。需要 OTA 时再在本仓 build 并在业务仓执行 update，例如：
+业务 consumer [`work-cregis-mobile`](../work-cregis-mobile) 可配 **EAS Update · channel `preview`**（`eas.json` + `docs/eas-expo-go-preview.md`）。本机 link consumer **实时跟随**本仓构建（`postbuild` 组装 `packages/mobile/dist` · token 自动 reload 业务 Metro · `work.mdc` §5.1）；EAS 云端预览不随本地构建变化，需要 OTA 时再在本仓 build 并在业务仓执行 update，例如：
 
 ```bash
-pnpm build:mobile          # 本仓（业务同步前）
+pnpm build:mobile          # 本仓
 cd ../work-cregis-mobile
 npm run preview:update     # 或 push 触发 Workflow — 由业务侧发起
 ```
 
-本地联调（可选）：业务配 `metro.config.js`（见 [docs/consumer-linked-dev.md](docs/consumer-linked-dev.md)）；**仅联调时** EDS 跑 `EDS_CONSUMER_METRO_PORT=8081 pnpm watch:linked-consumers`。业务说 **「同步」** 时：`pnpm sync`（见 `work.mdc` §5）。
+本地联调（可选）：业务配 `metro.config.js`（见 [docs/consumer-linked-dev.md](docs/consumer-linked-dev.md)）；持续改 spec 时可跑 `EDS_CONSUMER_METRO_PORT=8081 pnpm watch:linked-consumers`；依赖层变更跑 `pnpm sync`（见 `work.mdc` §5.2）。

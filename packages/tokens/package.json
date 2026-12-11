@@ -68,6 +68,7 @@
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
+    "postbuild": "node ../../scripts/push-linked-consumers.mjs --reload",
     "sync:figma": "node scripts/sync-from-figma.mjs",
     "typecheck": "echo \"No TypeScript in tokens package\""
   },

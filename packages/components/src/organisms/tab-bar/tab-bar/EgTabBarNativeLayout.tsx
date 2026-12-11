@@ -1,5 +1,6 @@
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 
+import { useEgSideToolbarWindow } from '../../../shared/sideToolbar.js';
 import { getThemeColors, resolveThemeMode, type ThemeMode } from '../../../theme/index.js';
 import { egTabBarTextNativeTriggerProps } from '../_shared/egTabBarTextNativeAppearance.js';
 import { egTabBarNativeActiveTintColor } from '../_shared/tabBarSelectionAccent.js';
@@ -43,11 +44,12 @@ export function EgTabBarNativeLayout({
     tintColorProp ?? egTabBarNativeActiveTintColor(colors, selectionAccent);
   const textOnly = itemPresentation === 'text';
   const textNativeTriggerProps = textOnly ? egTabBarTextNativeTriggerProps() : null;
+  const sideToolbar = useEgSideToolbarWindow();
 
   return (
     <NativeTabs
       hidden={hidden}
-      minimizeBehavior={minimizeBehavior}
+      minimizeBehavior={sideToolbar ? 'never' : minimizeBehavior}
       tintColor={tintColor}
       {...(textOnly
         ? {

@@ -15,7 +15,7 @@
     "build:components": "pnpm --filter @eds/mobile-components build",
     "build:patterns": "pnpm --filter @eds/mobile-patterns build",
     "build:workflows": "pnpm --filter @eds/mobile-workflows build",
-    "build:mobile": "pnpm build:tokens && pnpm build:animations && pnpm build:components && pnpm build:patterns && pnpm build:workflows && pnpm --filter @eds-evergreen/mobile build",
+    "build:mobile": "export EDS_SKIP_LINKED_PUSH=1 && pnpm build:tokens && pnpm build:animations && pnpm build:components && pnpm build:patterns && pnpm build:workflows && EDS_SKIP_LINKED_PUSH=0 node scripts/push-linked-consumers.mjs --reload",
     "publish:mobile": "pnpm build:mobile && pnpm --filter @eds-evergreen/mobile publish --access public",
     "parity:native": "node scripts/parity/collect-native.mjs",
     "sync": "node scripts/sync-local-consumers.mjs",

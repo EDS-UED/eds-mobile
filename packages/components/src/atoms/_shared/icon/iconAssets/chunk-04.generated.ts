@@ -285,12 +285,6 @@ const assets: Record<string, Asset> = {
     "colorMode": "token",
     "kind": "stroke",
     "fillTone": "primary"
-  },
-  "oval-tick-mini": {
-    "markup": "<svg viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<g clip-path=\"url(#oval-tick-mini-clip0_281_3642)\">\n<path d=\"M10 15.7143L14.3636 22L22 10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"eds-i-s\"/>\n</g>\n<defs>\n<clipPath id=\"oval-tick-mini-clip0_281_3642\">\n<rect width=\"32\" height=\"32\" fill=\"white\"/>\n</clipPath>\n</defs>\n</svg>",
-    "colorMode": "token",
-    "kind": "stroke",
-    "fillTone": "primary"
   }
 };
 

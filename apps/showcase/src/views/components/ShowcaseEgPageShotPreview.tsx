@@ -7,5 +7,10 @@ type ShowcaseEgPageShotPreviewProps = Record<string, unknown> & {
 
 /** EgPageShot · motion-page-shot 演示（业务入口 `EgPageShot` / `EgPageShotTrigger`）。 */
 export function ShowcaseEgPageShotPreview({ mode = 'light', ...props }: ShowcaseEgPageShotPreviewProps) {
-  return <PageShotDemo mode={mode} scrollIndicator={props.pageScrollIndicator === true} />;
+  return (
+    <PageShotDemo
+      mode={mode}
+      contentWave={props.pageShotContentWave !== false}
+    />
+  );
 }

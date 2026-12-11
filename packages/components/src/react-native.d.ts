@@ -122,6 +122,8 @@ declare module 'react-native' {
     nestedScrollEnabled?: boolean;
     scrollEnabled?: boolean;
     showsVerticalScrollIndicator?: boolean;
+    showsHorizontalScrollIndicator?: boolean;
+    automaticallyAdjustsScrollIndicatorInsets?: boolean;
     bounces?: boolean;
     onScroll?: (event: { nativeEvent: { contentOffset: { x: number; y: number } } }) => void;
     scrollEventThrottle?: number;
@@ -194,6 +196,17 @@ declare module 'react-native' {
 
   export const Dimensions: {
     get(dim: 'window' | 'screen'): { width: number; height: number; scale: number; fontScale: number };
+  };
+
+  export function useWindowDimensions(): { width: number; height: number; scale: number; fontScale: number };
+
+  export const PixelRatio: {
+    get(): number;
+    roundToNearestPixel(layoutSize: number): number;
+  };
+
+  export const I18nManager: {
+    isRTL: boolean;
   };
 
   export const AccessibilityInfo: {

@@ -8,7 +8,16 @@ export type EgPageScrollViewHandle = {
 
 import type { ThemeMode } from '../../theme/index.js';
 
-export type EgPageProps = Omit<ScrollViewProps, 'children' | 'contentContainerStyle'> & {
+/** 滚动条恒隐（`EG_SCROLL_INDICATOR_HIDDEN`）— 不开放指示条相关 props。 */
+export type EgPageProps = Omit<
+  ScrollViewProps,
+  | 'children'
+  | 'contentContainerStyle'
+  | 'showsVerticalScrollIndicator'
+  | 'showsHorizontalScrollIndicator'
+  | 'scrollIndicatorInsets'
+  | 'automaticallyAdjustsScrollIndicatorInsets'
+> & {
   mode?: ThemeMode;
   children: ReactNode;
   /** 页面根样式（`flex: 1` + `box-page` 底色默认已设）。 */

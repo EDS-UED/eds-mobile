@@ -2,7 +2,10 @@ import {
   EgItem,
   EgItemGroup,
   getThemeColors,
+  type EgSplitPageNavBarActionPlacement,
   type EgSplitPageNavBarSlot,
+  type EgSplitPageNavBarTitleAlign,
+  type EgSplitPageNavBarTitleSize,
   type EgSplitPageTabBar,
   type EgTabBarNativeTabSpec,
   type EgSplitPagePane,
@@ -34,9 +37,9 @@ const DEMO_ITEMS = [
 const DEMO_PARAGRAPHS = [
   '主视图展示辅视图选中项的内容。分栏时两栏同屏、各自独立滚动；单列时点辅视图行进入主视图。',
   '顶栏固定在各栏顶部，内容滚入栏下时显现 scroll edge 背景。',
-  '横向时，贴边栏（分栏主视图 / 单列显示栏 / 叠放铺满栏）的图标操作移入侧边控制栏竖排；辅视图顶栏留在辅视图上方，贴近所属内容。',
+  '横向时，返回 / 关闭恒在侧边工具栏；其他按钮默认在工具栏，也可放栏内顶栏左 / 中 / 右；TabBar 恒在工具栏。',
   '主背景贯穿全屏，包含侧边控制栏底部；主视图背景默认关闭，辅视图背景默认开启。',
-  '辅视图宽度：标准档按 320–440 区间取理想宽且不超过可用宽 40%；50% 档两栏平分；半折时以折痕为中线对称。',
+  '辅视图宽度：标准档按 240–440 区间取理想宽且不超过可用宽 36%（Duo 内屏横向约 312）；50% 档两栏平分；半折时以折痕为中线对称。',
   '折叠 / 展开切换时两栏保持挂载，滚动位置与选中态不丢失。',
 ];
 
@@ -65,6 +68,10 @@ type UseSplitPageDemoPanesOptions = {
   auxiliaryNavBar?: boolean;
   /** 主视图顶栏 EgNavBar。 */
   primaryNavBar?: boolean;
+  titleAlign?: EgSplitPageNavBarTitleAlign;
+  titleSize?: EgSplitPageNavBarTitleSize;
+  /** 「更多」按钮位置。 */
+  actionPlacement?: EgSplitPageNavBarActionPlacement;
   /** 全屏预览 — 辅视图「关闭」。 */
   onClose?: () => void;
 };
@@ -94,6 +101,9 @@ export function useSplitPageDemoPanes({
   mode,
   auxiliaryNavBar = true,
   primaryNavBar = true,
+  titleAlign = 'leading',
+  titleSize = 'title',
+  actionPlacement = 'toolbar',
   onClose,
 }: UseSplitPageDemoPanesOptions) {
   const colors = getThemeColors(mode);
@@ -118,23 +128,22 @@ export function useSplitPageDemoPanes({
   const auxiliaryNavBarSlot: EgSplitPageNavBarSlot = auxiliaryNavBar
     ? {
         title: `辅视图 · ${tabLabel}`,
-        right: onClose ? { kind: 'icon', icon: 'eds-close', accessibilityLabel: '关闭', onPress: onClose } : undefined,
+        titleAlign,
+        titleSize,
+        close: onClose ? { onPress: onClose } : undefined,
       }
     : null;
 
   const primaryNavBarSlot: EgSplitPageNavBarSlot = primaryNavBar
     ? (context) => ({
         title: `主视图 · ${selected.label}`,
-        left:
+        titleAlign,
+        titleSize,
+        back:
           context.mode === 'single'
-            ? {
-                kind: 'icon',
-                icon: 'eds-arrow-left-ios',
-                accessibilityLabel: '返回辅视图',
-                onPress: () => setSinglePane('auxiliary'),
-              }
+            ? { accessibilityLabel: '返回辅视图', onPress: () => setSinglePane('auxiliary') }
             : undefined,
-        right: { kind: 'icon', icon: 'eds-more-ios', accessibilityLabel: '更多' },
+        actions: [{ kind: 'icon', icon: 'eds-more-ios', accessibilityLabel: '更多', placement: actionPlacement }],
       })
     : null;
 

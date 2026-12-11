@@ -2,7 +2,12 @@ export { EgSplitPage, useEgSplitPagePane } from './EgSplitPage.js';
 export type {
   EgSplitPageProps,
   EgSplitPageNavBar,
+  EgSplitPageNavBarAction,
+  EgSplitPageNavBarActionPlacement,
   EgSplitPageNavBarSlot,
+  EgSplitPageNavBarSystemAction,
+  EgSplitPageNavBarTitleAlign,
+  EgSplitPageNavBarTitleSize,
   EgSplitPageTabBar,
   EgSplitPagePaneBaseContext,
   EgSplitPagePaneContext,

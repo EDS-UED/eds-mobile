@@ -20,6 +20,7 @@ const BODY_LARGE_STRONG = preset('size-body-large', 'line-height-body-large', 'w
 const BODY_MEDIUM_STRONG = preset('size-body-medium', 'line-height-body-medium', 'weight-medium');
 const TITLE = preset('size-title', 'line-height-title', 'weight-bold');
 const HEADLINE = preset('size-headline', 'line-height-headline', 'weight-bold');
+const DISPLAY = preset('size-display', 'line-height-display', 'weight-bold');
 const FOOTNOTE_STRONG_TYPO = preset('size-footnote', 'line-height-footnote', 'weight-medium');
 
 /** Body Large Strong · 19 / 26 · `eds-body-large-strong-weight` → weight-medium（500）。 */
@@ -35,6 +36,11 @@ export function presetTitle(): TextPreset {
 /** Headline · 26 / 32 · `typography-headline` · weight-bold（700）。 */
 export function presetHeadline(): TextPreset {
   return HEADLINE;
+}
+
+/** Display · 34 / 44 · `typography-display` · weight-bold（700）。 */
+export function presetDisplay(): TextPreset {
+  return DISPLAY;
 }
 
 /** Footnote Strong · 13 / 16 · `typography-footnote-strong` · weight-medium（500）。 */

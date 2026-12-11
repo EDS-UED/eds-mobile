@@ -16,14 +16,15 @@ alwaysApply: true
 - **RN 默认栈** → §6.0（无明确原生增强声明，一律 RN 同路径；禁止默认分叉）
 - token 无 spec → **停改**，先问
 - Figma 真源：[EDS Mobile Figma](https://www.figma.com/design/LlB2jT8KdxM6taf5wOSAEM/) · fileKey `LlB2jT8KdxM6taf5wOSAEM`
-- **业务 consumer 与 EDS 解耦（默认）**：本仓无论改 token / 组件 / 公共 API / Showcase / **推送 GitHub**，业务侧**不会**因此自动更新，运行中的 App **不受影响**；只有用户说 **「同步」** 才按 §5.2 把**当前本仓最新** EDS 刷到 link consumer（`pnpm sync` 等）
-- 用户说 **「同步」** → §5.2；未说 **「同步」** → **禁止**动业务侧；不确定先问
-- **禁止**在未获 **「同步」** 时改业务 consumer、跑 `pnpm sync`、开 `watch:linked-consumers` 或代业务做 EAS / preview 更新
+- **业务 consumer 实时跟随（默认 · 无需口令）**：本仓改 token / 动效 / 组件 → §9 构建即经 `postbuild`（`scripts/push-linked-consumers.mjs`）组装 `packages/mobile/dist` 并推到 link consumer；业务 Metro 直读该 dist，**运行中的业务 App 实时吃到最新 EDS**（组件 Fast Refresh · token 自动 reload 业务 Metro）。详见 §5
+- 依赖 / 安装层变更（新增依赖、package `exports`、native 模块、consumer 须重新 `pnpm install` 才生效）→ Agent **当轮主动** `pnpm sync`（§5.2），不等口令
+- **业务源码只读**：Agent 只改 `eds-mobile`；业务需配合改代码时 → 列出文件与改法**询问**用户，不擅改。EDS 默认开启的新能力须在 EDS 组件内部生效（§8），**不得**依赖业务改代码才可见
+- 代业务做 EAS / preview 更新仍须用户明确要求
 
 | 用户说 | ✅ | ❌ |
 |--------|----|----|
 | 对齐 Desktop 命名 | §7 对照表；**不**强行改 Mobile export | 把 Mobile slug 改成 `-scene-` unless 用户明确要求 |
-| **同步** | §5.2 — 构建本仓 EDS → `pnpm sync` 等，业务侧**此时**才吃到最新设计系统 | 以为 push / 改完 EDS 业务就会变；每次改完 **主动** sync / watch / 催升包；未说「同步」就改 consumer |
+| 任意 EDS 改动 | §9 构建 → 自动推到业务（`postbuild`）；收尾报告业务是否已吃到（业务 Metro 是否在跑 · 是否需 `pnpm sync`） | 只改源码不构建；构建失败仍宣称业务已更新；擅改业务源码 |
 | **推送** | **§10** 全流程（§9 → commit → push → **EAS `preview` SUCCESS** 或 `pnpm preview:update`） | 只 commit 不 push、漏 add、推前跳过 §9、推完不报 Expo、未确认就问「要不要 push」 |
 
 ### 0.1 Agent 协作方式
@@ -47,7 +48,7 @@ alwaysApply: true
 ## 2. 公共 API 与废弃
 
 - **不留 `@deprecated`**：`packages/components` 公共 export 一旦废弃就**当轮删干净** — prop、类型、`index.ts`、内部兼容分支一并移除。
-- **破坏性变更**在本仓 + Showcase **当轮**删净、§9 验证；**不**因此修改或「帮业务迁完」consumer — 业务在 **「同步」** 前仍用已装版本、**不受影响**；用户说 **「同步」** 时 §5.2 再刷 link consumer 并（按需）typecheck
+- **破坏性变更**在本仓 + Showcase **当轮**删净、§9 验证；构建后业务**实时**吃到 → 当轮跑 link consumer typecheck，列出破坏点并询问业务迁移（Agent 不擅改业务源码）
 - **名字互换要先让位再占位**；全仓扫描须 `rg --hidden`。
 - showcase / packages 内 `@deprecated` 同样当轮清；**不得**留「先标记后清理」。
 - **`generate-catalog.mjs` 不得覆盖已实现组件**：见 §3.3。
@@ -161,7 +162,7 @@ Figma `--corner-smoothing`（60%）在 RN 上 **禁止** 裸写 `borderRadius: t
 
 ## 5. 包名与同步
 
-> **原则**：EDS Mobile 在本仓演进；**业务 consumer 默认不跟跑**。不论改动多大、是否已 push，业务侧**只有**口令 **「同步」** 才会安装/链接到**最新** `@eds/mobile-*`（或 `@eds-evergreen/mobile`）。
+> **原则**：EDS Mobile 在本仓演进；**业务 consumer 实时跟随**。link consumer 经 `file:` / `link:` 直读本仓 `packages/mobile/dist`，本仓每次构建即刷新该 dist 并推到业务 Metro，**无需口令**。
 
 | 层 | 包 |
 |----|-----|
@@ -172,27 +173,35 @@ Figma `--corner-smoothing`（60%）在 RN 上 **禁止** 裸写 `borderRadius: t
 | workflows | `@eds/mobile-workflows` |
 | 对外 npm | `@eds-evergreen/mobile` |
 
-### 5.1 与业务 consumer 的边界（默认）
+### 5.1 实时推送链路（默认）
+
+| 改动面 | 构建 | 推到业务 |
+|--------|------|----------|
+| token spec | `pnpm build:tokens` | `postbuild` → 组装 dist；`dist/tokens/js` 内容有变才 **reload** 业务 Metro（常量模块 Fast Refresh 不生效；无谓重载易触发 Expo Go 原生崩溃） |
+| animations | `pnpm build:animations` | `postbuild` → 组装 dist（Fast Refresh） |
+| components | `pnpm build:components` | `postbuild` → 组装 dist（Fast Refresh） |
+| 全量 | `pnpm build:mobile` | 链内各步跳过（`EDS_SKIP_LINKED_PUSH=1`），末尾组装一次；token 产物有变才 reload |
+
+- 业务 Metro 端口 `EDS_CONSUMER_METRO_PORT`（默认 8081）；未运行 → 跳过 reload，下次启动即为最新 dist。
+- 持续改 spec 时可开 `pnpm watch:linked-consumers`（spec 保存即构建 + reload），Agent 可自行开启。
+- **推送**（§10）只更新远程本仓与 EAS Showcase；本地业务早在构建时已实时更新，二者无关。
 
 | | 说明 |
 |---|------|
-| **EDS 侧** | 改动只落在 `eds-mobile` + Showcase（`pnpm dev:showcase`）；§9 通过即可交付；**推送**只更新远程本仓，**不等于**业务已更新 |
-| **业务侧** | 继续用当前已解析的 link / npm 版本；**不因** EDS 改 spec、删 export、发版而自动变化 |
-| **Agent** | 任务收尾**默认**只验本仓 + Showcase；**禁止** `pnpm sync`、改 `~/Projects/**` 下 consumer、`watch:linked-consumers`；用户说 **「推送」** 时 §10 含 EAS preview（非「同步」口令） |
-| **谁决定升级** | **业务** — 何时拉新代码、重装依赖、发 preview；EDS 不代劳、不催促 |
+| **EDS 侧** | 改动只落在 `eds-mobile` + Showcase；§9 构建即推业务 |
+| **业务侧** | link consumer 实时跟随本仓 dist；npm 版 `@eds-evergreen/mobile` consumer 仍按发版升级 |
+| **Agent** | 收尾报告：§9 结果 + 业务是否已吃到（业务 Metro 是否在跑）；**不改** `~/Projects/**` 业务源码，需配合改动 → 列清单询问 |
 
-### 5.2 用户说「同步」时
+### 5.2 依赖 / 安装层同步（`pnpm sync`）
 
-**含义**：把**当前工作区/本仓最新**设计系统（构建产物 + link 依赖）刷到扫描到的 business consumer — **唯一**会改变业务侧 EDS 版本的 Agent 动作。
+dist 内容之外的变更（新增 / 升级依赖、package `exports`、native 模块、consumer 需重新 `pnpm install`）→ Agent **当轮主动**执行：
 
-| 用户说 | 行为 |
-|--------|------|
-| 「同步」 | `pnpm build:mobile`（或按本次 diff 的 §9 子集）→ `pnpm sync`（link consumer 内 `pnpm install`）→ 仅在被点名或 §2 破坏性变更且需验集成时跑 **该 consumer** typecheck |
-| 「列出可同步项目」 | `pnpm sync:list` |
+| 动作 | 命令 |
+|------|------|
+| 刷 link consumer 依赖 | `pnpm build:mobile` → `pnpm sync`（link consumer 内 `pnpm install`）→ 该 consumer typecheck |
+| 列出 link consumer | `pnpm sync:list` |
 
-扫描 `~/Projects/**/package.json` 含 `link:`/`file:` 指向 `eds-mobile/packages/*`。**单向** Mobile → consumer ✅；**触发权仅在「同步」**，非 push、非每轮改 EDS 的默认步骤。
-
-本地 Metro 联调（token reload 到业务 8081）：**仅**业务已在联调且用户/任务明确要求时，见 `docs/consumer-linked-dev.md` 开 `watch:linked-consumers` — **非**改 spec 后的默认步骤；**也**不能替代口令 **「同步」**（装依赖 / 对齐版本仍靠 §5.2）。
+扫描 `~/Projects/**/package.json` 含 `link:`/`file:` 指向 `eds-mobile/packages/*`。**单向** Mobile → consumer。联调细节见 `docs/consumer-linked-dev.md`。
 
 ## 6. Mobile 专项
 
@@ -289,6 +298,7 @@ Mobile 与 Desktop **组件集不同**；export 名按各端 Figma catalog，**�
 | **当前** | 202 组件均为 Figma 对齐 **scaffold**（`View` + `testID`） |
 | **升级** | 场景组件（如 `EgCregisTabBar`、`EgNotesPopover`）须在 `packages/components` 内锁 preset / 默认 props，非 showcase 手搓 layout |
 | **consumer** | 仅传 `translate`、业务 override；动态数据用 optional `groups` 类 prop（比照 Desktop `EgCregisModuleMenu`） |
+| **默认开启的新能力** | 须在 EDS 组件内部生效 — 业务不改代码、构建推送后即可见（§5.1）；确需业务配合的（如标记内容块）→ 当轮列出业务改点询问用户 |
 
 ## 9. 验证与交付
 
@@ -300,14 +310,14 @@ Mobile 与 Desktop **组件集不同**；export 名按各端 Figma catalog，**�
 | `packages/tokens/**` | `pnpm build:tokens` |
 | `packages/mobile/**`（npm _bundle） | `pnpm build:mobile` |
 | `apps/showcase/**` | `pnpm --filter @eds/mobile-showcase typecheck` |
-| 公共 export 增删改名（§2） | 上述；consumer typecheck + `pnpm sync` **仅当用户本轮说「同步」** |
+| 公共 export 增删改名（§2） | 上述 + link consumer typecheck（业务已实时吃到，报告破坏点）；依赖层变更另 `pnpm sync`（§5.2） |
 
 - 批量改名后 `rg --hidden` 回扫残留
 - 报告须区分「本次引入」与「预先存在」失败
 
 ## 10. 推送（GitHub + EAS Showcase preview）
 
-用户说 **「推送」「推」「推上去」** 等 = **本仓 `main` 与维护者本机一致**，且 **EAS channel `preview`（EDS Mobile Showcase）与本地 Metro 所见一致**（含 `pnpm build:mobile` 的 dist）；**不**等于业务 consumer 已「同步」（仍仅 **「同步」** 口令 · §5.2）。
+用户说 **「推送」「推」「推上去」** 等 = **本仓 `main` 与维护者本机一致**，且 **EAS channel `preview`（EDS Mobile Showcase）与本地 Metro 所见一致**（含 `pnpm build:mobile` 的 dist）；本地 link consumer 已在构建时实时更新（§5.1），与推送无关。
 
 **顺序（不得跳步）**
 
@@ -335,7 +345,6 @@ Mobile 与 Desktop **组件集不同**；export 名按各端 Figma catalog，**�
 - 问「要不要 push / 是否推送」——用户已说推送即执行 §10。
 - 漏 add、漏 push、推前跳过 §9、**推完不报 EAS 成败**、**commit / push 后工作区仍脏**（部分文件未提交）。
 - 对 **`main`** 做 `git push --force`（除非用户**明确要求**）。
-- 用 **「推送」** 代替 consumer **「同步」**（§5.2）。
 
 ## 19. 变更记录
 
@@ -364,4 +373,5 @@ Mobile 与 Desktop **组件集不同**；export 名按各端 Figma catalog，**�
 - 2026-11-11：§6 Motion — 场景动效业务入口统一 `EgEdsAnima{场景}`（Press / Slide / LayoutContent / Page / PageShot）；删 `MotionPressable`、`EgMotionLayoutContent`、`edsPage*ScreenOptions` / interpolator；menu / sheets 沿用 `EgMenu` / `EgSheets`。
 - 2026-11-11：§6.0 — 用户声明 iOS 26+ page / page-shot NavBar 原生（native-stack / RNS `ScreenStack` · 系统栏与转场）；其余平台 EDS page spring + `EgNavBar`；业务入口 `createEgEdsAnimaPageNavigator` + `EgEdsAnimaPage`。
 - 2026-11-15：§6.0 — 撤销 iOS 26+ `glass-mask-box` 原生背景声明（删 `GlassMaskScrollEdgeScope` / `Host`）；Scroll Edge Effect 改 RN 栈 `EgScrollEdgeEffect`（soft / hard / automatic / hidden）；`EgSheets` 顶栏完全 RN（RN `Modal` 宿主）。
+- 2026-12-11：§0 / §2 / §5 / §8 / §9 / §10 — **撤销「同步」口令**：业务 consumer 实时跟随本仓构建（`postbuild` → `scripts/push-linked-consumers.mjs` 组装 `packages/mobile/dist` · token 自动 reload 业务 Metro · `build:mobile` 末尾单次推送）；依赖层变更 Agent 主动 `pnpm sync`；业务源码仍只读；默认开启的新能力须在 EDS 内部生效。
 - 2026-11-09：§6.1 — 玻璃平台分流定调：iOS 26+ 完全原生（材质 + 交互）；Android 与 iOS ≤25 一律毛玻璃兜底；移除 Android 平台增强（react-native-android-liquid-glass）。

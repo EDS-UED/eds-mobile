@@ -5,7 +5,11 @@ import type {
   EgEdsAnimaPageShotPageApi,
   EgEdsAnimaPageShotRootApi,
 } from '../shared/motion/EgEdsAnimaPageShot.js';
-import { EgPageContentRevealRow, useEgPageContentWaveOption } from '../shared/motion/EgPageContentReveal.js';
+import {
+  EgPageContentRevealRow,
+  useEgPageContentRevealClock,
+  useEgPageContentWaveOption,
+} from '../shared/motion/EgPageContentReveal.js';
 import { EgPage } from '../templates/page/EgPage.js';
 import { EgPageShotContent } from '../templates/page-shot/EgPageShotContent.js';
 import { edsFontStyle } from '../shared/fontFamily.js';
@@ -34,7 +38,6 @@ export function PageStackDemoPage({
   pageShotApi,
   pageShotLayer = 'stack-page',
   contentWave,
-  scrollIndicator = false,
 }: {
   mode: ThemeMode;
   title: string;
@@ -53,14 +56,13 @@ export function PageStackDemoPage({
   pageShotApi?: EgEdsAnimaPageShotRootApi | EgEdsAnimaPageShotPageApi;
   pageShotLayer?: 'modal-root' | 'stack-page';
   contentWave?: boolean;
-  /** 纵向滚动条。默认关。 */
-  scrollIndicator?: boolean;
 }) {
   const colors = getThemeColors(mode);
   const primary = colors['text-base-primary'] as string;
   const secondary = colors['text-base-secondary'] as string;
   const contentWaveFromOptions = useEgPageContentWaveOption();
-  const contentWaveActive = contentWave ?? contentWaveFromOptions;
+  const outerRevealClock = useEgPageContentRevealClock();
+  const contentWaveActive = contentWave ?? (contentWaveFromOptions || outerRevealClock != null);
   const revealBlocks = rows.length + 1 + (footer ? 1 : 0);
 
   const listBody = (
@@ -114,9 +116,6 @@ export function PageStackDemoPage({
   const pageWaveProps = contentWaveActive
     ? { contentWave: true as const, contentWaveBlockCount: revealBlocks }
     : {};
-  const scrollIndicatorProps = {
-    showsVerticalScrollIndicator: scrollIndicator,
-  };
   if (!showHeader) {
     if (pageShotApi && pageShotLayer === 'modal-root') {
       return (
@@ -126,7 +125,6 @@ export function PageStackDemoPage({
           nativeScrollEdge={false}
           onScroll={onScrollProp}
           scrollEventThrottle={scrollThrottleProp}
-          {...scrollIndicatorProps}
         >
           {list}
         </EgPageShotContent>
@@ -142,7 +140,6 @@ export function PageStackDemoPage({
           onScroll={onScrollProp}
           scrollEventThrottle={scrollThrottleProp}
           {...pageWaveProps}
-          {...scrollIndicatorProps}
         >
           {list}
         </EgPage>
@@ -157,14 +154,13 @@ export function PageStackDemoPage({
         onScroll={onScrollProp}
         scrollEventThrottle={scrollThrottleProp}
         {...pageWaveProps}
-        {...scrollIndicatorProps}
       >
         {list}
       </EgPage>
     );
   }
   return (
-    <EgPage mode={mode} contentInsetAdjustmentBehavior="automatic" {...pageWaveProps} {...scrollIndicatorProps}>
+    <EgPage mode={mode} contentInsetAdjustmentBehavior="automatic" {...pageWaveProps}>
       <Pressable accessibilityRole="button" onPress={onBack} style={styles.backHit}>
         <Text style={[styles.back, { color: colors.brand as string }]}>{backLabel}</Text>
       </Pressable>

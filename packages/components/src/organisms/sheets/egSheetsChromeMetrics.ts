@@ -6,6 +6,12 @@ export const SHEETS_CHROME_PADDING = mobileTheme.spacing['spacing-4'] as number;
 /** EgSheets 顶栏 · 下 spacing-2。 */
 export const SHEETS_CHROME_PADDING_BOTTOM = mobileTheme.spacing['spacing-2'] as number;
 
+/**
+ * Sheet 卡片最大内容宽 · 对齐 iPadOS 16+ Form Sheet **580 pt**（regular 宽横屏 / 平板居中浮层）。
+ * spec 暂无 `motion-width-sheets-max` · 待 token 落地后替换。
+ */
+export const SHEETS_MAX_WIDTH = 580;
+
 /** iOS Sheet 拖拽指示条 · 宽 48 · 高 5（视觉规格，无独立 token）。 */
 export const SHEETS_GRABBER_BAR_WIDTH = 48;
 export const SHEETS_GRABBER_BAR_HEIGHT = 5;

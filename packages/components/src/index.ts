@@ -558,6 +558,7 @@ export type {
   EgPageShotRootApi,
   EgPageShotPageApi,
 } from './templates/page-shot/index.js';
+export * from './templates/split-page/index.js';
 export { EgEdsAnimaLayoutContent } from './shared/motion/EgEdsAnimaLayoutContent.js';
 export type { EgEdsAnimaLayoutContentProps } from './shared/motion/EgEdsAnimaLayoutContent.js';
 export { EgEdsAnimaFade } from './shared/motion/EgEdsAnimaFade.js';

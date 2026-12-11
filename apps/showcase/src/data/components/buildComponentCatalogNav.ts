@@ -63,6 +63,7 @@ export const FAMILY_LABELS: Record<string, string> = {
   index: 'Index 索引',
   page: 'Page 页面',
   'page-shot': 'Page Shot 弹层页',
+  'split-page': 'Split Page 分栏页',
   symbol: 'Symbol 图标',
 };
 
@@ -142,6 +143,10 @@ const SHOWCASE_NAV_PROMOTE_BY_SLUG: Record<
   'page-shot-body': {
     family: 'page-shot',
     directory: 'packages/components/src/templates/page-shot',
+  },
+  'split-page-body': {
+    family: 'split-page',
+    directory: 'packages/components/src/templates/split-page',
   },
   'link-body': {
     family: 'link',
@@ -507,6 +512,9 @@ export function familyTierRowHint(nav: ComponentFamilyNav): string {
   if (nav.family === 'page-shot') {
     return '弹窗页面';
   }
+  if (nav.family === 'split-page') {
+    return '主视图 / 辅视图 · 折叠屏断点';
+  }
   return nav.label;
 }
 
@@ -542,6 +550,7 @@ const FAMILY_TIER_DIRECT_DETAIL_SLUG: Partial<Record<string, string>> = {
   verify: 'verify-body',
   page: 'page-body',
   'page-shot': 'page-shot-body',
+  'split-page': 'split-page-body',
 };
 
 export function familyTierPressHref(

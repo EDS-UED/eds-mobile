@@ -36,6 +36,26 @@ export const componentAnnotationBySlug: Record<string, ShowcaseComponentAnnotati
     },
     true,
   ),
+  'split-page-body': assembleComponentAnnotationDoc(
+    {
+      style: [
+        '并排：辅视图 `box-page-card` · 主视图 `box-page`；单列 `box-page`。背景定义在栏上，非页面级。',
+        '可选分割线 `stroke-divider-deep` · 线宽同 EgDivider。',
+      ],
+      layout: [
+        '断点按容器宽高：≥ 840 且横向并排，Compact / Medium 单列。',
+        '辅视图宽度：标准档 320–440 取 360 且 ≤ 可用宽 40%；50% 档平分（Duo 半折叠）。主视图 < 400 时回落单列。',
+        '左右安全区（系统侧栏 Tab / 工具条 / 摄像头）由贴边栏 padding 让位、背景铺满；上下经 ctx.contentInsets 交给栏内滚动。',
+      ],
+      motion: ['单列 / 并排切换无过渡动效（随系统折叠 / 旋转即时重排）；栏内页面切换由外层 EgPage 导航负责。'],
+      platform: ['双端 RN 同实现（onLayout 测量 + safe area）；iOS 26+ 系统侧栏 Tab 位置由 safe area 自动反映。'],
+      other: [
+        '导航放在 EgSplitPage 外层；单列时 `singlePane` 受控切换主视图 / 辅视图，两栏保持挂载。',
+        'Showcase「预览」→ split-page-demo 真实全屏（当前设备宽高 + 安全区）；下方为模拟设备缩放图。',
+      ],
+    },
+    true,
+  ),
   'glass-scroll-edge': assembleComponentAnnotationDoc(
     {
       style: ['`EgScrollEdgeEffect` 材质 `glass-mask-box` · soft/hard/automatic 不透明度与 blur token。'],

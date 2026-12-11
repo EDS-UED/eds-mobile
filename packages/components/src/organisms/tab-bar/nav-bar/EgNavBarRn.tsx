@@ -32,6 +32,7 @@ import {
   EG_NAV_BAR_PADDING_HORIZONTAL,
   EG_NAV_BAR_PADDING_TOP,
   EG_NAV_BAR_TITLE_GAP,
+  egNavBarContentHeight,
 } from './egNavBarMetrics.js';
 import { EG_NAV_BAR_CHROME_UNDER_PX } from './egNavBarScrollChrome.js';
 import type { EgNavBarAction, EgNavBarProps } from './EgNavBar.types.js';
@@ -363,6 +364,8 @@ export function EgNavBarRn(props: EgNavBarProps) {
             paddingHorizontal: rowPaddingHorizontal,
             paddingTop: rowPaddingTop,
             paddingBottom: rowPaddingBottom,
+            /** 无左右操作（如已移入侧边控制栏）时仍保持胶囊行高 — 与内容让位 `egNavBarContentHeight` 一致。 */
+            minHeight: egNavBarContentHeight(rowPaddingTop, rowPaddingBottom),
           },
         ]}
         pointerEvents="box-none"

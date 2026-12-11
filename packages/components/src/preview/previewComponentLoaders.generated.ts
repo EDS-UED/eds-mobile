@@ -223,6 +223,7 @@ export const previewComponentLoaders: Record<string, PreviewLoader> = {
   EgTabBarText: () => require('../organisms/tab-bar/tab-bar-text/EgTabBarText.js').EgTabBarText,
   EgPage: () => require('../templates/page/EgPage.js').EgPage,
   EgPageShot: () => require('../templates/page-shot/EgPageShot.js').EgPageShot,
+  EgSplitPage: () => require('../templates/split-page/EgSplitPage.js').EgSplitPage,
 };
 
 const cache = new Map<string, ComponentType<Record<string, unknown>> | null>();

@@ -1,6 +1,9 @@
 import type { ComponentProps } from 'react';
-import { useCallback } from 'react';
+import { useCallback, useContext } from 'react';
 import { ScrollView, type StyleProp, type ViewStyle } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+
+import { useEgSplitPagePane } from '../split-page/EgSplitPage.js';
 
 import { useEgNavBarScroll } from '../../organisms/tab-bar/nav-bar/useEgNavBarScroll.js';
 import { getThemeColors } from '../../theme/index.js';
@@ -59,9 +62,19 @@ export function EgPage({
     contentPaddingTop: resolvedTop,
   });
 
+  /**
+   * 单页内容禁止贯穿侧边控制区（折叠屏横向系统 Tab / 工具栏 · 刘海 / 摄像头）：滚动区左右收进安全区，
+   * 页底色由 navigator `contentStyle` 铺满全屏。置于 EgSplitPage 栏内时由壳层让位，不重复扣。
+   */
+  const safeArea = useContext(SafeAreaInsetsContext);
+  const inSplitPane = useEgSplitPagePane() != null;
+  const sideInsets: ViewStyle = inSplitPane
+    ? {}
+    : { marginLeft: safeArea?.left ?? 0, marginRight: safeArea?.right ?? 0 };
   const rootStyle = [
     { flex: 1, backgroundColor: colors['box-page'] as string },
     style,
+    sideInsets,
   ] as StyleProp<ViewStyle>;
   const contentStyle = [
     resolveEgPageScrollContentStyle({

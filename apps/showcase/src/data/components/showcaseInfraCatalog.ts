@@ -42,6 +42,7 @@ export const SHOWCASE_SYMBOL_BUTTON_BODY_SLUG = 'symbol-button-body';
 
 export const SHOWCASE_PAGE_BODY_SLUG = 'page-body';
 export const SHOWCASE_PAGE_SHOT_BODY_SLUG = 'page-shot-body';
+export const SHOWCASE_SPLIT_PAGE_BODY_SLUG = 'split-page-body';
 
 export const SHOWCASE_INFRA_CATALOG: ShowcaseInfraEntry[] = [
   {
@@ -231,6 +232,16 @@ export const SHOWCASE_INFRA_CATALOG: ShowcaseInfraEntry[] = [
     tier: 'templates',
     family: 'page-shot',
     slug: SHOWCASE_PAGE_SHOT_BODY_SLUG,
+    figmaPage: INFRA_PAGE,
+    kind: 'component',
+  },
+  {
+    figmaName: 'EgSplitPage',
+    showcaseLabel: '主视图 / 辅视图分栏 · iPhone Duo · 折叠屏',
+    exportName: 'EgSplitPage',
+    tier: 'templates',
+    family: 'split-page',
+    slug: SHOWCASE_SPLIT_PAGE_BODY_SLUG,
     figmaPage: INFRA_PAGE,
     kind: 'component',
   },

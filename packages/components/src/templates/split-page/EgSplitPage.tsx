@@ -1,0 +1,570 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+
+import { egDividerStrokeLayoutThickness } from '../../atoms/divider/divider/egDividerMetrics.js';
+import { GlassMaskScrollEdgeHost, GlassMaskScrollEdgeScope } from '../../atoms/glass/GlassMaskScrollEdge.js';
+import { isIos26OrLater } from '../../shared/iosVersion.js';
+import { EgGlassCapsule } from '../../molecules/button/button-glass/EgGlassCapsule.js';
+import { EgNavBar } from '../../organisms/tab-bar/nav-bar/EgNavBar.js';
+import type { EgNavBarAction } from '../../organisms/tab-bar/nav-bar/EgNavBar.types.js';
+import { egNavBarContentHeight, egNavBarScrollContentReserve } from '../../organisms/tab-bar/nav-bar/egNavBarMetrics.js';
+import { useEgNavBarScroll } from '../../organisms/tab-bar/nav-bar/useEgNavBarScroll.js';
+import { shouldUseEgTabBarNativeStack } from '../../organisms/tab-bar/_shared/resolveEgTabBarStack.js';
+import { EgTabBarRn } from '../../organisms/tab-bar/tab-bar/EgTabBarRn.js';
+import { EgSplitPageRailTabBar } from './EgSplitPageRailTabBar.js';
+import { getThemeColors, mobileTheme, type ThemeMode } from '../../theme/index.js';
+import type {
+  EgSplitPageOverlayFrame,
+  EgSplitPagePane,
+  EgSplitPagePaneFrame,
+  EgSplitPageRail,
+  EgSplitPageResolvedLayout,
+} from './egSplitPageLayout.js';
+import { EG_SPLIT_PAGE_RAIL_ACTIONS_TOP, EG_SPLIT_PAGE_RAIL_CENTER_FROM_EDGE } from './egSplitPageLayout.js';
+import type {
+  EgSplitPageNavBar,
+  EgSplitPageNavBarSlot,
+  EgSplitPagePaneBaseContext,
+  EgSplitPagePaneContext,
+  EgSplitPageProps,
+  EgSplitPageSlot,
+  EgSplitPageSurface,
+} from './EgSplitPage.types.js';
+import { useEgSplitPageLayout } from './useEgSplitPageLayout.js';
+
+const RAIL_ACTION_GAP = mobileTheme.spacing['spacing-3'] as number;
+const RAIL_PADDING_BOTTOM = mobileTheme.spacing['spacing-4'] as number;
+/** iOS 26+ 系统栏未回传栏高时兜底切回 `never`（ms）。 */
+const NATIVE_EDGE_INSET_LOCK_TIMEOUT_MS = 500;
+
+const EgSplitPagePaneReactContext = createContext<EgSplitPagePaneContext | null>(null);
+
+/** 栏内读取当前栏上下文（单列 / 分栏 / 叠放 · 内容宽高 · 待让位内距 · 滚动挂载）；栏外为 null。 */
+export function useEgSplitPagePane(): EgSplitPagePaneContext | null {
+  return useContext(EgSplitPagePaneReactContext);
+}
+
+function surfaceColor(mode: ThemeMode, surface: EgSplitPageSurface): string {
+  return surface === 'transparent' ? 'transparent' : (getThemeColors(mode)[surface] as string);
+}
+
+function resolveNavBar(slot: EgSplitPageNavBarSlot | undefined, context: EgSplitPagePaneBaseContext) {
+  if (slot == null) return null;
+  return (typeof slot === 'function' ? slot(context) : slot) ?? null;
+}
+
+/** 图标操作入侧边控制栏；文字操作留在横排顶栏（HIG：带文字的按钮保持水平栏）。 */
+function isRailAction(action: EgNavBarAction | undefined): action is EgNavBarAction {
+  return action != null && (action.kind ?? 'icon') === 'icon';
+}
+
+type PaneProps = {
+  baseContext: EgSplitPagePaneBaseContext;
+  frame: EgSplitPagePaneFrame;
+  layout: EgSplitPageResolvedLayout;
+  /** `fill` 占满剩余；`sized` 按分栏方向定宽 / 定高；`floating` 叠放浮层。 */
+  sizing: 'fill' | 'sized' | 'floating';
+  overlay: EgSplitPageOverlayFrame | null;
+  background: string;
+  navBar: EgSplitPageNavBar | null;
+  actionsInRail: boolean;
+  slot: EgSplitPageSlot;
+  themeMode: ThemeMode;
+  accessibilityLabel: string;
+  testID?: string;
+};
+
+function EgSplitPagePaneView({
+  baseContext,
+  frame,
+  layout,
+  sizing,
+  overlay,
+  background,
+  navBar,
+  actionsInRail,
+  slot,
+  themeMode,
+  accessibilityLabel,
+  testID,
+}: PaneProps) {
+  const navScroll = useEgNavBarScroll({ nativeScrollEdge: false });
+  const { onScroll, scrollEventThrottle } = navScroll;
+  /**
+   * iOS 26+ 顶栏 scroll edge 由 `GlassMaskScrollEdgeHost` 系统栏承载（静止隐藏 · 滚入栏下 soft）。
+   * RNS 挂载时会把栏内首个 ScrollView 的 `never` 改写为 `automatic` — 先以 `automatic` 挂载，测得栏高后切回 `never`。
+   */
+  const nativeEdge = isIos26OrLater();
+  const [insetLocked, setInsetLocked] = useState(!nativeEdge);
+  const lockInset = useCallback(() => setInsetLocked(true), []);
+  /** 系统栏实测高（含系统顶留白，如 iPhone Duo 横向）— RN 顶栏底边与之对齐，使位置与 scroll edge 同系统栏。 */
+  const [nativeEdgeHeight, setNativeEdgeHeight] = useState(0);
+  const onNativeEdgeHeight = useCallback(
+    (height: number) => {
+      setNativeEdgeHeight(height);
+      lockInset();
+    },
+    [lockInset],
+  );
+  useEffect(() => {
+    if (insetLocked) return;
+    const timer = setTimeout(lockInset, NATIVE_EDGE_INSET_LOCK_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [insetLocked, lockInset]);
+  const contentInsetAdjustmentBehavior = insetLocked ? ('never' as const) : ('automatic' as const);
+  const rawTop = baseContext.contentInsets.top;
+  const navTop = Math.max(rawTop, nativeEdgeHeight - egNavBarContentHeight());
+  const contentTop = navBar ? egNavBarScrollContentReserve(navTop) : rawTop;
+  const contentInsets = useMemo(
+    () => ({ ...baseContext.contentInsets, top: contentTop }),
+    [baseContext.contentInsets, contentTop],
+  );
+  const context = useMemo<EgSplitPagePaneContext>(
+    () => ({
+      ...baseContext,
+      contentInsets,
+      actionsInRail,
+      scroll: { onScroll, scrollEventThrottle, contentInsetAdjustmentBehavior },
+    }),
+    [baseContext, contentInsets, actionsInRail, onScroll, scrollEventThrottle, contentInsetAdjustmentBehavior],
+  );
+  const { visible } = baseContext;
+  const left = navBar?.left && !(actionsInRail && isRailAction(navBar.left)) ? navBar.left : undefined;
+  const right = navBar?.right && !(actionsInRail && isRailAction(navBar.right)) ? navBar.right : undefined;
+
+  const sizeStyle: ViewStyle =
+    sizing === 'fill'
+      ? styles.fill
+      : sizing === 'sized'
+        ? layout.axis === 'horizontal'
+          ? { width: frame.width }
+          : { height: frame.height }
+        : {
+            position: 'absolute',
+            zIndex: 1,
+            left: overlay?.left ?? 0,
+            bottom: overlay?.bottom ?? 0,
+            width: frame.width,
+            height: frame.height,
+            borderRadius: overlay?.radius ?? 0,
+            borderCurve: 'continuous',
+          };
+  const paneStyle = [
+    styles.pane,
+    sizeStyle,
+    {
+      backgroundColor: background,
+      paddingTop: frame.appliedInsets.top,
+      paddingBottom: frame.appliedInsets.bottom,
+      paddingLeft: frame.appliedInsets.left,
+      paddingRight: frame.appliedInsets.right,
+    },
+    visible ? null : styles.hidden,
+  ] as StyleProp<ViewStyle>;
+
+  return (
+    <View
+      style={paneStyle}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityElementsHidden={!visible}
+      importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
+      testID={testID ? `${testID}-${baseContext.pane}` : undefined}
+    >
+      <View style={styles.paneInner}>
+        <GlassMaskScrollEdgeHost
+          mode={themeMode}
+          edgeEffect="soft"
+          active={navBar != null && navScroll.scrollEdgeActive}
+          onEdgeHeightChange={onNativeEdgeHeight}
+        >
+          <EgSplitPagePaneReactContext.Provider value={context}>
+            {typeof slot === 'function' ? slot(context) : slot}
+          </EgSplitPagePaneReactContext.Provider>
+        </GlassMaskScrollEdgeHost>
+        {navBar ? (
+          <GlassMaskScrollEdgeScope>
+          <EgNavBar
+            chromeContext="overlay"
+            mode={themeMode}
+            title={navBar.title}
+            titleAlign="leading"
+            left={left}
+            showLeft={left != null}
+            right={right}
+            showRight={right != null}
+            background={navBar.background ?? 'auto'}
+            scrollEdgeEffect="soft"
+            scrollOffset={navScroll.scrollOffset}
+            topInset={navTop}
+            manageStatusBar={false}
+            testID={testID ? `${testID}-${baseContext.pane}-nav-bar` : undefined}
+          />
+          </GlassMaskScrollEdgeScope>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+function RailActionButtons({ action, mode }: { action: EgNavBarAction; mode: ThemeMode }) {
+  const icons =
+    action.iconCount === 2 && action.iconLayout !== 'combined' ? [action.icon, action.iconAlt] : [action.icon];
+  return (
+    <>
+      {icons.map((icon, index) => (
+        <EgGlassCapsule
+          key={index}
+          kind="icon"
+          icon={icon}
+          iconCount={action.iconCount === 2 && action.iconLayout === 'combined' ? 2 : 1}
+          iconAlt={action.iconLayout === 'combined' ? action.iconAlt : undefined}
+          size={action.size ?? 'md'}
+          mode={mode}
+          disabled={action.disabled}
+          onPress={action.onPress}
+          accessibilityLabel={action.accessibilityLabel}
+        />
+      ))}
+    </>
+  );
+}
+
+function EgSplitPageRailView({
+  rail,
+  actions,
+  footer,
+  mode,
+  testID,
+}: {
+  rail: EgSplitPageRail;
+  actions: EgNavBarAction[];
+  footer?: ReactNode;
+  mode: ThemeMode;
+  testID?: string;
+}) {
+  /** 内容中线对齐系统状态区 / 系统 Tab — 贴屏边一侧补内距把中线推到 `EG_SPLIT_PAGE_RAIL_CENTER_FROM_EDGE`。 */
+  const edgePadding = Math.max(0, 2 * EG_SPLIT_PAGE_RAIL_CENTER_FROM_EDGE - rail.width);
+  return (
+    <View
+      style={[
+        styles.rail,
+        {
+          width: rail.width,
+          paddingTop: rail.insets.top + EG_SPLIT_PAGE_RAIL_ACTIONS_TOP,
+          paddingBottom: rail.insets.bottom + RAIL_PADDING_BOTTOM,
+          [rail.edge === 'left' ? 'paddingLeft' : 'paddingRight']: edgePadding,
+        },
+      ]}
+      testID={testID ? `${testID}-rail` : undefined}
+    >
+      <View style={styles.railGroup}>
+        {actions.map((action, index) => (
+          <RailActionButtons key={index} action={action} mode={mode} />
+        ))}
+      </View>
+      {footer ? <View style={styles.railGroup}>{footer}</View> : null}
+    </View>
+  );
+}
+
+/**
+ * Templates · 主视图 / 辅视图分栏页（iPhone Duo 内屏 · Android 折叠屏展开 · 平板）。
+ *
+ * 只管断点、两栏几何、背景、顶栏与侧边控制栏，不管栏内内容与导航容器。强制规则：
+ * - 顶栏固定于各栏顶部，各栏独立滚动（栏内滚动容器展开 `ctx.scroll`）；scroll edge 静止隐藏、滚入栏下 soft，
+ *   iOS 26+ 由系统栏承载，其余平台 RN 绘制。
+ * - 横向出现侧边控制栏时，顶栏左右图标操作移入控制栏竖排（HIG iPhone Duo Vertical controls）：分栏时辅视图在前、
+ *   主视图在后，顶栏只留标题与文字操作；首个操作让开竖排状态区，中线对齐系统 Tab。
+ * - 主背景贯穿全屏含侧边控制栏；主视图背景默认关闭（即主背景），辅视图背景默认开启。
+ */
+export function EgSplitPage({
+  mode = 'light',
+  auxiliary,
+  primary,
+  auxiliaryNavBar,
+  primaryNavBar,
+  layout: layoutProp = 'automatic',
+  arrangement,
+  splitAxes,
+  posture,
+  overlayPane,
+  overlayCollapsed,
+  overlayMaxWidth,
+  overlayHeightRatio,
+  overlayBackground = 'box-flotation',
+  expandedMinWidth,
+  requireLandscape,
+  singlePane = 'auxiliary',
+  keepInactivePaneMounted = true,
+  auxiliaryWidth,
+  auxiliaryMinWidth,
+  auxiliaryIdealWidth,
+  auxiliaryMaxWidth,
+  auxiliaryMaxRatio,
+  primaryMinWidth,
+  centerGap,
+  background = 'box-page',
+  auxiliaryBackground = 'box-page-card',
+  primaryBackground = 'transparent',
+  showDivider = false,
+  safeAreaEdges,
+  safeAreaInsets,
+  controlInsets,
+  tabBar,
+  onLayoutModeChange,
+  onLayoutResolved,
+  auxiliaryAccessibilityLabel = '辅视图',
+  primaryAccessibilityLabel = '主视图',
+  testID,
+  style,
+}: EgSplitPageProps) {
+  /** iOS 26+ 系统 Tab 由外层宿主承载（系统自动侧置）；其余平台本组件绘制。 */
+  const rnTabs = tabBar != null && (tabBar.forceRnImplementation === true || !shouldUseEgTabBarNativeStack());
+  const { layout, onContainerLayout } = useEgSplitPageLayout({
+    layout: layoutProp,
+    arrangement,
+    splitAxes,
+    posture,
+    overlayPane,
+    overlayCollapsed,
+    overlayMaxWidth,
+    overlayHeightRatio,
+    expandedMinWidth,
+    requireLandscape,
+    auxiliaryWidth,
+    auxiliaryMinWidth,
+    auxiliaryIdealWidth,
+    auxiliaryMaxWidth,
+    auxiliaryMaxRatio,
+    primaryMinWidth,
+    centerGap,
+    safeAreaEdges,
+    safeAreaInsets,
+    controlInsets,
+    tabBar: tabBar != null,
+    tabBarNative: !rnTabs,
+  });
+
+  const callbacksRef = useRef({ onLayoutModeChange, onLayoutResolved });
+  callbacksRef.current = { onLayoutModeChange, onLayoutResolved };
+  const lastModeRef = useRef(layout.mode);
+  useEffect(() => {
+    callbacksRef.current.onLayoutResolved?.(layout);
+    if (lastModeRef.current !== layout.mode) {
+      lastModeRef.current = layout.mode;
+      callbacksRef.current.onLayoutModeChange?.(layout.mode, layout);
+    }
+  }, [layout]);
+
+  const split = layout.mode === 'split';
+  const overlay = layout.mode === 'overlay' ? layout.overlay : null;
+  const vertical = split && layout.axis === 'vertical';
+  const dividerThickness = egDividerStrokeLayoutThickness();
+  /** 贴控制栏的栏 — 分栏主视图 · 单列显示栏 · 叠放铺满栏。 */
+  const edgePane: EgSplitPagePane = split
+    ? 'primary'
+    : overlay
+      ? overlay.pane === 'primary'
+        ? 'auxiliary'
+        : 'primary'
+      : singlePane;
+
+  const paneState = (pane: EgSplitPagePane) => {
+    const paneSurface = pane === 'auxiliary' ? auxiliaryBackground : primaryBackground;
+    if (overlay) {
+      const isFloating = overlay.pane === pane;
+      return {
+        visible: !(isFloating && overlay.collapsed),
+        floating: isFloating,
+        sizing: isFloating ? ('floating' as const) : ('fill' as const),
+        background: surfaceColor(mode, isFloating ? overlayBackground : paneSurface),
+      };
+    }
+    if (split) {
+      return {
+        visible: true,
+        floating: false,
+        sizing: pane === 'auxiliary' ? ('sized' as const) : ('fill' as const),
+        background: surfaceColor(mode, paneSurface),
+      };
+    }
+    return { visible: singlePane === pane, floating: false, sizing: 'fill' as const, background: 'transparent' };
+  };
+  const auxState = paneState('auxiliary');
+  const primaryState = paneState('primary');
+
+  const baseContextOf = (pane: EgSplitPagePane, state: { visible: boolean; floating: boolean }) => {
+    const frame = pane === 'auxiliary' ? layout.auxiliary : layout.primary;
+    return {
+      pane,
+      mode: layout.mode,
+      axis: layout.axis,
+      floating: state.floating,
+      visible: state.visible,
+      contentWidth: frame.contentWidth,
+      contentHeight: frame.contentHeight,
+      contentInsets: frame.contentInsets,
+    };
+  };
+  const auxBase = useStableContext(baseContextOf('auxiliary', auxState));
+  const primaryBase = useStableContext(baseContextOf('primary', primaryState));
+  const auxNav = resolveNavBar(auxiliaryNavBar, auxBase);
+  const primaryNav = resolveNavBar(primaryNavBar, primaryBase);
+
+  const rail = layout.rail;
+  /** 出现控制栏时：分栏两栏顶栏图标操作均入控制栏（辅视图在前）；单列 / 叠放仅贴边栏。 */
+  const railPanes: EgSplitPagePane[] = rail ? (split ? ['auxiliary', 'primary'] : [edgePane]) : [];
+  const railActions = railPanes.flatMap((pane) => {
+    const nav = pane === 'auxiliary' ? auxNav : primaryNav;
+    return nav ? [nav.left, nav.right].filter(isRailAction) : [];
+  });
+  const dividerOffset =
+    (vertical ? layout.auxiliary.height : layout.auxiliary.width) + layout.centerGap / 2 - dividerThickness / 2;
+
+  const railView = rail ? (
+    <EgSplitPageRailView
+      rail={rail}
+      actions={railActions}
+      footer={
+        rnTabs && tabBar ? (
+          <EgSplitPageRailTabBar tabBar={tabBar} mode={mode} testID={testID ? `${testID}-tab-bar` : undefined} />
+        ) : null
+      }
+      mode={mode}
+      testID={testID}
+    />
+  ) : null;
+  const bottomTabBar =
+    !rail && rnTabs && tabBar ? (
+      <View pointerEvents="box-none" style={styles.bottomTabBar}>
+        <EgTabBarRn {...tabBar} mode={mode} testID={testID ? `${testID}-tab-bar` : undefined} />
+      </View>
+    ) : null;
+
+  return (
+    <View
+      style={[styles.root, { backgroundColor: surfaceColor(mode, background) }, style] as StyleProp<ViewStyle>}
+      onLayout={onContainerLayout}
+      testID={testID}
+    >
+      {rail?.side === 'leading' ? railView : null}
+      <View style={[styles.content, { flexDirection: vertical ? 'column' : 'row' }]}>
+        {auxState.visible || keepInactivePaneMounted ? (
+          <EgSplitPagePaneView
+            baseContext={auxBase}
+            frame={layout.auxiliary}
+            layout={layout}
+            overlay={overlay}
+            sizing={auxState.sizing}
+            background={auxState.background}
+            navBar={auxNav}
+            actionsInRail={railPanes.includes('auxiliary')}
+            slot={auxiliary}
+            themeMode={mode}
+            accessibilityLabel={auxiliaryAccessibilityLabel}
+            testID={testID}
+          />
+        ) : null}
+        {split && layout.centerGap > 0 ? (
+          <View style={vertical ? { height: layout.centerGap } : { width: layout.centerGap }} />
+        ) : null}
+        {primaryState.visible || keepInactivePaneMounted ? (
+          <EgSplitPagePaneView
+            baseContext={primaryBase}
+            frame={layout.primary}
+            layout={layout}
+            overlay={overlay}
+            sizing={primaryState.sizing}
+            background={primaryState.background}
+            navBar={primaryNav}
+            actionsInRail={railPanes.includes('primary')}
+            slot={primary}
+            themeMode={mode}
+            accessibilityLabel={primaryAccessibilityLabel}
+            testID={testID}
+          />
+        ) : null}
+        {split && showDivider ? (
+          <View
+            pointerEvents="none"
+            importantForAccessibility="no"
+            style={
+              [
+                styles.divider,
+                vertical
+                  ? { top: dividerOffset, left: 0, right: 0, height: dividerThickness }
+                  : { start: dividerOffset, top: 0, bottom: 0, width: dividerThickness },
+                { backgroundColor: getThemeColors(mode)['stroke-divider-deep'] as string },
+              ] as StyleProp<ViewStyle>
+            }
+          />
+        ) : null}
+      </View>
+      {rail?.side === 'trailing' ? railView : null}
+      {bottomTabBar}
+    </View>
+  );
+}
+
+/** 字段值不变时复用同一对象 — 避免栏上下文每次渲染换引用。 */
+function useStableContext(next: EgSplitPagePaneBaseContext): EgSplitPagePaneBaseContext {
+  const ref = useRef(next);
+  const prev = ref.current;
+  if (
+    prev.pane !== next.pane ||
+    prev.mode !== next.mode ||
+    prev.axis !== next.axis ||
+    prev.floating !== next.floating ||
+    prev.visible !== next.visible ||
+    prev.contentWidth !== next.contentWidth ||
+    prev.contentHeight !== next.contentHeight ||
+    prev.contentInsets !== next.contentInsets
+  ) {
+    ref.current = next;
+  }
+  return ref.current;
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    flexDirection: 'row',
+    overflow: 'hidden',
+  },
+  content: {
+    flex: 1,
+    overflow: 'hidden',
+  },
+  pane: {
+    alignSelf: 'stretch',
+    overflow: 'hidden',
+  },
+  paneInner: {
+    flex: 1,
+  },
+  fill: {
+    flex: 1,
+  },
+  hidden: {
+    display: 'none',
+  },
+  divider: {
+    position: 'absolute',
+  },
+  rail: {
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  railGroup: {
+    alignItems: 'center',
+    gap: RAIL_ACTION_GAP,
+  },
+  bottomTabBar: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 2,
+  },
+});

@@ -70,6 +70,11 @@ import {
   pageBodyCustomizeDefaults,
   pageBodyCustomizeSummary,
 } from './pageBodyCustomizeModel.js';
+import {
+  splitPageCustomizeControls,
+  splitPageCustomizeDefaults,
+  splitPagePropsFromCustomize,
+} from './splitPageCustomizeModel.js';
 import { switchCustomizeControls, switchCustomizeDefaults } from './switchCustomizeModel.js';
 import {
   toggleMarkCustomizeControls,
@@ -377,23 +382,142 @@ function pageShotBodyDoc(): RnDocConfig {
     componentTag: 'EgPageShot',
     previewSlug: 'page-shot-body',
     importCode: `// motion-page-shot · 根页须 EgPageShotContent（收回触发卡片含滚后 scroll 同轨已内建）
-import { EgPageShot, EgPageShotContent, EgPageShotTrigger } from '@eds/mobile-components';`,
-    customizeDefaults: { mode: 'light', pageScrollIndicator: false },
-    customizeControls: [{ kind: 'boolean', key: 'pageScrollIndicator', label: '滚动条' }],
+import { EgPageContentRevealRow, EgPageShot, EgPageShotContent, EgPageShotTrigger } from '@eds/mobile-components';`,
+    customizeDefaults: { mode: 'light', pageShotContentWave: true, pageScrollIndicator: false },
+    customizeControls: [
+      { kind: 'boolean', key: 'pageShotContentWave', label: '内容波浪' },
+      { kind: 'boolean', key: 'pageScrollIndicator', label: '滚动条' },
+    ],
     propRows: [
       { name: 'mode', type: "'light' | 'dark'", defaultValue: "'light'", description: '主题' },
+      { name: 'contentWave', type: 'boolean', defaultValue: 'true', description: '内容逐行波浪 · 根页随正文淡入起播、子页推入即播 · 内容块包 EgPageContentRevealRow' },
+      { name: 'longPressDismiss', type: 'boolean', defaultValue: 'true', description: '长按后下滑关页（任意滚动位置）· false 时仅停顶下拉 + 左缘侧滑' },
       { name: 'renderRoot', type: '(api) => ReactNode', defaultValue: '—', description: '弹层根页 · api.topInset / scrollTopInset / push / close' },
       { name: 'renderPage', type: '(api) => ReactNode', defaultValue: 'undefined', description: '弹层内 motion-page 子页' },
       { name: 'title', type: '(source, pageKey) => string', defaultValue: 'undefined', description: 'NavBar 标题' },
       { name: 'scrollEdgeEffect', type: "'automatic' | 'hard' | 'soft' | 'hidden'", defaultValue: 'undefined', description: '顶栏 scroll edge' },
       { name: 'children', type: 'ReactNode', defaultValue: '—', description: '下层页面 + EgPageShotTrigger' },
     ],
-    propQueryKeys: ['mode', 'pageScrollIndicator'],
-    buildUsageSnippet: () => `<EgPageShot mode="light" renderRoot={(api) => (
-  <EgPageShotContent mode="light" api={api}>{/* Hero + 正文 */}</EgPageShotContent>
+    propQueryKeys: ['mode', 'pageShotContentWave', 'pageScrollIndicator'],
+    buildUsageSnippet: (state) => `<EgPageShot mode="light"${state?.pageShotContentWave === false ? ' contentWave={false}' : ''} renderRoot={(api) => (
+  <EgPageShotContent mode="light" api={api}>
+    {rows.map((row, i) => (
+      <EgPageContentRevealRow key={row.id} index={i}>{/* 内容块 */}</EgPageContentRevealRow>
+    ))}
+  </EgPageShotContent>
 )}>
   <EgPageShotTrigger id="card" radius={20}>{/* 触发元素 */}</EgPageShotTrigger>
 </EgPageShot>`,
+  };
+}
+
+function splitPageBodyDoc(): RnDocConfig {
+  return {
+    componentTag: 'EgSplitPage',
+    previewSlug: 'split-page-body',
+    importCode: `// 主视图 / 辅视图分栏 · iPhone Duo 内屏 · Android 折叠屏展开 · 平板；导航容器放在外层
+import { EgSplitPage, useEgSplitPagePane } from '@eds/mobile-components';`,
+    customizeDefaults: { ...splitPageCustomizeDefaults },
+    customizeControls: splitPageCustomizeControls,
+    propRows: [
+      { name: 'mode', type: "'light' | 'dark'", defaultValue: "'light'", description: '主题' },
+      { name: 'auxiliary', type: 'ReactNode | (ctx) => ReactNode', defaultValue: '—', description: '辅视图（前缘 / 上 · 列表 / 菜单）· ctx = { pane, mode, axis, floating, visible, contentWidth, contentHeight, contentInsets }' },
+      { name: 'primary', type: 'ReactNode | (ctx) => ReactNode', defaultValue: '—', description: '主视图（后缘 / 下 · 内容详情）' },
+      { name: 'layout', type: "'automatic' | 'split' | 'single'", defaultValue: "'automatic'", description: '自动按断点 / 排列 / 姿态；split / single 强制' },
+      { name: 'arrangement', type: "'split' | 'overlay'", defaultValue: "'split'", description: 'HIG Arrangement views — split 分区并排；overlay 一栏铺满、另一栏底部浮层叠放' },
+      { name: 'splitAxes', type: "'horizontal' | 'vertical' | 'both'", defaultValue: "'horizontal'", description: '分栏方向 — both 时宽 ≥ 高左右切、高 > 宽上下切' },
+      { name: 'posture', type: "'flat' | 'halfOpened'", defaultValue: "'flat'", description: '设备姿态（业务从折叠状态源传入）— 半折沿折痕 50% 分区（横持左右 · 竖持上下），叠放拆为两侧' },
+      { name: 'overlayPane', type: "'auxiliary' | 'primary'", defaultValue: "'primary'", description: '叠放时浮在上层的栏' },
+      { name: 'overlayCollapsed', type: 'boolean', defaultValue: 'false', description: '叠放时收起浮层栏' },
+      { name: 'overlayMaxWidth', type: 'number', defaultValue: '580', description: '叠放浮层最大宽（同 EgSheets）' },
+      { name: 'overlayHeightRatio', type: 'number', defaultValue: '0.5', description: '叠放浮层高占容器高比例' },
+      { name: 'overlayBackground', type: 'EgSplitPageSurface', defaultValue: "'box-flotation'", description: '叠放浮层背景' },
+      { name: 'expandedMinWidth', type: 'number', defaultValue: '840', description: '分栏断点 · 分栏方向上的容器边长（非屏幕）· Compact / Medium 单列' },
+      { name: 'requireLandscape', type: 'boolean', defaultValue: 'true', description: '并排须宽 > 高 · 折叠屏展开竖持仍单列' },
+      { name: 'singlePane', type: "'auxiliary' | 'primary'", defaultValue: "'auxiliary'", description: '单列时显示哪一栏（受控）' },
+      { name: 'keepInactivePaneMounted', type: 'boolean', defaultValue: 'true', description: '单列隐藏栏保持挂载 · 折叠 / 展开不丢滚动与状态' },
+      { name: 'auxiliaryWidth', type: "'standard' | 'half'", defaultValue: "'standard'", description: '辅视图宽度档 — standard 计算宽 · half 50% 平分（Duo 半折叠）' },
+      { name: 'auxiliaryMinWidth', type: 'number', defaultValue: '320', description: 'standard · 辅视图最小内容宽' },
+      { name: 'auxiliaryIdealWidth', type: 'number', defaultValue: '360', description: 'standard · 辅视图理想内容宽' },
+      { name: 'auxiliaryMaxWidth', type: 'number', defaultValue: '440', description: 'standard · 辅视图最大内容宽' },
+      { name: 'auxiliaryMaxRatio', type: 'number', defaultValue: '0.4', description: 'standard · 辅视图占可用宽上限' },
+      { name: 'primaryMinWidth', type: 'number', defaultValue: '400', description: '主视图最小内容宽 · 不足时 automatic 回落单列' },
+      { name: 'centerGap', type: 'number', defaultValue: '0', description: '两栏间折痕 / 铰链避让带' },
+      { name: 'auxiliaryNavBar', type: 'EgSplitPageNavBar | (ctx) => EgSplitPageNavBar | null', defaultValue: 'undefined', description: '辅视图顶栏 { title, left, right, background } — 固定栏顶、绑定本栏滚动；恒在辅视图上方横排' },
+      { name: 'primaryNavBar', type: 'EgSplitPageNavBar | (ctx) => EgSplitPageNavBar | null', defaultValue: 'undefined', description: '主视图顶栏 — 横向时贴边栏图标操作强制移入侧边控制栏竖排，文字操作留在栏内' },
+      { name: 'background', type: "'box-page' | 'box-page-card' | 'box-flotation'", defaultValue: "'box-page'", description: '主背景 — 贯穿全屏，含侧边控制栏与单列' },
+      { name: 'auxiliaryBackground', type: 'EgSplitPageSurface', defaultValue: "'box-page-card'", description: '辅视图背景（默认开 · transparent 关）' },
+      { name: 'primaryBackground', type: 'EgSplitPageSurface', defaultValue: "'transparent'", description: '主视图背景（默认关 = 主背景）' },
+      { name: 'showDivider', type: 'boolean', defaultValue: 'false', description: '两栏分割线 · stroke-divider-deep' },
+      { name: 'safeAreaEdges', type: "('top' | 'bottom' | 'left' | 'right')[]", defaultValue: "['left', 'right']", description: '壳层让位的安全区边 — 系统侧栏 Tab / 工具条 / 摄像头；栏背景铺满到边' },
+      { name: 'safeAreaInsets', type: 'Partial<EgSplitPageInsets>', defaultValue: 'SafeAreaProvider', description: '覆盖系统安全区（嵌入非全屏容器 / 预览）' },
+      { name: 'controlInsets', type: 'Partial<EgSplitPageInsets>', defaultValue: 'undefined', description: '业务自绘控制区额外内距，与安全区叠加' },
+      { name: 'tabBar', type: 'EgSplitPageTabBar', defaultValue: 'undefined', description: '常驻 EgTabBar { items, selectedIndex, onSelectedIndexChange } — 横向侧边控制栏底部竖排，竖向底部横排；iOS 26+ 由外层 EgTabBarNativeView 系统 Tab 承载（系统自动侧置），本组件只让位' },
+      { name: 'onLayoutModeChange', type: '(mode, layout) => void', defaultValue: 'undefined', description: '单列 / 并排切换' },
+      { name: 'onLayoutResolved', type: '(layout) => void', defaultValue: 'undefined', description: '每次布局解算（含宽度变化）' },
+      { name: 'auxiliaryAccessibilityLabel', type: 'string', defaultValue: "'辅视图'", description: '辅视图无障碍标签' },
+      { name: 'primaryAccessibilityLabel', type: 'string', defaultValue: "'主视图'", description: '主视图无障碍标签' },
+    ],
+    propQueryKeys: [
+      'mode',
+      'arrangement',
+      'posture',
+      'splitAxes',
+      'overlayPane',
+      'overlayCollapsed',
+      'overlayHeightRatio',
+      'layout',
+      'expandedMinWidth',
+      'requireLandscape',
+      'auxiliaryWidth',
+      'background',
+      'auxiliaryBackground',
+      'primaryBackground',
+      'showDivider',
+      'centerGap',
+    ],
+    buildUsageSnippet: (state) => {
+      const p = splitPagePropsFromCustomize(state ?? splitPageCustomizeDefaults);
+      const attrs = [
+        'mode="light"',
+        p.arrangement !== 'split' ? `arrangement="${p.arrangement}"` : null,
+        p.posture !== 'flat' ? `posture="${p.posture}"` : null,
+        p.arrangement === 'split' && p.splitAxes !== 'horizontal' ? `splitAxes="${p.splitAxes}"` : null,
+        p.arrangement === 'overlay' && p.overlayPane !== 'primary' ? `overlayPane="${p.overlayPane}"` : null,
+        p.arrangement === 'overlay' && p.overlayCollapsed ? 'overlayCollapsed' : null,
+        p.arrangement === 'overlay' && p.overlayHeightRatio !== 0.5 ? `overlayHeightRatio={${p.overlayHeightRatio}}` : null,
+        p.layout !== 'automatic' ? `layout="${p.layout}"` : null,
+        p.expandedMinWidth !== 840 ? `expandedMinWidth={${p.expandedMinWidth}}` : null,
+        p.requireLandscape ? null : 'requireLandscape={false}',
+        p.auxiliaryWidth !== 'standard' ? `auxiliaryWidth="${p.auxiliaryWidth}"` : null,
+        p.auxiliaryBackground !== 'box-page-card' ? `auxiliaryBackground="${p.auxiliaryBackground}"` : null,
+        p.background !== 'box-page' ? `background="${p.background}"` : null,
+        p.primaryBackground !== 'transparent' ? `primaryBackground="${p.primaryBackground}"` : null,
+        p.showDivider ? 'showDivider' : null,
+        p.centerGap ? `centerGap={${p.centerGap}}` : null,
+        'singlePane={pane}',
+      ].filter(Boolean);
+      return `<EgSplitPage
+  ${attrs.join('\n  ')}
+  tabBar={{ items: tabs, selectedIndex: tab, onSelectedIndexChange: setTab }}
+  auxiliaryNavBar={{ title: '辅视图', right: { icon: 'eds-close', onPress: close } }}
+  primaryNavBar={({ mode }) => ({
+    title: '主视图',
+    left: mode === 'single' ? { icon: 'eds-arrow-left-ios', onPress: () => setPane('auxiliary') } : undefined,
+    right: { icon: 'eds-more-ios', onPress: openMenu },
+  })}
+  auxiliary={({ mode, contentInsets, scroll }) => (
+    <ScrollView {...scroll} contentContainerStyle={{ paddingTop: contentInsets.top, paddingBottom: contentInsets.bottom }}>
+      <List onSelect={(id) => { setSelected(id); if (mode === 'single') setPane('primary'); }} />
+    </ScrollView>
+  )}
+  primary={({ contentInsets, scroll }) => (
+    <ScrollView {...scroll} contentContainerStyle={{ paddingTop: contentInsets.top, paddingBottom: contentInsets.bottom }}>
+      {/* 详情 */}
+    </ScrollView>
+  )}
+/>`;
+    },
   };
 }
 
@@ -2201,6 +2325,7 @@ export const rnDocBySlug: Record<string, RnDocConfig> = {
   'verify-body': verifyBodyDoc(),
   'page-body': pageBodyDoc(),
   'page-shot-body': pageShotBodyDoc(),
+  'split-page-body': splitPageBodyDoc(),
   'data-list-body': dataListBodyDoc(),
   'item-body': itemBodyDoc(),
   'tab-bar-body': tabBarBaseDoc(),

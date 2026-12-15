@@ -7,6 +7,7 @@ type ScrollOffsetEvent = {
 import { SlideSelectionDemo } from './SlideSelectionDemo.js';
 import { EgEdsAnimaPress } from '../shared/motion/EgEdsAnimaPress.js';
 import { edsFontStyle } from '../shared/fontFamily.js';
+import { EG_SCROLL_INDICATOR_HIDDEN } from '../shared/scrollIndicator.js';
 import { motionPressScale, type MotionPressIntensity } from '../shared/themeScalars.js';
 import { getThemeColors, type ThemeMode } from '../theme/index.js';
 
@@ -167,6 +168,7 @@ export function MotionDemo({
       nestedScrollEnabled
       onScroll={onScroll}
       scrollEventThrottle={scrollEventThrottle}
+      {...EG_SCROLL_INDICATOR_HIDDEN}
     >
       <Text style={[styles.title, { color: colors['text-base-primary'] as string }]}>
         Motion Demo

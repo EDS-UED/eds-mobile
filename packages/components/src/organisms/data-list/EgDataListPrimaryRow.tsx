@@ -26,7 +26,7 @@ export type EgDataListPrimaryRowProps = {
 export function EgDataListPrimaryRow({
   children,
   mode = 'light',
-  weight = 'heavy',
+  weight = 'medium',
   primaryTextProps,
   tag,
   trailing,

@@ -5,6 +5,7 @@ import { EgTabBarRn } from '../organisms/tab-bar/tab-bar/EgTabBarRn.js';
 import { GlassContainer, GlassInteraction, GlassSurface } from '../atoms/glass/index.js';
 import { GlassToolbarDemo } from './GlassToolbarDemo.js';
 import { edsFontStyle } from '../shared/fontFamily.js';
+import { EG_SCROLL_INDICATOR_HIDDEN } from '../shared/scrollIndicator.js';
 import { motionGlassPressScale } from '../shared/themeScalars.js';
 import { getThemeColors, mobileTheme, type ThemeMode } from '../theme/index.js';
 import type { GlassVariant } from '../atoms/glass/types.js';
@@ -146,6 +147,7 @@ export function LiquidGlassDemo({
         nestedScrollEnabled
         onScroll={onScroll}
         scrollEventThrottle={scrollEventThrottle}
+        {...EG_SCROLL_INDICATOR_HIDDEN}
       >
         <GlassBlurBackdrop style={styles.backdropHost}>
           <DemoBackdrop mode={mode} />

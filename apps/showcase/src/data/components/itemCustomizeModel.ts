@@ -48,6 +48,7 @@ export const itemCustomizeDefaults = {
   showDivider: true,
   previewRowCount: '3',
   interactive: true,
+  rowFocused: false,
   pressIntensity: 'xs',
   padSize: 'lg',
 };
@@ -80,6 +81,11 @@ export const itemComponentCustomizeControls: DocCustomizeControl[] = [
     visibleWhen: (state) => Boolean(state.interactive),
   },
   { kind: 'boolean', key: 'interactive', label: '可点按' },
+  {
+    kind: 'boolean',
+    key: 'rowFocused',
+    label: 'Focus 选中 · event-focus',
+  },
 ];
 
 export const itemIconCustomizeControls: DocCustomizeControl[] = [
@@ -188,4 +194,8 @@ export function readItemTrailingValue(state: Record<string, unknown>): string | 
     return undefined;
   }
   return '默认';
+}
+
+export function readItemRowFocused(state: Record<string, unknown>): boolean {
+  return state.rowFocused === true;
 }

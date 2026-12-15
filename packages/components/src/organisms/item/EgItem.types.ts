@@ -48,6 +48,11 @@ export type EgItemProps = {
   /** 行底 module 分割线（缩进对齐图标后文案）· 默认 `true` */
   showDivider?: boolean;
   onPress?: () => void;
+  /**
+   * 选中 · 背景 `event-focus`（点按仍 `event-tap`）。
+   * 未传时：`EgSplitPage` 并排辅栏内点按（`onPress`）即自动选中；其余场景不选中。
+   */
+  focused?: boolean;
   /** 行点按底 + 缩放（无 `onPress` 时仅视觉反馈） */
   showPressFeedback?: boolean;
   testID?: string;

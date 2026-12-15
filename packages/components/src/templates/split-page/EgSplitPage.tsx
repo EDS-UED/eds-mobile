@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 import { egDividerStrokeLayoutThickness } from '../../atoms/divider/divider/egDividerMetrics.js';
 import { GlassMaskScrollEdgeHost, GlassMaskScrollEdgeScope } from '../../atoms/glass/GlassMaskScrollEdge.js';
@@ -14,6 +15,10 @@ import {
 } from '../../organisms/tab-bar/nav-bar/egNavBarMetrics.js';
 import { EgSideToolbarColumn } from '../../shared/EgSideToolbarColumn.js';
 import { EG_SCROLL_INDICATOR_HIDDEN } from '../../shared/scrollIndicator.js';
+import {
+  EgSplitAuxiliaryFocusContext,
+  type EgSplitAuxiliaryFocusStore,
+} from '../../shared/splitAuxiliaryFocus.js';
 import { EgSideToolbarContext, type EgSideToolbarHost } from '../../shared/sideToolbar.js';
 import { presetDisplay, presetHeadline, presetTitle } from '../../shared/typographyStyles.js';
 import { useEgNavBarScroll } from '../../organisms/tab-bar/nav-bar/useEgNavBarScroll.js';
@@ -216,7 +221,17 @@ function EgSplitPagePaneView({
   testID,
 }: PaneProps) {
   const navScroll = useEgNavBarScroll({ nativeScrollEdge: false });
-  const { onScroll, scrollEventThrottle } = navScroll;
+  const { scrollEventThrottle } = navScroll;
+  const navScrollHandler = navScroll.onScroll;
+  /** 原始纵向偏移 — 不常驻顶栏随之移出；不取 `scrollOffset`（iOS 26+ inset 锁定前后静止位会变）。 */
+  const scrollY = useSharedValue(0);
+  const onScroll = useCallback(
+    (event: { nativeEvent: { contentOffset: { y: number } } }) => {
+      scrollY.value = event.nativeEvent.contentOffset.y;
+      navScrollHandler(event);
+    },
+    [navScrollHandler, scrollY],
+  );
   /**
    * iOS 26+ 顶栏 scroll edge 由 `GlassMaskScrollEdgeHost` 系统栏承载（静止隐藏 · 滚入栏下 soft）。
    * RNS 挂载时会把栏内首个 ScrollView 的 `never` 改写为 `automatic` — 先以 `automatic` 挂载，测得栏高后切回 `never`。
@@ -256,8 +271,25 @@ function EgSplitPagePaneView({
     [baseContext, contentInsets, actionsInRail, onScroll, scrollEventThrottle, contentInsetAdjustmentBehavior],
   );
   const { visible } = baseContext;
-  /** 单列保持 Title；分栏 / 叠放按 `titleSize`。 */
-  const titleStyle = TITLE_PRESETS[baseContext.mode === 'single' ? 'title' : (navBar?.titleSize ?? 'title')]();
+  const [focusedKey, setFocusedKey] = useState<string | null>(null);
+  const auxiliaryFocus = useMemo<EgSplitAuxiliaryFocusStore | null>(
+    () =>
+      baseContext.pane === 'auxiliary' && baseContext.mode !== 'single'
+        ? { focusedKey, focus: setFocusedKey }
+        : null,
+    [baseContext.pane, baseContext.mode, focusedKey],
+  );
+  const isAuxiliary = baseContext.pane === 'auxiliary';
+  /** 单列保持 Title；分栏 / 叠放按 `titleSize`（辅 Title · 主 Display）。 */
+  const titleStyle =
+    TITLE_PRESETS[
+      baseContext.mode === 'single' ? 'title' : (navBar?.titleSize ?? (isAuxiliary ? 'title' : 'display'))
+    ]();
+  const pinned = navBar?.pinned ?? true;
+  const navTravel = navTop + egNavBarContentHeight();
+  const navFollowStyle = useAnimatedStyle(() =>
+    pinned ? {} : { transform: [{ translateY: -Math.min(Math.max(scrollY.value, 0), navTravel) }] },
+  );
 
   const sizeStyle: ViewStyle =
     sizing === 'fill'
@@ -301,14 +333,17 @@ function EgSplitPagePaneView({
         <GlassMaskScrollEdgeHost
           mode={themeMode}
           edgeEffect="soft"
-          active={navBar != null && navScroll.scrollEdgeActive}
+          active={navBar != null && pinned && navScroll.scrollEdgeActive}
           onEdgeHeightChange={onNativeEdgeHeight}
         >
           <EgSplitPagePaneReactContext.Provider value={context}>
-            {typeof slot === 'function' ? slot(context) : slot}
+            <EgSplitAuxiliaryFocusContext.Provider value={auxiliaryFocus}>
+              {typeof slot === 'function' ? slot(context) : slot}
+            </EgSplitAuxiliaryFocusContext.Provider>
           </EgSplitPagePaneReactContext.Provider>
         </GlassMaskScrollEdgeHost>
         {navBar ? (
+          <Animated.View style={[styles.navFollow, navFollowStyle]} pointerEvents="box-none">
           <GlassMaskScrollEdgeScope>
           <EgNavBar
             chromeContext="overlay"
@@ -329,7 +364,7 @@ function EgSplitPagePaneView({
                 testID={testID ? `${testID}-${baseContext.pane}-nav-bar` : undefined}
               />
             }
-            background={navBar.background ?? 'auto'}
+            background={navBar.background ?? (pinned ? 'auto' : 'hidden')}
             scrollEdgeEffect="soft"
             scrollOffset={navScroll.scrollOffset}
             topInset={navTop}
@@ -337,6 +372,7 @@ function EgSplitPagePaneView({
             testID={testID ? `${testID}-${baseContext.pane}-nav-bar` : undefined}
           />
           </GlassMaskScrollEdgeScope>
+          </Animated.View>
         ) : null}
       </View>
     </View>
@@ -347,7 +383,7 @@ function EgSplitPagePaneView({
  * Templates · 主视图 / 辅视图分栏页（iPhone Duo 内屏 · Android 折叠屏展开 · 平板）。
  *
  * 只管断点、两栏几何、背景、顶栏与侧边控制栏，不管栏内内容与导航容器。强制规则：
- * - 顶栏固定于各栏顶部，各栏独立滚动（栏内滚动容器展开 `ctx.scroll`）；scroll edge 静止隐藏、滚入栏下 soft，
+ * - 顶栏固定于各栏顶部（主 / 辅默认均常驻 `pinned`，单页滚动时导航不移出），各栏独立滚动（栏内滚动容器展开 `ctx.scroll`）；scroll edge 静止隐藏、滚入栏下 soft，
  *   iOS 26+ 由系统栏承载，其余平台 RN 绘制。
  * - 横向出现侧边工具栏时（HIG iPhone Duo Vertical controls）：返回 / 关闭恒入工具栏，其他操作默认入工具栏、
  *   可经 `placement` 放栏内左 / 中 / 右；分栏时辅视图在前、主视图在后。工具栏位置、顺序、间距对齐系统，业务不可改。
@@ -382,9 +418,9 @@ export function EgSplitPage({
   auxiliaryMaxRatio,
   primaryMinWidth,
   centerGap,
-  background = 'box-page',
-  auxiliaryBackground = 'box-page-card',
-  primaryBackground = 'transparent',
+  background,
+  auxiliaryBackground = true,
+  primaryBackground = false,
   showDivider = false,
   safeAreaEdges,
   safeAreaInsets,
@@ -447,7 +483,8 @@ export function EgSplitPage({
       : singlePane;
 
   const paneState = (pane: EgSplitPagePane) => {
-    const paneSurface = pane === 'auxiliary' ? auxiliaryBackground : primaryBackground;
+    const paneOn = pane === 'auxiliary' ? auxiliaryBackground : primaryBackground;
+    const paneSurface: EgSplitPageSurface = paneOn ? 'box-page-card' : 'transparent';
     if (overlay) {
       const isFloating = overlay.pane === pane;
       return {
@@ -545,10 +582,21 @@ export function EgSplitPage({
   return (
     <EgSideToolbarContext.Provider value={toolbarHost}>
     <View
-      style={[styles.root, { backgroundColor: surfaceColor(mode, background) }, style] as StyleProp<ViewStyle>}
+      style={
+        [
+          styles.root,
+          { backgroundColor: background == null ? surfaceColor(mode, 'box-page') : 'transparent' },
+          style,
+        ] as StyleProp<ViewStyle>
+      }
       onLayout={onContainerLayout}
       testID={testID}
     >
+      {background != null ? (
+        <View style={StyleSheet.absoluteFill} pointerEvents="none">
+          {background}
+        </View>
+      ) : null}
       {rail?.side === 'leading' ? railView : null}
       <View style={[styles.content, { flexDirection: vertical ? 'column' : 'row' }]}>
         {auxState.visible || keepInactivePaneMounted ? (
@@ -631,6 +679,7 @@ function useStableContext(next: EgSplitPagePaneBaseContext): EgSplitPagePaneBase
 }
 
 const styles = StyleSheet.create({
+  navFollow: { ...StyleSheet.absoluteFill },
   root: {
     flex: 1,
     flexDirection: 'row',

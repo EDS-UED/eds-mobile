@@ -269,8 +269,8 @@ effect/themes/{theme}/base.css      --eds-shadow-* / --eds-glass-*（引用 --ed
 
 | 分组 | 变量 | 值 |
 |------|------|-----|
-| 字号 | `--size-display` … `--size-bar` | `34, 26, 21, 19, 17, 15, 14, 13, 10, 12` px |
-| 行高 | `--line-height-display` … | `44, 32, 28, 26, 24, 20, 18, 16, 14, 12` px |
+| 字号 | `--size-display` … `--size-bar` | `32, 26, 21, 19, 17, 15, 14, 13, 10, 12` px |
+| 行高 | `--line-height-display` … | `40, 32, 28, 26, 24, 20, 18, 16, 14, 12` px |
 | 字重 | `--weight-regular/medium/semibold/bold` | `400 / 500 / 600 / 700` |
 | 字体栈 | `--eds-family-sans` | `"EDS Text", "PingFang SC", SourceHanSansSC, …` |
 | | `--eds-family-mono` | `"IBM Plex Mono", ui-monospace, monospace` |
@@ -291,7 +291,7 @@ effect/themes/{theme}/base.css      --eds-shadow-* / --eds-glass-*（引用 --ed
 
 | 角色 | size | weight | line-height |
 |------|------|--------|-------------|
-| display | 34 | bold(700) | 44 |
+| display | 32 | bold(700) | 40 |
 | headline | 26 | bold | 32 |
 | title | 21 | bold(700) | 28 |
 | body-large | 19 | regular | 26 |
@@ -659,9 +659,9 @@ Mobile 语义层：`--tag-mobileColor-*` = `color(var(--eds-tag-mobileColor-*) /
 
 | Class | 组合要点 |
 |-------|----------|
-| `.glass-button-box` | overlay subtle→shallow + `effect-box` + outer subtle shadow + blur |
+| `.glass-button-box` | `glass-button-face` + outer ring `glass-stroke` + side `glass-edge` + drop shadow |
 | `.glass-menu-box` | overlay subtle→shallow + shallow shadow |
-| `.glass-tabbar-box` | overlay subtle→shallow + deep shadow |
+| `.glass-tabbar-box` | overlay subtle→shallow + ring `glass-stroke` + side `glass-edge` + deep shadow |
 | `.glass-tabbar-bg` | overlay subtle→deep（70%） |
 | `.glass-mask-box` | overlay subtle→shallow + blur；底边 RN `EgDivider` module |
 

@@ -38,7 +38,7 @@ export function presetHeadline(): TextPreset {
   return HEADLINE;
 }
 
-/** Display · 34 / 44 · `typography-display` · weight-bold（700）。 */
+/** Display · 32 / 40 · `typography-display` · weight-bold（700）。 */
 export function presetDisplay(): TextPreset {
   return DISPLAY;
 }

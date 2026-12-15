@@ -2,7 +2,11 @@ import type { ReactNode } from 'react';
 import { StyleSheet, type ViewStyle } from 'react-native';
 import type { GlassControlShape } from '../../../../atoms/glass/types.js';
 import type { ControlSize } from '../../../../shared/types.js';
-import type { EgGlassCapsuleIconCount, EgGlassCapsuleKind } from '../EgGlassCapsule.types.js';
+import type {
+  EgGlassCapsuleDirection,
+  EgGlassCapsuleIconCount,
+  EgGlassCapsuleKind,
+} from '../EgGlassCapsule.types.js';
 import {
   resolveEgGlassCapsuleNativeContainerStyle,
   resolveEgGlassCapsuleNativePressableStyle,
@@ -22,9 +26,10 @@ export function resolveEgGlassCapsuleNativeLayout(input: {
   iconSlot?: ReactNode;
   iconSlotEnd?: ReactNode;
   avatarSlot?: ReactNode;
+  direction: EgGlassCapsuleDirection;
   style?: ViewStyle;
 }): EgGlassCapsuleNativeLayout {
-  const { kind, size, iconCount, iconSlot, iconSlotEnd, avatarSlot, style } = input;
+  const { kind, size, iconCount, iconSlot, iconSlotEnd, avatarSlot, direction, style } = input;
   const slots = resolveEgGlassCapsuleSlots({ kind, iconCount, iconSlot, iconSlotEnd, avatarSlot });
   const rightIsAvatar = Boolean(slots.secondaryReplacement);
 
@@ -33,6 +38,7 @@ export function resolveEgGlassCapsuleNativeLayout(input: {
     size,
     iconCount,
     rightIsAvatar,
+    direction,
   );
 
   const shape: GlassControlShape =
@@ -43,6 +49,7 @@ export function resolveEgGlassCapsuleNativeLayout(input: {
     size,
     iconCount,
     rightIsAvatar,
+    direction,
   );
 
   return {

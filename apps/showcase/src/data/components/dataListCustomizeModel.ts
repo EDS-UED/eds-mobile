@@ -40,8 +40,8 @@ export const DATA_LIST_ICON_SYMBOL_SIZES = [...SHOWCASE_SYMBOL_SIZE_OPTIONS];
 
 export const DATA_LIST_PRIMARY_WEIGHTS = [
   { value: 'normal', label: '正常 · typography-body-medium' },
-  { value: 'medium', label: '中等 · typography-body-medium-strong' },
-  { value: 'heavy', label: '粗 · typography-body-medium-heavy（默认）' },
+  { value: 'medium', label: '中等 · typography-body-medium-strong（默认）' },
+  { value: 'heavy', label: '粗 · typography-body-medium-heavy' },
 ] as const;
 
 export const DATA_LIST_PRESS_INTENSITIES = SHOWCASE_MOTION_PRESS_INTENSITY_OPTIONS.filter(
@@ -80,7 +80,7 @@ export const dataListCustomizeDefaults = {
   graphicSize: 'md' as DataListGraphicSize,
   graphicType: 'crypto' as DataListGraphicType,
   iconSymbolSize: 'md' as EgSymbolSize,
-  primaryWeight: 'heavy' as DataListPrimaryWeight,
+  primaryWeight: 'medium' as DataListPrimaryWeight,
   primaryTagEnabled: false,
   textBottomTagEnabled: false,
   subBoldSegment: false,
@@ -95,6 +95,7 @@ export const dataListCustomizeDefaults = {
   widgetShowMessage: false,
   widgetShowRedDot: false,
   interactive: true,
+  rowFocused: false,
   pressIntensity: 'xs',
   pressHapticEnabled: false,
   touchGestureEnabled: false,
@@ -119,6 +120,11 @@ export const dataListComponentCustomizeControls: DocCustomizeControl[] = [
     visibleWhen: (state) => Boolean(state.interactive),
   },
   { kind: 'boolean', key: 'interactive', label: '点按' },
+  {
+    kind: 'boolean',
+    key: 'rowFocused',
+    label: 'Focus 选中 · event-focus',
+  },
   {
     kind: 'boolean',
     key: 'pressHapticEnabled',
@@ -292,8 +298,12 @@ export function readDataListGraphicType(state: Record<string, unknown>): DataLis
 
 export function readDataListPrimaryWeight(state: Record<string, unknown>): DataListPrimaryWeight {
   const value = state.primaryWeight;
-  if (value === 'normal' || value === 'medium') return value;
-  return 'heavy';
+  if (value === 'normal' || value === 'heavy') return value;
+  return 'medium';
+}
+
+export function readDataListRowFocused(state: Record<string, unknown>): boolean {
+  return state.rowFocused === true;
 }
 
 export function readDataListSubBoldSegment(state: Record<string, unknown>): boolean {

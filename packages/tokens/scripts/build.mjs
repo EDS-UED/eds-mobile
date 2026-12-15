@@ -72,6 +72,7 @@ const COLOR_SEMANTIC_GROUP_ORDER = [
   { prefix: 'status', comment: '状态（Status）' },
   { prefix: 'effect', comment: '特效（Effect）' },
   { prefix: 'event', comment: '交互状态（Event）' },
+  { prefix: 'glass', comment: 'Glass' },
   { prefix: 'data-table', comment: '表格（Data Table）' },
 ];
 

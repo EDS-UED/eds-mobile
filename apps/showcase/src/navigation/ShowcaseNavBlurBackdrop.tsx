@@ -1,4 +1,5 @@
 import { GlassBlurBackdrop } from '@eds/mobile-components/glass';
+import { useIsFocused } from '@react-navigation/native';
 import type { ReactNode } from 'react';
 import { Platform, StyleSheet } from 'react-native';
 
@@ -10,8 +11,14 @@ export function ShowcaseNavBlurBackdrop({ children }: { children: ReactNode }) {
   if (Platform.OS !== 'android') {
     return <>{children}</>;
   }
+  return <FocusedBlurBackdrop>{children}</FocusedBlurBackdrop>;
+}
+
+/** 失焦屏（被 push 盖住）会被 react-native-screens detach，不再作采样源。 */
+function FocusedBlurBackdrop({ children }: { children: ReactNode }) {
+  const focused = useIsFocused();
   return (
-    <GlassBlurBackdrop style={styles.fill}>
+    <GlassBlurBackdrop style={styles.fill} active={focused}>
       {children}
     </GlassBlurBackdrop>
   );

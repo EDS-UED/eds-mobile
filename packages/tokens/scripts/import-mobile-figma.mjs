@@ -126,6 +126,12 @@ const semanticTokens = [
   ['status-warning-weaken', 'color(var(--eds-warning) / 0.12)', 'color(var(--eds-warning) / 0.12)'],
   ['status-warning-mild', 'color(var(--eds-warning) / 0.2)', 'color(var(--eds-warning) / 0.2)'],
   ['effect-vulvar-subtle', 'color(var(--eds-same-black) / 0.02)', 'color(var(--eds-same-black) / 0.2)'],
+  // Glass · EDS Figma Liquid Glass – Regular – Small（1478:30 · iOS 27）近似
+  ['glass-stroke', 'color(var(--eds-same-black) / 0.06)', 'color(var(--eds-same-white) / 0.3)'],
+  ['glass-edge', 'color(var(--eds-same-black) / 0.1)', 'color(var(--eds-same-white) / 0.15)'],
+  ['glass-highlight', 'color(var(--eds-same-white) / 0.9)', 'color(var(--eds-same-white) / 0.35)'],
+  ['glass-button-face', 'color(var(--eds-same-white) / 0.88)', 'color(var(--eds-same-white) / 0.1)'],
+  ['glass-button-shadow', 'color(var(--eds-same-black) / 0.02)', 'color(var(--eds-same-black) / 0.04)'],
   ['effect-vulvar-shallow', 'color(var(--eds-same-black) / 0.12)', 'color(var(--eds-same-black) / 0.2)'],
   ['effect-vulvar-deep', 'color(var(--eds-same-black) / 0.13)', 'color(var(--eds-same-black) / 0.6)'],
   ['effect-vulvar-line', 'color(var(--eds-same-white) / 0.06)', 'color(var(--eds-same-white) / 0.1)'],
@@ -339,7 +345,7 @@ const typographyBase = {
     {
       comment: '字号',
       tokens: {
-        'size-display': '34px',
+        'size-display': '32px',
         'size-headline': '26px',
         'size-title': '21px',
         'size-body-large': '19px',
@@ -353,7 +359,7 @@ const typographyBase = {
     {
       comment: '行高',
       tokens: {
-        'line-height-display': '44px',
+        'line-height-display': '40px',
         'line-height-headline': '32px',
         'line-height-title': '28px',
         'line-height-body-large': '26px',

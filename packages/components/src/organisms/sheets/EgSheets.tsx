@@ -35,6 +35,7 @@ import {
 } from '../../shared/motion/sheetsMotion.js';
 import { EgEdsAnimaOverlayModal } from '../../shared/motion/overlayModal.js';
 import { isIos26OrLater } from '../../shared/iosVersion.js';
+import { EG_SCROLL_INDICATOR_HIDDEN } from '../../shared/scrollIndicator.js';
 import { getThemeColors, mobileTheme } from '../../theme/index.js';
 import { EG_GLASS_SHEETS_BOX, EgGlass } from '../../atoms/glass/EgGlass.js';
 import { GlassBlurBackdrop, GlassBlurScope } from '../../atoms/glass/GlassBlurScope.js';
@@ -801,6 +802,10 @@ export function EgSheets({
   }, [commitContentHeight]);
   useAnimatedReaction(
     () => {
+      /** 宽屏恒浮动：attachTo 为 MAX_SAFE_INTEGER，attach 为极小正数永不落到 0 → 视为恒稳定，否则内容高度永不提交、无法滚动。 */
+      if (wideLayout) {
+        return 1;
+      }
       const attach = sheetsFrameForSheet(
       sheetHeight.value,
       attachFrom,
@@ -816,7 +821,7 @@ export function EgSheets({
         scheduleOnRN(flushContentHeight);
       }
     },
-    [attachFrom, attachTo],
+    [attachFrom, attachTo, wideLayout],
   );
   const onContentSizeChange = useCallback(
     (_: number, height: number) => {
@@ -922,12 +927,11 @@ export function EgSheets({
           ])}
           contentInsetAdjustmentBehavior={nativeScrollInsetLocked ? 'never' : 'automatic'}
           scrollEnabled={contentScrollable && !contentDragLocked}
-          showsVerticalScrollIndicator={contentScrollable}
-          scrollIndicatorInsets={{ top: contentTopInset }}
           bounces={contentScrollable}
           onScroll={onScrollContent}
           scrollEventThrottle={navScroll.scrollEventThrottle}
           onContentSizeChange={onContentSizeChange}
+          {...EG_SCROLL_INDICATOR_HIDDEN}
         >
           <View style={{ paddingBottom: actionsHeight, opacity: contentRevealed ? 1 : 0 }}>
             {children}

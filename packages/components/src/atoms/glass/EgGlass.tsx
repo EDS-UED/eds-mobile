@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import {
   LayoutChangeEvent,
+  PixelRatio,
   StyleSheet,
   View,
   type StyleProp,
@@ -27,6 +28,7 @@ import {
   SmoothCornerView,
 } from '../../shared/smoothCorner/SmoothCornerView.js';
 import { rnColorFromHex } from './glassBoxRnStyle.js';
+import { formatRgba, parseHexColor } from './glassBoxColorUtils.js';
 import { useGlassMaskNativeEdge } from './GlassMaskScrollEdge.js';
 import { getNativeGlassView } from './nativeLiquidGlass.js';
 import { shouldUseEgGlassNativeStack } from './resolveEgGlassStack.js';
@@ -103,9 +105,15 @@ export function EgGlass({
   const borderRadius = capGlassBoxBorderRadius(baseRadius, layout.width, layout.height);
   const cornerStyle = glassBoxCornerStyle(borderRadius, layout.width, layout.height);
 
-  const borderColor = rnColorFromHex(
-    composition.border?.color ?? (colors['stroke-base-quaternary'] as string),
-  );
+  const borderHex = composition.border?.color ?? (colors['stroke-base-quaternary'] as string);
+  /** 亚像素描边（如 stroke-xs 0.2）在弯角处抗锯齿后断线 → 至少 1 物理像素，透明度按宽度比补偿，视觉深浅不变。 */
+  const minStrokeWidth = 1 / PixelRatio.get();
+  const strokeWidth = borderWidth > 0 ? Math.max(borderWidth, minStrokeWidth) : 0;
+  const borderRgb = parseHexColor(borderHex);
+  const borderColor =
+    borderRgb && strokeWidth > borderWidth
+      ? formatRgba({ ...borderRgb, a: borderRgb.a * (borderWidth / strokeWidth) })
+      : rnColorFromHex(borderHex);
 
   const onLayout = useCallback((event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
@@ -139,10 +147,17 @@ export function EgGlass({
       ...StyleSheet.absoluteFill,
       ...cornerStyle,
     };
+    /** 系统玻璃自带边缘环 / 侧边；spec 中 0 模糊外阴影是 RN 栈对它的复刻，叠加会画两遍。 */
+    const nativeShadowHostStyle: ViewStyle = {
+      ...cornerStyle,
+      backgroundColor: 'transparent',
+      overflow: 'visible',
+      ...rnGlassBoxOuterShadowHostStyle(outerShadows.filter((layer) => layer.blurRadius > 0)),
+    };
 
     return (
       <View
-        style={StyleSheet.flatten([styles.shadowHost, shadowHostStyle, style])}
+        style={StyleSheet.flatten([styles.shadowHost, nativeShadowHostStyle, style])}
         onLayout={onLayout}
         testID={testID}
       >
@@ -169,10 +184,15 @@ export function EgGlass({
     ...StyleSheet.absoluteFill,
     ...cornerStyle,
     backgroundColor: 'transparent',
-    borderStyle: 'solid',
-    borderWidth: rnBorder ? borderWidth : undefined,
-    borderColor: rnBorder ? borderColor : undefined,
     overflow: 'hidden',
+  };
+  /** 描边独立叠在玻璃层之上 — 画在裁切层自身时，continuous 拐角会被内部 blur / 叠色盖住（看似断线）。 */
+  const strokeStyle: ViewStyle = {
+    ...StyleSheet.absoluteFill,
+    ...cornerStyle,
+    borderStyle: 'solid',
+    borderWidth: strokeWidth,
+    borderColor,
   };
 
   return (
@@ -185,7 +205,7 @@ export function EgGlass({
         style={clipStyle}
         pointerEvents="none"
         radius={borderRadius}
-        strokeWidth={nativeSmoothCorner ? borderWidth : undefined}
+        strokeWidth={nativeSmoothCorner ? strokeWidth : undefined}
         strokeColor={nativeSmoothCorner && borderWidth > 0 ? borderColor : undefined}
       >
         {previewBackdrop ? (
@@ -196,6 +216,7 @@ export function EgGlass({
         <GlassBoxEffectLayers mode={mode} composition={composition} />
         <GlassBoxInsetHighlightOverlay shadows={outerShadows} cornerStyle={cornerStyle} />
       </SmoothCornerView>
+      {rnBorder ? <View pointerEvents="none" style={strokeStyle} /> : null}
       {children}
       {maskBox && maskModuleDivider && !isIos26OrLater() ? (
         <View style={styles.maskModuleDivider} pointerEvents="none" collapsable={false}>

@@ -281,8 +281,8 @@ effect/themes/{theme}/base.css      --eds-shadow-* / --eds-glass-*（引用 --ed
 
 | 分组 | 变量 | 值 |
 |------|------|-----|
-| 字号 | `--size-display` … `--size-bar` | `34, 26, 21, 19, 17, 15, 14, 13, 10, 12` px |
-| 行高 | `--line-height-display` … | `44, 32, 28, 26, 24, 20, 18, 16, 14, 12` px |
+| 字号 | `--size-display` … `--size-bar` | `32, 26, 21, 19, 17, 15, 14, 13, 10, 12` px |
+| 行高 | `--line-height-display` … | `40, 32, 28, 26, 24, 20, 18, 16, 14, 12` px |
 | 字重 | `--weight-regular/medium/semibold/bold` | `400 / 500 / 600 / 700` |
 | 字体栈 | `--eds-family-sans` | `"EDS Text", "PingFang SC", SourceHanSansSC, …` |
 | | `--eds-family-mono` | `"IBM Plex Mono", ui-monospace, monospace` |
@@ -303,7 +303,7 @@ effect/themes/{theme}/base.css      --eds-shadow-* / --eds-glass-*（引用 --ed
 
 | 角色 | size | weight | line-height |
 |------|------|--------|-------------|
-| display | 34 | bold(700) | 44 |
+| display | 32 | bold(700) | 40 |
 | headline | 26 | bold | 32 |
 | title | 21 | bold(700) | 28 |
 | body-large | 19 | regular | 26 |
@@ -676,9 +676,9 @@ Effect 色：`--effect-box`、`--effect-sheets-background`、`--effect-overlay-{
 
 | Class | 组合要点 |
 |-------|----------|
-| `.glass-button-box` | `radius-xl` + `stroke-xs` / `stroke-base-quaternary` + overlay subtle→shallow + `effect-box` + `eds-shadow-box-subtle` + `eds-blur-glass` |
+| `.glass-button-box` | `glass-button-face` + 外环 `stroke-sm` / `glass-stroke` + 侧边 `glass-edge` + 投影 `glass-button-shadow`（EDS Figma Liquid Glass – Regular – Small · iOS 27） |
 | `.glass-menu-box` | overlay subtle→shallow + `eds-shadow-box-shallow` |
-| `.glass-tabbar-box` | overlay subtle→shallow + `eds-shadow-box-deep` |
+| `.glass-tabbar-box` | overlay subtle→shallow + 外环 `glass-stroke` + 侧边 `glass-edge` + 底内高光 `glass-highlight` + `eds-shadow-box-deep` |
 | `.glass-tabbar-bg` | overlay subtle→deep（70%） |
 | `.glass-mask-box` | 无圆角/描边；overlay subtle→shallow + blur；底部分割 RN 用 `EgDivider` module（非 box-shadow） |
 

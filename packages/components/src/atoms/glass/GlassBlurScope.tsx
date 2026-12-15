@@ -25,13 +25,19 @@ type GlassBlurScopeContextValue = {
 
 const GlassBlurScopeContext = createContext<GlassBlurScopeContextValue | null>(null);
 
+/** 包住调用方的 backdrop 链 — BlurView 不得采样自身祖先（Android 递归绘制 → 卡死 / 闪退）。 */
+const GlassBlurAncestorsContext = createContext<readonly BlurTargetRef[]>([]);
+
 /**
  * Android: active `GlassBlurBackdrop` target for `BlurView.blurTarget`.
  * `null` until a backdrop is mounted — expo-blur only reads `blurTarget.current` on mount/update,
  * so consumers must re-render when the target appears (context state, not a bare ref).
+ * Also `null` when the active target wraps the caller.
  */
 export function useGlassBlurTargetRef(): BlurTargetRef | null {
-  return useContext(GlassBlurScopeContext)?.activeTargetRef ?? null;
+  const active = useContext(GlassBlurScopeContext)?.activeTargetRef ?? null;
+  const ancestors = useContext(GlassBlurAncestorsContext);
+  return active != null && ancestors.includes(active) ? null : active;
 }
 
 type GlassBlurScopeProps = {
@@ -114,6 +120,8 @@ export function GlassBlurBackdrop({ children, style, active = true }: GlassBlurB
 
   const register = scope?.register;
   const unregister = scope?.unregister;
+  const parentAncestors = useContext(GlassBlurAncestorsContext);
+  const ancestors = useMemo(() => [...parentAncestors, ownRef], [parentAncestors]);
 
   useLayoutEffect(() => {
     if (!useNativeTarget || !register) return;
@@ -129,7 +137,7 @@ export function GlassBlurBackdrop({ children, style, active = true }: GlassBlurB
   if (useNativeTarget && BlurTargetView) {
     return (
       <BlurTargetView ref={ownRef} style={flatStyle}>
-        {children}
+        <GlassBlurAncestorsContext.Provider value={ancestors}>{children}</GlassBlurAncestorsContext.Provider>
       </BlurTargetView>
     );
   }

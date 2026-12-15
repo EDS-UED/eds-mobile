@@ -14,10 +14,11 @@ type ShowcaseGlassButtonPreviewProps = Record<string, unknown> & {
   size?: 'lg' | 'md' | 'sm' | 'xs';
   label?: string;
   icon?: string;
-  iconCount?: 1 | 2 | 3 | '2-split' | string;
+  iconCount?: 1 | 2 | 3 | '2-split' | '2-merge' | '3-merge' | string;
   iconAlt?: string;
   iconThird?: string;
   showAvatarSlot?: boolean;
+  direction?: 'horizontal' | 'vertical';
   disabled?: boolean;
   style?: ViewStyle;
 };
@@ -36,6 +37,16 @@ function resolveSplitIconCount(mode: string): number {
   return 0;
 }
 
+function resolveMergedIconCount(mode: string): 2 | 3 | 0 {
+  if (mode === '2-merge') {
+    return 2;
+  }
+  if (mode === '3-merge') {
+    return 3;
+  }
+  return 0;
+}
+
 /** 组件详情 — Live 用业务 `EgGlassCapsule`（iOS 26+ 原生 / 其它 RN）。 */
 export function ShowcaseGlassButtonPreview(props: ShowcaseGlassButtonPreviewProps) {
   const {
@@ -48,6 +59,7 @@ export function ShowcaseGlassButtonPreview(props: ShowcaseGlassButtonPreviewProp
     iconAlt = 'eds-add',
     iconThird = 'eds-more-ios',
     showAvatarSlot = false,
+    direction = 'horizontal',
     disabled = false,
     style,
   } = props;
@@ -56,6 +68,7 @@ export function ShowcaseGlassButtonPreview(props: ShowcaseGlassButtonPreviewProp
   const iconCountMode = String(iconCount ?? '1');
   const splitCount = resolveSplitIconCount(iconCountMode);
   const isSplitRow = splitCount >= 2;
+  const mergedCount = resolveMergedIconCount(iconCountMode);
   const isIcon = kind === 'icon';
   const avatarSlot = showAvatarSlot ? <DemoAvatar /> : undefined;
   const iconName = String(icon ?? '').trim() || undefined;
@@ -70,9 +83,23 @@ export function ShowcaseGlassButtonPreview(props: ShowcaseGlassButtonPreviewProp
     style: previewButtonStyle,
   };
 
+  const noop = () => {};
   const previewBody = isIcon ? (
-    isSplitRow ? (
-      <View style={[styles.splitRow, { gap: splitGap }]}>
+    mergedCount !== 0 ? (
+      <EgGlassCapsule
+        {...sharedIconButtonProps}
+        icon={iconName}
+        iconCount={mergedCount}
+        iconAlt={iconAltName}
+        iconThird={mergedCount === 3 ? iconThirdName : undefined}
+        direction={direction}
+        avatarSlot={avatarSlot}
+        onPress={noop}
+        onPressAlt={noop}
+        onPressThird={mergedCount === 3 ? noop : undefined}
+      />
+    ) : isSplitRow ? (
+      <View style={[direction === 'vertical' ? styles.splitColumn : styles.splitRow, { gap: splitGap }]}>
         {[iconName, iconAltName, splitCount === 3 ? iconThirdName : undefined]
           .filter((name): name is string => Boolean(name))
           .map((name, index) => (
@@ -149,6 +176,11 @@ const styles = StyleSheet.create({
   },
   splitRow: {
     flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  splitColumn: {
+    flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
   },

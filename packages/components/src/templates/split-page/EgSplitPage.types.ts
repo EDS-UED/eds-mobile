@@ -20,7 +20,7 @@ import type {
   EgSplitPageSplitAxes,
 } from './egSplitPageLayout.js';
 
-/** 栏背景 — 仅限页面级 surface token。 */
+/** 叠放浮层背景 — 页面级 surface token。 */
 export type EgSplitPageSurface = 'box-page' | 'box-page-card' | 'box-flotation' | 'transparent';
 
 /** 每栏渲染上下文（插槽函数参数 · `useEgSplitPagePane()`）。 */
@@ -90,8 +90,10 @@ export type EgSplitPageNavBar = {
   title?: string;
   /** 标题位置。默认 `leading`。 */
   titleAlign?: EgSplitPageNavBarTitleAlign;
-  /** 分栏 / 叠放时标题字号。默认 `title`。 */
+  /** 分栏 / 叠放时标题字号。默认辅视图 `title` · 主视图 `display`；单列恒 `title`。 */
   titleSize?: EgSplitPageNavBarTitleSize;
+  /** 常驻 — 页面滚动时置顶；关 = 随页面滚动移出。默认主 / 辅视图均开（单页滚动导航常驻）。 */
+  pinned?: boolean;
   /** 返回（`eds-arrow-left-ios`）。无工具栏时在栏内最前。 */
   back?: EgSplitPageNavBarSystemAction;
   /** 关闭（`eds-close`）。无工具栏时在栏内最后。 */
@@ -178,12 +180,15 @@ export type EgSplitPageProps = {
   auxiliaryNavBar?: EgSplitPageNavBarSlot;
   /** 主视图顶栏 — 横向时操作移入侧边控制栏。 */
   primaryNavBar?: EgSplitPageNavBarSlot;
-  /** 主背景 — 贯穿全屏（含侧边控制栏与单列）。默认 `box-page`。 */
-  background?: Exclude<EgSplitPageSurface, 'transparent'>;
-  /** 辅视图背景（分栏 / 叠放铺满时）；`transparent` 关闭。默认 `box-page-card`。 */
-  auxiliaryBackground?: EgSplitPageSurface;
-  /** 主视图背景（分栏 / 叠放铺满时）；默认 `transparent`（即主背景）。 */
-  primaryBackground?: EgSplitPageSurface;
+  /**
+   * 主背景 — 贯穿全屏（含侧边控制栏与单列）。未传为 `box-page`；
+   * 传入节点（渐变等）即为自定义，铺满底层、以业务为准。
+   */
+  background?: ReactNode;
+  /** 辅视图背景（分栏 / 叠放铺满时）— 开 `box-page-card` · 关 = 主背景。默认开。 */
+  auxiliaryBackground?: boolean;
+  /** 主视图背景（分栏 / 叠放铺满时）— 开 `box-page-card` · 关 = 主背景。默认关。 */
+  primaryBackground?: boolean;
   /** 两栏分割线 `stroke-divider-deep`。默认 false（以栏底色区分）。 */
   showDivider?: boolean;
 

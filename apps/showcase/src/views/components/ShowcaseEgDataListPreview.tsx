@@ -31,6 +31,7 @@ import {
   readDataListTextBottomTagEnabled,
   readDataListPrimaryWeight,
   readDataListRowCount,
+  readDataListRowFocused,
   readDataListSubBoldSegment,
   readDataListWidgetFlags,
   type DataListWidgetFlags,
@@ -240,11 +241,13 @@ function DataListDemoRow({
   pressIntensity,
   pressHapticEnabled,
   touchGestureEnabled,
+  rowFocused,
   mode,
   colors,
 }: {
   index: number;
   state: ShowcaseEgDataListPreviewProps;
+  rowFocused: boolean;
   interactive: boolean;
   pressIntensity: DataListPressIntensity;
   pressHapticEnabled: boolean;
@@ -291,6 +294,7 @@ function DataListDemoRow({
       axis={graphicEnabled ? 'row' : 'column'}
       accessibilityLabel={`数据行 ${index + 1}`}
       onPress={onPress}
+      focused={rowFocused}
       interactive={interactive}
       mode={mode}
       pressIntensity={pressIntensity}
@@ -396,6 +400,7 @@ export function ShowcaseEgDataListPreview(props: ShowcaseEgDataListPreviewProps)
   const pressIntensity = (props.pressIntensity as DataListPressIntensity | undefined) ?? 'xs';
   const pressHapticEnabled = props.pressHapticEnabled === true;
   const touchGestureEnabled = props.touchGestureEnabled === true;
+  const demoRowFocused = readDataListRowFocused(props);
   const testID = props.testID as string | undefined;
 
   const rows = useMemo(
@@ -405,6 +410,7 @@ export function ShowcaseEgDataListPreview(props: ShowcaseEgDataListPreviewProps)
           key={index}
           index={index}
           state={props}
+          rowFocused={demoRowFocused && index === 0}
           interactive={interactive}
           pressIntensity={pressIntensity}
           pressHapticEnabled={pressHapticEnabled}
@@ -413,7 +419,7 @@ export function ShowcaseEgDataListPreview(props: ShowcaseEgDataListPreviewProps)
           colors={colors}
         />
       )),
-    [colors, interactive, mode, pressHapticEnabled, pressIntensity, props, rowCount, touchGestureEnabled],
+    [colors, demoRowFocused, interactive, mode, pressHapticEnabled, pressIntensity, props, rowCount, touchGestureEnabled],
   );
 
   return (

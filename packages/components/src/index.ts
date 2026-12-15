@@ -567,4 +567,5 @@ export { useMotionPressScale } from './shared/useMotionPressScale.js';
 export type { MotionPressRecipe, UseMotionPressScaleOptions } from './shared/useMotionPressScale.js';
 export { EdsSansText } from './shared/EdsSansText.js';
 export type { EdsSansTextProps } from './shared/EdsSansText.js';
+export { EG_SCROLL_INDICATOR_HIDDEN } from './shared/scrollIndicator.js';
 export * from './theme';

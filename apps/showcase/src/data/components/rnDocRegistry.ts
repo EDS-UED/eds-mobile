@@ -442,15 +442,16 @@ import { EgSplitPage, useEgSplitPagePane } from '@eds/mobile-components';`,
       { name: 'auxiliaryMaxRatio', type: 'number', defaultValue: '0.36', description: 'standard · 辅视图占可用宽上限（Duo 内屏横向 867 × 0.36 ≈ 312）' },
       { name: 'primaryMinWidth', type: 'number', defaultValue: '400', description: '主视图最小内容宽 · 不足时 automatic 回落单列' },
       { name: 'centerGap', type: 'number', defaultValue: '0', description: '两栏间折痕 / 铰链避让带' },
-      { name: 'auxiliaryNavBar', type: 'EgSplitPageNavBar | (ctx) => EgSplitPageNavBar | null', defaultValue: 'undefined', description: '辅视图顶栏 { title, titleAlign, titleSize, back, close, actions, background } — 固定栏顶、绑定本栏滚动' },
+      { name: 'auxiliaryNavBar', type: 'EgSplitPageNavBar | (ctx) => EgSplitPageNavBar | null', defaultValue: 'undefined', description: '辅视图顶栏 { title, titleAlign, titleSize, pinned, back, close, actions, background } — 绑定本栏滚动；null 隐藏' },
       { name: 'primaryNavBar', type: 'EgSplitPageNavBar | (ctx) => EgSplitPageNavBar | null', defaultValue: 'undefined', description: '主视图顶栏 — 字段同 auxiliaryNavBar' },
       { name: 'NavBar.titleAlign', type: "'leading' | 'center' | 'trailing' | 'none'", defaultValue: "'leading'", description: '标题位置 · none 不显示' },
-      { name: 'NavBar.titleSize', type: "'title' | 'headline' | 'display'", defaultValue: "'title'", description: '分栏 / 叠放标题字号；单列恒 title' },
+      { name: 'NavBar.titleSize', type: "'title' | 'headline' | 'display'", defaultValue: "辅 'title' · 主 'display'", description: '分栏 / 叠放标题字号；单列恒 title' },
+      { name: 'NavBar.pinned', type: 'boolean', defaultValue: 'true（主 / 辅）', description: '常驻 — 页面滚动时置顶；false 随页面滚动移出（单页滚动导航须常驻，仅特殊场景关闭）' },
       { name: 'NavBar.back / close', type: '{ onPress, disabled?, accessibilityLabel? }', defaultValue: 'undefined', description: '有侧边工具栏时恒在工具栏（位置 / 顺序 / 间距对齐系统，不可改）；无工具栏时返回在栏左、关闭在栏右末' },
       { name: 'NavBar.actions', type: "(EgNavBarAction & { placement?: 'toolbar' | 'leading' | 'center' | 'trailing' })[]", defaultValue: 'undefined', description: "其他按钮 — 默认 toolbar（无工具栏 / 文字按钮落栏右）；可放栏内左 / 中 / 右" },
-      { name: 'background', type: "'box-page' | 'box-page-card' | 'box-flotation'", defaultValue: "'box-page'", description: '主背景 — 贯穿全屏，含侧边控制栏与单列' },
-      { name: 'auxiliaryBackground', type: 'EgSplitPageSurface', defaultValue: "'box-page-card'", description: '辅视图背景（默认开 · transparent 关）' },
-      { name: 'primaryBackground', type: 'EgSplitPageSurface', defaultValue: "'transparent'", description: '主视图背景（默认关 = 主背景）' },
+      { name: 'background', type: 'ReactNode', defaultValue: 'box-page', description: '主背景 — 贯穿全屏（含侧边控制栏与单列）；未传 box-page，传节点（渐变等）即自定义、以业务为准' },
+      { name: 'auxiliaryBackground', type: 'boolean', defaultValue: 'true', description: '辅视图背景 — 开 box-page-card · 关 = 主背景' },
+      { name: 'primaryBackground', type: 'boolean', defaultValue: 'false', description: '主视图背景 — 开 box-page-card · 关 = 主背景' },
       { name: 'showDivider', type: 'boolean', defaultValue: 'false', description: '两栏分割线 · stroke-divider-deep' },
       { name: 'safeAreaEdges', type: "('top' | 'bottom' | 'left' | 'right')[]", defaultValue: "['left', 'right']", description: '壳层让位的安全区边 — 系统侧栏 Tab / 工具条 / 摄像头；栏背景铺满到边' },
       { name: 'safeAreaInsets', type: 'Partial<EgSplitPageInsets>', defaultValue: 'SafeAreaProvider', description: '覆盖系统安全区（嵌入非全屏容器 / 预览）' },
@@ -477,8 +478,11 @@ import { EgSplitPage, useEgSplitPagePane } from '@eds/mobile-components';`,
       'primaryBackground',
       'showDivider',
       'centerGap',
+      'auxiliaryNavBar',
+      'primaryNavBar',
       'navTitleAlign',
-      'navTitleSize',
+      'auxiliaryNavTitleSize',
+      'primaryNavTitleSize',
       'navActionPlacement',
     ],
     buildUsageSnippet: (state) => {
@@ -495,28 +499,38 @@ import { EgSplitPage, useEgSplitPagePane } from '@eds/mobile-components';`,
         p.expandedMinWidth !== 840 ? `expandedMinWidth={${p.expandedMinWidth}}` : null,
         p.requireLandscape ? null : 'requireLandscape={false}',
         p.auxiliaryWidth !== 'standard' ? `auxiliaryWidth="${p.auxiliaryWidth}"` : null,
-        p.auxiliaryBackground !== 'box-page-card' ? `auxiliaryBackground="${p.auxiliaryBackground}"` : null,
-        p.background !== 'box-page' ? `background="${p.background}"` : null,
-        p.primaryBackground !== 'transparent' ? `primaryBackground="${p.primaryBackground}"` : null,
+        p.auxiliaryBackground ? null : 'auxiliaryBackground={false}',
+        p.customBackground ? 'background={<LinearGradient … />}' : null,
+        p.primaryBackground ? 'primaryBackground' : null,
         p.showDivider ? 'showDivider' : null,
         p.centerGap ? `centerGap={${p.centerGap}}` : null,
         'singlePane={pane}',
       ].filter(Boolean);
       const nav = splitPageDemoNavBarsOf(state ?? splitPageCustomizeDefaults);
+      const alignAttr = nav.titleAlign !== 'leading' ? `\n    titleAlign: '${nav.titleAlign}',` : '';
+      const auxAttrs = [
+        alignAttr,
+        nav.auxiliaryTitleSize !== 'title' ? `\n    titleSize: '${nav.auxiliaryTitleSize}',` : '',
+        nav.auxiliaryNavBar === 'scroll' ? '\n    pinned: false,' : '',
+      ].join('');
       const navAttrs = [
-        nav.titleAlign !== 'leading' ? `\n    titleAlign: '${nav.titleAlign}',` : '',
-        nav.titleSize !== 'title' ? `\n    titleSize: '${nav.titleSize}',` : '',
+        alignAttr,
+        nav.primaryTitleSize !== 'display' ? `\n    titleSize: '${nav.primaryTitleSize}',` : '',
+        nav.primaryNavBar === 'scroll' ? '\n    pinned: false,' : '',
       ].join('');
       const placementAttr = nav.actionPlacement !== 'toolbar' ? `, placement: '${nav.actionPlacement}'` : '';
       return `<EgSplitPage
   ${attrs.join('\n  ')}
   tabBar={{ items: tabs, selectedIndex: tab, onSelectedIndexChange: setTab }}
-  auxiliaryNavBar={{ title: '辅视图', close: { onPress: close } }}
-  primaryNavBar={({ mode }) => ({
+  auxiliaryNavBar={${nav.auxiliaryNavBar === 'hidden' ? 'null' : `{
+    title: '辅视图',${auxAttrs}
+    close: { onPress: close },
+  }`}}
+  primaryNavBar={${nav.primaryNavBar === 'hidden' ? 'null' : `({ mode }) => ({
     title: '主视图',${navAttrs}
     back: mode === 'single' ? { onPress: () => setPane('auxiliary') } : undefined,
     actions: [{ kind: 'icon', icon: 'eds-more-ios', onPress: openMenu${placementAttr} }],
-  })}
+  })`}}
   auxiliary={({ mode, contentInsets, scroll }) => (
     <ScrollView {...scroll} contentContainerStyle={{ paddingTop: contentInsets.top, paddingBottom: contentInsets.bottom }}>
       <List onSelect={(id) => { setSelected(id); if (mode === 'single') setPane('primary'); }} />
@@ -587,6 +601,12 @@ function itemBodyDoc(): RnDocConfig {
       },
       { name: 'showDivider', type: 'boolean', defaultValue: 'true', description: 'module 分割线 · 缩进对齐文案' },
       { name: 'onPress', type: '() => void', defaultValue: 'undefined', description: '`icon` 点按 · event-tap + 缩放 xs' },
+      {
+        name: 'focused',
+        type: 'boolean',
+        defaultValue: 'false',
+        description: '并排选中 · 背景 event-focus（点按仍 event-tap）',
+      },
       { name: 'pressIntensity', type: "'xs' | 'sm' | 'md'", defaultValue: "'xs'", description: '点按缩放' },
       { name: 'mode', type: "'light' | 'dark'", defaultValue: "'light'", description: '主题' },
     ],
@@ -612,13 +632,14 @@ function itemBodyDoc(): RnDocConfig {
           : '';
       const customBlock = trailing && trailingDisplay === 'custom' ? `\n  trailing={<… />}` : '';
       const pressBlock = trailing && trailingDisplay === 'icon' ? '\n  onPress={…}' : '';
+      const focusedBlock = state.rowFocused === true ? '\n  focused' : '';
       const subLabelAttr =
         state.subLabelEnabled === true && String(state.subLabel ?? '').trim()
           ? `\n  subLabel="${String(state.subLabel).trim()}"`
           : '';
       const padSize = String(state.padSize ?? 'lg');
       const padSizeAttr = padSize !== 'lg' ? `\n  padSize="${padSize}"` : '';
-      return `<EgItemGroup>\n  <EgItem\n    label="${String(state.label ?? 'Label')}"${subLabelAttr}${padSizeAttr}${valueAttr}${trailingOffAttr}${displayAttr}${iconBlock}${menuBlock}${switchBlock}${customBlock}${pressBlock}\n  />\n</EgItemGroup>`;
+      return `<EgItemGroup>\n  <EgItem\n    label="${String(state.label ?? 'Label')}"${subLabelAttr}${padSizeAttr}${valueAttr}${trailingOffAttr}${displayAttr}${iconBlock}${menuBlock}${switchBlock}${customBlock}${pressBlock}${focusedBlock}\n  />\n</EgItemGroup>`;
     },
   };
 }
@@ -655,6 +676,12 @@ import { EgDataList, EgDataListMessage, EgDataListReddot, EgDataListRow } from '
       { name: 'pressHapticEnabled', type: 'boolean', defaultValue: 'false', description: '点按触觉反馈 · 默认关' },
       { name: 'touchGestureEnabled', type: 'boolean', defaultValue: 'false', description: '长按手势 · 默认关' },
       { name: 'interactive', type: 'boolean', defaultValue: 'true', description: '点按底 + 缩放' },
+      {
+        name: 'focused',
+        type: 'boolean',
+        defaultValue: 'false',
+        description: 'EgDataListRow · 并排选中 · 背景 event-focus',
+      },
       { name: 'pressIntensity', type: "'xs' | 'sm' | 'md' | 'lg'", defaultValue: "'xs'", description: '点按缩放档位' },
       { name: 'mode', type: "'light' | 'dark'", defaultValue: "'light'", description: '主题' },
     ],
@@ -679,22 +706,29 @@ import { EgDataList, EgDataListMessage, EgDataListReddot, EgDataListRow } from '
       'widgetShowRedDot',
       'rowCount',
       'interactive',
+      'rowFocused',
       'pressIntensity',
       'pressHapticEnabled',
       'touchGestureEnabled',
     ],
     buildUsageSnippet: (state) => {
+      const focusedAttr = (i: number) => (state.rowFocused === true && i === 0 ? ' focused' : '');
       if (isDataListRowCountBusiness(state)) {
         return `<EgDataList>
   {items.map((item) => (
-    <EgDataListRow key={item.id} accessibilityLabel={item.label} onPress={…}>
+    <EgDataListRow
+      key={item.id}
+      accessibilityLabel={item.label}
+      focused={selectedId === item.id}
+      onPress={…}
+    >
       …
     </EgDataListRow>
   ))}
 </EgDataList>`;
       }
       const rows = readDataListRowCount(state);
-      return `<EgDataList>\n${Array.from({ length: rows }, (_, i) => `  <EgDataListRow accessibilityLabel="Row ${i + 1}" onPress={…}>…</EgDataListRow>`).join('\n')}\n</EgDataList>`;
+      return `<EgDataList>\n${Array.from({ length: rows }, (_, i) => `  <EgDataListRow accessibilityLabel="Row ${i + 1}" onPress={…}${focusedAttr(i)}>…</EgDataListRow>`).join('\n')}\n</EgDataList>`;
     },
   };
 }
@@ -2368,6 +2402,7 @@ import { EgGlassCapsule } from '@eds/mobile-components';`,
       iconCount: '1',
       iconAlt: 'eds-add',
       iconThird: 'eds-more-ios',
+      direction: 'horizontal',
       disabled: false,
       showAvatarSlot: false,
     },
@@ -2400,10 +2435,22 @@ import { EgGlassCapsule } from '@eds/mobile-components';`,
         label: '数量',
         options: [
           { value: '1', label: '1' },
-          { value: '2', label: '2' },
-          { value: '3', label: '3' },
+          { value: '2', label: '2 · 拆分' },
+          { value: '2-merge', label: '2 · 合并' },
+          { value: '3', label: '3 · 拆分' },
+          { value: '3-merge', label: '3 · 合并' },
         ],
         visibleWhen: (state) => state.kind === 'icon',
+      },
+      {
+        kind: 'select',
+        key: 'direction',
+        label: '方向',
+        options: [
+          { value: 'horizontal', label: '水平（竖屏顶栏）' },
+          { value: 'vertical', label: '垂直（折叠屏侧边工具栏）' },
+        ],
+        visibleWhen: (state) => state.kind === 'icon' && String(state.iconCount ?? '1') !== '1',
       },
       {
         kind: 'text',
@@ -2417,14 +2464,14 @@ import { EgGlassCapsule } from '@eds/mobile-components';`,
         label: 'Symbol 2',
         visibleWhen: (state) => {
           const count = String(state.iconCount ?? '1');
-          return state.kind === 'icon' && (count === '2' || count === '3');
+          return state.kind === 'icon' && count !== '1';
         },
       },
       {
         kind: 'text',
         key: 'iconThird',
         label: 'Symbol 3',
-        visibleWhen: (state) => state.kind === 'icon' && String(state.iconCount ?? '1') === '3',
+        visibleWhen: (state) => state.kind === 'icon' && String(state.iconCount ?? '1').startsWith('3'),
       },
       {
         kind: 'boolean',
@@ -2433,7 +2480,8 @@ import { EgGlassCapsule } from '@eds/mobile-components';`,
         visibleWhen: (state) => {
           if (state.kind === 'text' || state.kind === undefined) return true;
           if (state.kind !== 'icon') return false;
-          return String(state.iconCount ?? '1') === '1';
+          const count = String(state.iconCount ?? '1');
+          return count === '1' || count.endsWith('-merge');
         },
       },
       { kind: 'boolean', key: 'disabled', label: '禁用' },
@@ -2457,25 +2505,50 @@ import { EgGlassCapsule } from '@eds/mobile-components';`,
         name: 'avatarSlot',
         type: 'ReactNode',
         defaultValue: 'undefined',
-        description: 'icon — count 1 替换 icon；count 2 替换右侧 iconAlt（EgAvatar lg）',
+        description: 'icon — count 1 替换 icon；count ≥ 2 替换末位（EgAvatar lg）',
       },
+      { name: 'onPress', type: '() => void', defaultValue: 'undefined', description: '点击；合并胶囊时为第 1 段' },
+      { name: 'onPressAlt', type: '() => void', defaultValue: 'undefined', description: '合并胶囊第 2 段点击 — 传入即按落点分段响应（整颗胶囊同一玻璃按压）' },
+      { name: 'onPressThird', type: '() => void', defaultValue: 'undefined', description: '合并胶囊第 3 段点击（iconCount=3）' },
       { name: 'icon', type: 'string', defaultValue: 'undefined', description: '主 icon symbol' },
       {
         name: 'iconCount',
-        type: '1 | 2',
+        type: '1 | 2 | 3',
         defaultValue: '1',
-        description: 'Icon 数量（最大 2）',
+        description: 'Icon 数量（最大 3）· ≥2 为合并胶囊；拆分为多颗 iconCount=1 并排'
       },
-      { name: 'iconAlt', type: 'string', defaultValue: 'undefined', description: '第二个 symbol（iconCount=2）' },
+      { name: 'iconAlt', type: 'string', defaultValue: 'undefined', description: '第 2 个 symbol（iconCount ≥ 2）' },
+      { name: 'iconThird', type: 'string', defaultValue: 'undefined', description: '第 3 个 symbol（iconCount=3）' },
+      {
+        name: 'direction',
+        type: "'horizontal' | 'vertical'",
+        defaultValue: 'EDS 自动',
+        description: '多 icon 排列 — 未传时由 EDS 判定：折叠屏横向侧边工具栏内（EgSplitPage / page-shot 侧栏或侧边安全区）垂直，其余水平；业务无需传',
+      },
       { name: 'variant', type: "'regular' | 'prominent' | 'clear'", defaultValue: "'regular'", description: 'iOS GlassView 档位 · 默认 regular（对齐系统控件）；clear 偏亮/发白' },
       { name: 'disabled', type: 'boolean', defaultValue: 'false', description: '禁用' },
       { name: 'mode', type: "'light' | 'dark'", defaultValue: "'light'", description: '主题' },
     ],
-    propQueryKeys: ['kind', 'size', 'label', 'avatarSlot', 'icon', 'iconCount', 'iconAlt', 'disabled'],
+    propQueryKeys: ['kind', 'size', 'label', 'avatarSlot', 'icon', 'iconCount', 'iconAlt', 'iconThird', 'direction', 'disabled'],
     buildUsageSnippet: (state) => {
       const kind = String(state.kind ?? 'text');
       if (kind === 'icon') {
         const count = String(state.iconCount ?? '1');
+        const vertical = state.direction === 'vertical';
+        if (count.endsWith('-merge')) {
+          const n = count === '3-merge' ? 3 : 2;
+          const middle = n === 3 ? `\n  iconAlt="${state.iconAlt ?? 'eds-add'}"` : '';
+          const lastName = n === 3 ? `iconThird="${state.iconThird ?? 'eds-more-ios'}"` : `iconAlt="${state.iconAlt ?? 'eds-add'}"`;
+          const last = state.showAvatarSlot ? '\n  avatarSlot={<EgAvatar size="lg" … />}' : `\n  ${lastName}`;
+          return `// 合并胶囊 · 按落点分段响应
+<EgGlassCapsule
+  kind="icon"
+  iconCount={${n}}
+  icon="${state.icon ?? 'eds-list-lattice-mobile'}"${middle}${last}${vertical ? '\n  direction="vertical"' : ''}${state.disabled ? '\n  disabled' : ''}
+  onPress={onFirst}
+  onPressAlt={onSecond}${n === 3 ? '\n  onPressThird={onThird}' : ''}
+/>`;
+        }
         if (count === '2' || count === '3' || count === '2-split') {
           const icons = [
             state.icon ?? 'eds-list-lattice-mobile',

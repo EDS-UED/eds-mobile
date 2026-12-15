@@ -8,6 +8,7 @@ import {
   readItemIconName,
   readItemPadSize,
   readItemPreviewRowCount,
+  readItemRowFocused,
   readItemSubLabel,
   readItemTrailingDisplay,
   readItemTrailingValue,
@@ -47,6 +48,7 @@ export function ShowcaseEgItemPreview(props: ShowcaseEgItemPreviewProps) {
   const showDivider = props.showDivider !== false;
   const rowCount = readItemPreviewRowCount(props);
   const interactive = props.interactive !== false;
+  const demoRowFocused = readItemRowFocused(props);
   const pressIntensity = (props.pressIntensity as PressIntensity | undefined) ?? 'xs';
   const testID = props.testID as string | undefined;
 
@@ -112,6 +114,7 @@ export function ShowcaseEgItemPreview(props: ShowcaseEgItemPreviewProps) {
             onSwitchValueChange={isPrimaryRow && rowDisplay === 'switch' ? setSwitchOn : undefined}
             trailing={isPrimaryRow && rowDisplay === 'custom' ? customTrailing : undefined}
             showDivider={showDivider && index < rowCount - 1}
+            focused={demoRowFocused && isPrimaryRow}
             mode={mode}
             pressIntensity={pressIntensity}
             onPress={
@@ -122,6 +125,7 @@ export function ShowcaseEgItemPreview(props: ShowcaseEgItemPreviewProps) {
       }),
     [
       customTrailing,
+      demoRowFocused,
       icon,
       interactive,
       label,

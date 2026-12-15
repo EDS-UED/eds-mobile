@@ -1,6 +1,7 @@
 import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { SmoothCornerView } from '../../shared/smoothCorner/SmoothCornerView.js';
+import { useEgSplitAuxiliaryRowFocus } from '../../shared/splitAuxiliaryFocus.js';
 import { getThemeColors } from '../../theme/index.js';
 import { EgDataListRowPressable } from './egDataListRowPressable.js';
 import { getEgDataListRowLayout } from './egDataListMetrics.js';
@@ -21,9 +22,18 @@ export function EgDataListRow({
   pressIntensity = 'xs',
   pressHapticEnabled = false,
   touchGestureEnabled = false,
+  focused: focusedProp,
 }: EgDataListRowProps) {
   const colors = getThemeColors(mode);
-  const layout = layoutOverride ?? getEgDataListRowLayout();
+  const { inAuxiliary, focused, markFocused } = useEgSplitAuxiliaryRowFocus(focusedProp);
+  const baseLayout = layoutOverride ?? getEgDataListRowLayout();
+  const layout = inAuxiliary ? { ...baseLayout, marginH: 0 } : baseLayout;
+  const handlePress = onPress
+    ? () => {
+        markFocused();
+        onPress();
+      }
+    : undefined;
   const resolvedGap = gap ?? (axis === 'row' ? layout.contentGap : undefined);
   const longPressActive = touchGestureEnabled && onLongPress != null;
   const interactive =
@@ -54,11 +64,15 @@ export function EgDataListRow({
   const rowSurfaceStyle = (pressed: boolean): ViewStyle =>
     StyleSheet.flatten([
       rowShell,
-      interactive
+      interactive || focused
         ? {
             backgroundColor: pressed
               ? (colors['event-tap'] as string)
-              : (colors['material-hide'] as string),
+              : focused
+                ? (colors['event-focus'] as string)
+                : interactive
+                  ? (colors['material-hide'] as string)
+                  : 'transparent',
           }
         : { backgroundColor: 'transparent' },
       contentStyle,
@@ -87,7 +101,7 @@ export function EgDataListRow({
       testID={testID}
       accessibilityLabel={accessibilityLabel}
       disabled={!onPress && !longPressActive}
-      onPress={onPress}
+      onPress={handlePress}
       onLongPress={longPressActive ? onLongPress : undefined}
       pressHapticEnabled={pressHapticEnabled}
       touchGestureEnabled={touchGestureEnabled}

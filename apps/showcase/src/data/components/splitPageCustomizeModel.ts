@@ -9,7 +9,6 @@ import type {
   EgSplitPagePane,
   EgSplitPagePosture,
   EgSplitPageSplitAxes,
-  EgSplitPageSurface,
 } from '@eds/mobile-components';
 
 import type { DocCustomizeControl } from './types';
@@ -46,16 +45,31 @@ export const splitPageCustomizeDefaults: Record<string, unknown> = {
   requireLandscape: true,
   expandedMinWidth: '840',
   background: 'box-page',
-  auxiliaryBackground: 'box-page-card',
-  primaryBackground: 'transparent',
+  auxiliaryBackground: true,
+  primaryBackground: false,
   showDivider: false,
   centerGap: '0',
-  auxiliaryNavBar: true,
-  primaryNavBar: true,
+  auxiliaryNavBar: 'pinned',
+  primaryNavBar: 'pinned',
   navTitleAlign: 'leading',
-  navTitleSize: 'title',
+  auxiliaryNavTitleSize: 'title',
+  primaryNavTitleSize: 'display',
   navActionPlacement: 'toolbar',
 };
+
+/** 演示顶栏 — `scroll` 不常驻（随页面滚动）· `pinned` 常驻（滚动时置顶）· `hidden` 隐藏。 */
+export type SplitPageDemoNavBarMode = 'scroll' | 'pinned' | 'hidden';
+const NAV_BAR_MODES: SplitPageDemoNavBarMode[] = ['scroll', 'pinned', 'hidden'];
+const NAV_BAR_MODE_OPTIONS = [
+  { value: 'scroll', label: '开启不常驻（随页面滚动）' },
+  { value: 'pinned', label: '开启并常驻（滚动时置顶）' },
+  { value: 'hidden', label: '隐藏' },
+];
+const TITLE_SIZE_OPTIONS = [
+  { value: 'title', label: 'Title 21' },
+  { value: 'headline', label: 'Headline 26' },
+  { value: 'display', label: 'Display 32' },
+];
 
 export const splitPageCustomizeControls: DocCustomizeControl[] = [
   { kind: 'heading', key: 'splitPreviewHeading', label: '预览环境' },
@@ -184,56 +198,46 @@ export const splitPageCustomizeControls: DocCustomizeControl[] = [
     key: 'background',
     label: '主背景（贯穿全屏 · 含侧边控制栏）',
     options: [
-      { value: 'box-page', label: 'box-page' },
-      { value: 'box-page-card', label: 'box-page-card' },
+      { value: 'box-page', label: 'box-page（默认）' },
+      { value: 'custom', label: '自定义（渐变示意）' },
     ],
   },
-  {
-    kind: 'select',
-    key: 'auxiliaryBackground',
-    label: '辅视图背景',
-    row: 2,
-    options: [
-      { value: 'box-page-card', label: '开 · box-page-card' },
-      { value: 'box-flotation', label: '开 · box-flotation' },
-      { value: 'transparent', label: '关（主背景）' },
-    ],
-  },
-  {
-    kind: 'select',
-    key: 'primaryBackground',
-    label: '主视图背景',
-    row: 2,
-    options: [
-      { value: 'transparent', label: '关（主背景）' },
-      { value: 'box-page-card', label: '开 · box-page-card' },
-      { value: 'box-flotation', label: '开 · box-flotation' },
-    ],
-  },
+  { kind: 'boolean', key: 'auxiliaryBackground', label: '辅视图背景 · box-page-card', row: 2 },
+  { kind: 'boolean', key: 'primaryBackground', label: '主视图背景 · box-page-card', row: 2 },
   { kind: 'heading', key: 'splitNavBarHeading', label: '顶栏 · EgNavBar' },
-  { kind: 'boolean', key: 'auxiliaryNavBar', label: '辅视图顶栏', row: 4 },
-  { kind: 'boolean', key: 'primaryNavBar', label: '主视图顶栏', row: 4 },
+  {
+    kind: 'select',
+    key: 'auxiliaryNavBar',
+    label: '辅视图顶栏',
+    options: NAV_BAR_MODE_OPTIONS,
+  },
+  {
+    kind: 'select',
+    key: 'auxiliaryNavTitleSize',
+    label: '辅视图标题字号（分栏 · 单列恒 Title）',
+    options: TITLE_SIZE_OPTIONS,
+  },
+  {
+    kind: 'select',
+    key: 'primaryNavBar',
+    label: '主视图顶栏',
+    options: NAV_BAR_MODE_OPTIONS,
+  },
+  {
+    kind: 'select',
+    key: 'primaryNavTitleSize',
+    label: '主视图标题字号（分栏 · 单列恒 Title）',
+    options: TITLE_SIZE_OPTIONS,
+  },
   {
     kind: 'select',
     key: 'navTitleAlign',
     label: '标题位置',
-    row: 7,
     options: [
       { value: 'leading', label: '左' },
       { value: 'center', label: '中' },
       { value: 'trailing', label: '右' },
       { value: 'none', label: '空' },
-    ],
-  },
-  {
-    kind: 'select',
-    key: 'navTitleSize',
-    label: '标题字号（分栏 · 单列恒 Title）',
-    row: 7,
-    options: [
-      { value: 'title', label: 'Title 21' },
-      { value: 'headline', label: 'Headline 26' },
-      { value: 'display', label: 'Display 34' },
     ],
   },
   {
@@ -302,7 +306,8 @@ const SPLIT_PAGE_DEMO_KEYS = [
   'auxiliaryNavBar',
   'primaryNavBar',
   'navTitleAlign',
-  'navTitleSize',
+  'auxiliaryNavTitleSize',
+  'primaryNavTitleSize',
   'navActionPlacement',
 ] as const;
 
@@ -317,10 +322,11 @@ function pick<T extends string>(value: unknown, options: T[], fallback: T): T {
 /** 演示顶栏配置 → `EgSplitPageNavBar` 字段（开关 · 标题位置 / 字号 · 其他按钮位置）。 */
 export function splitPageDemoNavBarsOf(state: Record<string, unknown>) {
   return {
-    auxiliaryNavBar: state.auxiliaryNavBar !== false,
-    primaryNavBar: state.primaryNavBar !== false,
+    auxiliaryNavBar: pick(state.auxiliaryNavBar, NAV_BAR_MODES, 'pinned'),
+    primaryNavBar: pick(state.primaryNavBar, NAV_BAR_MODES, 'pinned'),
     titleAlign: pick(state.navTitleAlign, TITLE_ALIGNS, 'leading'),
-    titleSize: pick(state.navTitleSize, TITLE_SIZES, 'title'),
+    auxiliaryTitleSize: pick(state.auxiliaryNavTitleSize, TITLE_SIZES, 'title'),
+    primaryTitleSize: pick(state.primaryNavTitleSize, TITLE_SIZES, 'display'),
     actionPlacement: pick(state.navActionPlacement, ACTION_PLACEMENTS, 'toolbar'),
   };
 }
@@ -369,12 +375,9 @@ export function splitPagePropsFromCustomize(props: Record<string, unknown>) {
     auxiliaryWidth,
     requireLandscape: props.requireLandscape !== false,
     expandedMinWidth: Number(props.expandedMinWidth ?? 840) || 840,
-    background: (props.background === 'box-page-card' ? 'box-page-card' : 'box-page') as Exclude<
-      EgSplitPageSurface,
-      'transparent'
-    >,
-    auxiliaryBackground: (props.auxiliaryBackground ?? 'box-page-card') as EgSplitPageSurface,
-    primaryBackground: (props.primaryBackground ?? 'transparent') as EgSplitPageSurface,
+    customBackground: props.background === 'custom',
+    auxiliaryBackground: props.auxiliaryBackground !== false,
+    primaryBackground: props.primaryBackground === true,
     showDivider: props.showDivider === true,
     centerGap: Number(props.centerGap ?? 0) || 0,
   };

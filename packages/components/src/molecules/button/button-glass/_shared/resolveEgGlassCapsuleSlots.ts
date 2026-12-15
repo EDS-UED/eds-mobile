@@ -4,7 +4,7 @@ import type { EgGlassCapsuleIconCount, EgGlassCapsuleKind } from '../EgGlassCaps
 export type EgGlassCapsuleResolvedSlots = {
   /** `iconCount={1}` — 替换唯一 symbol（头像或其它）。 */
   primaryReplacement?: ReactNode;
-  /** `iconCount={2}` — 替换右侧 symbol（`iconAlt`）。 */
+  /** `iconCount` ≥ 2 — 替换末位 symbol。 */
   secondaryReplacement?: ReactNode;
 };
 
@@ -21,8 +21,7 @@ export function resolveEgGlassCapsuleSlots(input: {
     return {};
   }
 
-  const count = iconCount === 2 ? 2 : 1;
-  if (count === 2) {
+  if (iconCount > 1) {
     const right = avatarSlot ?? iconSlotEnd;
     return right ? { secondaryReplacement: right } : {};
   }

@@ -29,6 +29,7 @@ import { EgGlass } from '../../../atoms/glass/EgGlass.js';
 import { rnGlassBoxOuterShadowHostStyle } from '../../../atoms/glass/glassBoxRnStyle.js';
 import { resolveGlassBoxComposition } from '../../../atoms/glass/resolveGlassBox.js';
 import { edsFontStyle } from '../../../shared/fontFamily.js';
+import { EG_SCROLL_INDICATOR_HIDDEN } from '../../../shared/scrollIndicator.js';
 import { SmoothCornerView } from '../../../shared/smoothCorner/SmoothCornerView.js';
 import { fieldTypography } from '../../../shared/typographyStyles.js';
 import { getThemeColors, mobileTheme } from '../../../theme/index.js';
@@ -438,6 +439,7 @@ function EgMenuPanel({
         onScroll={(event) => {
           scrollOffsetY.value = event.nativeEvent.contentOffset.y;
         }}
+        {...EG_SCROLL_INDICATOR_HIDDEN}
         onContentSizeChange={(_, height) => {
           setContentHeight(height);
           scheduleRebuildHitRects();

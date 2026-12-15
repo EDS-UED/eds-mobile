@@ -16,6 +16,7 @@ import {
 import { useSplitPageDemoPanes } from '@/views/components/splitPage/useSplitPageDemoPanes';
 import { ShowcaseCardRow } from '@/views/shared/ShowcaseCardRow';
 import { showcaseTheme } from '@/views/shared/showcaseTheme';
+import { SplitPageCustomBackdrop } from '@/views/components/splitPage/SplitPageCustomBackdrop';
 
 type ShowcaseEgSplitPagePreviewProps = Record<string, unknown> & {
   mode?: ThemeMode;
@@ -44,7 +45,7 @@ export function ShowcaseEgSplitPagePreview({ mode = 'light', ...props }: Showcas
   const colors = getThemeColors(mode);
   const device = SPLIT_PAGE_PREVIEW_DEVICES[splitPagePreviewDeviceOf(props)];
   const controlSide = splitPagePreviewControlSideOf(props);
-  const splitProps = splitPagePropsFromCustomize(props);
+  const { customBackground, ...splitProps } = splitPagePropsFromCustomize(props);
   const safeAreaInsets = useMemo(() => splitPagePreviewSafeAreaInsets(controlSide), [controlSide]);
   const { singlePane, tabBar, auxiliaryNavBar, primaryNavBar, renderAuxiliary, renderPrimary } = useSplitPageDemoPanes({
     mode,
@@ -94,6 +95,7 @@ export function ShowcaseEgSplitPagePreview({ mode = 'light', ...props }: Showcas
               <EgSplitPage
                 mode={mode}
                 {...splitProps}
+                background={customBackground ? <SplitPageCustomBackdrop mode={mode} /> : undefined}
                 singlePane={singlePane}
                 safeAreaInsets={safeAreaInsets}
                 onLayoutResolved={setResolved}

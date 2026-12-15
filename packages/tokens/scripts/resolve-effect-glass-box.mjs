@@ -161,9 +161,14 @@ function parseBoxShadow(value, effectBaseSpec, scalePool, themeColors) {
   const segments = splitBoxShadowSegments(trimmed);
   if (segments.length > 1) {
     return segments
-      .map((segment) =>
-        parseShadowLayer(replaceVarsInString(segment, scalePool, themeColors), scalePool, themeColors),
-      )
+      .flatMap((segment) => {
+        const segmentVar = /^var\(--([a-z0-9-]+)\)$/.exec(segment.trim());
+        const baseLayers = segmentVar ? findEffectShadowToken(effectBaseSpec, segmentVar[1]) : null;
+        if (baseLayers) {
+          return baseLayers.map((layer) => parseShadowLayer(layer, scalePool, themeColors));
+        }
+        return [parseShadowLayer(replaceVarsInString(segment, scalePool, themeColors), scalePool, themeColors)];
+      })
       .filter(Boolean);
   }
 

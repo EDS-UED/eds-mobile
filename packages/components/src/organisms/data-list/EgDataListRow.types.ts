@@ -24,6 +24,11 @@ export type EgDataListRowProps = {
   layout?: EgDataListRowLayout;
   /** 默认随 `onPress` / 长按 推断；`false` 为只读行。 */
   interactive?: boolean;
+  /**
+   * 选中 · 背景 `event-focus`（点按仍 `event-tap`）。
+   * 未传时：`EgSplitPage` 并排辅栏内点按即自动选中；其余场景不选中。
+   */
+  focused?: boolean;
   pressIntensity?: MotionPressIntensity;
   /** 点按时触觉反馈 · 默认 `false`。 */
   pressHapticEnabled?: boolean;

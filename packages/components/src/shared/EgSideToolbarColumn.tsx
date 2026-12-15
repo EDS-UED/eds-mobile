@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { EgGlassCapsule } from '../molecules/button/button-glass/EgGlassCapsule.js';
+import { EgGlassCapsuleDirectionContext } from '../molecules/button/button-glass/_shared/egGlassCapsuleDirection.js';
 import type { EgNavBarAction } from '../organisms/tab-bar/nav-bar/EgNavBar.types.js';
 import { mobileTheme, type ThemeMode } from '../theme/index.js';
 import { EG_SIDE_TOOLBAR_ACTIONS_TOP, EG_SIDE_TOOLBAR_CENTER_FROM_EDGE } from './sideToolbar.js';
@@ -34,6 +35,7 @@ function ActionButtons({ action, mode }: { action: EgNavBarAction; mode: ThemeMo
 
 /**
  * 侧边工具栏竖排（HIG iPhone Duo Vertical controls）— 操作顶对齐系统状态区下方，TabBar 等 `footer` 贴底；
+ * 合并胶囊随宿主垂直排列（`EgGlassCapsuleDirectionContext`）；
  * 位置 / 间距 / 中线锁定系统实测值，调用方不可改。
  */
 export function EgSideToolbarColumn({
@@ -69,11 +71,13 @@ export function EgSideToolbarColumn({
       ]}
       testID={testID}
     >
-      <View style={styles.group}>
-        {actions.map((action, index) => (
-          <ActionButtons key={index} action={action} mode={mode} />
-        ))}
-      </View>
+      <EgGlassCapsuleDirectionContext.Provider value="vertical">
+        <View style={styles.group}>
+          {actions.map((action, index) => (
+            <ActionButtons key={index} action={action} mode={mode} />
+          ))}
+        </View>
+      </EgGlassCapsuleDirectionContext.Provider>
       {footer ? <View style={styles.group}>{footer}</View> : null}
     </View>
   );

@@ -9,6 +9,7 @@ import { shouldUseEgMenuNativeStack } from '../../molecules/dropdown/menu/_share
 import { EgSwitch } from '../../molecules/toggle/switch/EgSwitch.js';
 import { EdsSansText } from '../../shared/EdsSansText.js';
 import { resolveColor } from '../../shared/resolveColor.js';
+import { useEgSplitAuxiliaryRowFocus } from '../../shared/splitAuxiliaryFocus.js';
 import { fieldTypography, presetBodyMediumHeavy } from '../../shared/typographyStyles.js';
 import { getThemeColors } from '../../theme/index.js';
 import { EgDataListRowPressable } from '../data-list/egDataListRowPressable.js';
@@ -200,6 +201,7 @@ export function EgItem({
   showDivider = true,
   padSize = 'lg',
   onPress,
+  focused: focusedProp,
   showPressFeedback = false,
   testID,
   mode = 'light',
@@ -208,6 +210,7 @@ export function EgItem({
   accessibilityLabel,
 }: EgItemProps) {
   const colors = getThemeColors(mode);
+  const { focused, markFocused } = useEgSplitAuxiliaryRowFocus(focusedProp);
   const hasIcon = icon != null;
   const showSubLabel = subLabel != null && subLabel.length > 0;
   const dividerInset = getEgItemDividerInset(hasIcon);
@@ -227,7 +230,9 @@ export function EgItem({
       style,
       interactive && pressed
         ? { backgroundColor: resolveColor(colors, 'event-tap') }
-        : null,
+        : focused
+          ? { backgroundColor: resolveColor(colors, 'event-focus') }
+          : null,
     ]) as ViewStyle;
 
   const trailing = !trailingEnabled ? null : trailingDisplay === 'menu' ? (
@@ -271,6 +276,7 @@ export function EgItem({
       openMenuRef.current?.();
       return;
     }
+    if (onPress) markFocused();
     onPress?.();
   };
 

@@ -16,4 +16,5 @@ export type {
   EgGlassCapsuleProps,
   EgGlassCapsuleKind,
   EgGlassCapsuleIconCount,
+  EgGlassCapsuleDirection,
 } from './EgGlassCapsule.types.js';

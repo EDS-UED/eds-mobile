@@ -5,7 +5,11 @@ import {
 } from '../../../../shared/controlMetrics.js';
 import type { ControlSize } from '../../../../shared/types.js';
 import { mobileTheme } from '../../../../theme/index.js';
-import type { EgGlassCapsuleIconCount, EgGlassCapsuleKind } from '../EgGlassCapsule.types.js';
+import type {
+  EgGlassCapsuleDirection,
+  EgGlassCapsuleIconCount,
+  EgGlassCapsuleKind,
+} from '../EgGlassCapsule.types.js';
 
 /** Icon 胶囊内边距 — `spacing-1`（4px）。 */
 export function egButtonGlassInsetPx(): number {
@@ -51,21 +55,40 @@ function egButtonGlassIconSymbolPx(): number {
   return mobileTheme.spacing['symbol-md'] as number;
 }
 
-/** 双 symbol 行内容宽 — 2×symbol-md + spacing-4。 */
-export function egButtonGlassDualIconRowWidth(): number {
-  const spacing = mobileTheme.spacing;
-  const symbol = egButtonGlassIconSymbolPx();
-  const gap = spacing['spacing-4'] as number;
-  return symbol + gap + symbol;
-}
-
-/** 左 symbol + spacing-4 + avatar-lg — 双 icon 右侧换头像。 */
-export function egButtonGlassIconPlusSlotRowWidth(): number {
+/** 多 icon 行主轴长 — n×symbol-md + (n−1)×spacing-4；末位为头像时换 avatar-lg。 */
+export function egButtonGlassMultiIconRowLength(
+  iconCount: EgGlassCapsuleIconCount,
+  lastIsAvatar = false,
+): number {
   const spacing = mobileTheme.spacing;
   const symbol = egButtonGlassIconSymbolPx();
   const gap = spacing['spacing-4'] as number;
   const avatar = spacing['avatar-lg'] as number;
-  return symbol + gap + avatar;
+  return symbol * iconCount + gap * (iconCount - 1) + (lastIsAvatar ? avatar - symbol : 0);
+}
+
+/** 双 symbol 行内容宽 — 2×symbol-md + spacing-4。 */
+export function egButtonGlassDualIconRowWidth(): number {
+  return egButtonGlassMultiIconRowLength(2);
+}
+
+/** 左 symbol + spacing-4 + avatar-lg — 双 icon 右侧换头像。 */
+export function egButtonGlassIconPlusSlotRowWidth(): number {
+  return egButtonGlassMultiIconRowLength(2, true);
+}
+
+/** 多 icon 胶囊外框 — RN / iOS 26+ 同几何：主轴两端 `spacing-4`（末位头像侧 `spacing-1`），交叉轴 44。 */
+function resolveMultiIconCapsuleFrame(
+  iconCount: EgGlassCapsuleIconCount,
+  lastIsAvatar: boolean,
+): { minLength: number; padStart: number; padEnd: number } {
+  const { paddingLeft: padStart, paddingRight: padEnd } =
+    resolveEgGlassCapsuleDualCapsuleHorizontalPadding(lastIsAvatar);
+  return {
+    minLength: padStart + padEnd + egButtonGlassMultiIconRowLength(iconCount, lastIsAvatar),
+    padStart,
+    padEnd,
+  };
 }
 
 export function egButtonGlassAvatarInsetPx(): number {
@@ -80,23 +103,21 @@ export function egButtonGlassAvatarElementMarginPx(): number {
 export function resolveEgGlassCapsuleIconShellStyle(
   iconCount: EgGlassCapsuleIconCount = 1,
   rightIsAvatar = false,
+  direction: EgGlassCapsuleDirection = 'horizontal',
 ): ViewStyle {
   const spacing = mobileTheme.spacing;
   const minSize = egButtonGlassIconMinSize();
   const inset = egButtonGlassInsetPx();
   const radiusFull = spacing['radius-full'] as number;
 
-  if (iconCount === 2) {
-    const { paddingLeft, paddingRight } = resolveEgGlassCapsuleDualCapsuleHorizontalPadding(rightIsAvatar);
-    const rowWidth = rightIsAvatar
-      ? egButtonGlassIconPlusSlotRowWidth()
-      : egButtonGlassDualIconRowWidth();
+  if (iconCount > 1) {
+    const { minLength, padStart, padEnd } = resolveMultiIconCapsuleFrame(iconCount, rightIsAvatar);
+    const axis: ViewStyle =
+      direction === 'vertical'
+        ? { minWidth: minSize, minHeight: minLength, paddingTop: padStart, paddingBottom: padEnd, paddingHorizontal: inset }
+        : { minHeight: minSize, minWidth: minLength, paddingLeft: padStart, paddingRight: padEnd, paddingVertical: inset };
     return {
-      minHeight: minSize,
-      minWidth: paddingLeft + paddingRight + rowWidth,
-      paddingLeft,
-      paddingRight,
-      paddingVertical: inset,
+      ...axis,
       borderRadius: radiusFull,
       alignItems: 'center',
       justifyContent: 'center',
@@ -143,9 +164,10 @@ export function resolveEgGlassCapsuleShellStyle(
   size: ControlSize,
   iconCount: EgGlassCapsuleIconCount = 1,
   rightIsAvatar = false,
+  direction: EgGlassCapsuleDirection = 'horizontal',
 ): ViewStyle {
   if (kind === 'icon') {
-    return resolveEgGlassCapsuleIconShellStyle(iconCount, rightIsAvatar);
+    return resolveEgGlassCapsuleIconShellStyle(iconCount, rightIsAvatar, direction);
   }
   return resolveEgGlassCapsuleTextShellStyle(size);
 }
@@ -158,6 +180,7 @@ export function resolveEgGlassCapsuleNativePressableStyle(
   size: ControlSize,
   iconCount: EgGlassCapsuleIconCount = 1,
   _rightIsAvatar = false,
+  direction: EgGlassCapsuleDirection = 'horizontal',
 ): ViewStyle {
   const minSize = egButtonGlassIconMinSize();
 
@@ -171,11 +194,12 @@ export function resolveEgGlassCapsuleNativePressableStyle(
     };
   }
 
-  if (iconCount === 2) {
+  if (iconCount > 1) {
+    /** 外框尺寸来自 minWidth / minHeight（auto）— 百分比宽高解析不到，用 stretch + flexGrow 撑满。 */
     return {
       alignSelf: 'stretch',
-      width: '100%',
-      minHeight: minSize,
+      flexGrow: 1,
+      ...(direction === 'vertical' ? { minWidth: minSize } : { minHeight: minSize }),
       alignItems: 'center',
       justifyContent: 'center',
     };
@@ -191,18 +215,18 @@ export function resolveEgGlassCapsuleNativePressableStyle(
 }
 
 /**
- * iOS 26+ — 外框几何（圆 / 胶囊）；双 icon 宽度 = 内容行 + 左右各 `spacing-1` 呼吸。
+ * iOS 26+ — 外框几何（圆 / 胶囊）；多 icon 与 RN 同主轴内边距（`spacing-4`），避免 icon 贴边。
  */
 export function resolveEgGlassCapsuleNativeContainerStyle(
   kind: EgGlassCapsuleKind,
   size: ControlSize,
   iconCount: EgGlassCapsuleIconCount = 1,
   rightIsAvatar = false,
+  direction: EgGlassCapsuleDirection = 'horizontal',
 ): ViewStyle {
   const spacing = mobileTheme.spacing;
   const minSize = egButtonGlassIconMinSize();
   const radiusFull = spacing['radius-full'] as number;
-  const systemInset = egButtonGlassInsetPx();
 
   if (kind === 'text') {
     return {
@@ -212,16 +236,17 @@ export function resolveEgGlassCapsuleNativeContainerStyle(
     };
   }
 
-  if (iconCount === 2) {
-    const rowWidth = rightIsAvatar
-      ? egButtonGlassIconPlusSlotRowWidth()
-      : egButtonGlassDualIconRowWidth();
+  if (iconCount > 1) {
+    const { minLength } = resolveMultiIconCapsuleFrame(iconCount, rightIsAvatar);
+    const axis: ViewStyle =
+      direction === 'vertical'
+        ? { width: minSize, minWidth: minSize, minHeight: minLength }
+        : { height: minSize, minHeight: minSize, minWidth: minLength };
     return {
-      height: minSize,
-      minHeight: minSize,
-      minWidth: rowWidth + systemInset * 2,
+      ...axis,
       borderRadius: radiusFull,
-      alignSelf: 'flex-start',
+      /** 交叉轴定宽（垂直）时随父级 alignItems（同 RN `alignSelf: 'auto'`）；水平胶囊防被拉伸。 */
+      alignSelf: direction === 'vertical' ? 'auto' : 'flex-start',
       flexShrink: 0,
     };
   }
@@ -232,7 +257,8 @@ export function resolveEgGlassCapsuleNativeContainerStyle(
     minWidth: minSize,
     minHeight: minSize,
     borderRadius: radiusFull,
-    alignSelf: 'flex-start',
+    /** 定宽定高圆钮 — 随父级 alignItems（同 RN），侧边工具栏中线居中。 */
+    alignSelf: 'auto',
     flexShrink: 0,
   };
 }

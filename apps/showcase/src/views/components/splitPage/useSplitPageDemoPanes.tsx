@@ -18,6 +18,7 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { ShowcaseSansText } from '@/components/ShowcaseSansText';
 import { edsSpacing } from '@/views/shared/resolveEdsTheme';
 import { showcaseTheme } from '@/views/shared/showcaseTheme';
+import type { SplitPageDemoNavBarMode } from '@/data/components/splitPageCustomizeModel';
 
 const DEMO_ITEMS = [
   { id: 'inbox', label: '收件箱', value: '12' },
@@ -64,12 +65,13 @@ export const SPLIT_PAGE_DEMO_NATIVE_TABS: EgTabBarNativeTabSpec[] = DEMO_TABS.ma
 
 type UseSplitPageDemoPanesOptions = {
   mode: ThemeMode;
-  /** 辅视图顶栏 EgNavBar。 */
-  auxiliaryNavBar?: boolean;
-  /** 主视图顶栏 EgNavBar。 */
-  primaryNavBar?: boolean;
+  /** 辅视图顶栏 EgNavBar — 不常驻 / 常驻 / 隐藏。 */
+  auxiliaryNavBar?: SplitPageDemoNavBarMode;
+  /** 主视图顶栏 EgNavBar — 不常驻 / 常驻 / 隐藏。 */
+  primaryNavBar?: SplitPageDemoNavBarMode;
   titleAlign?: EgSplitPageNavBarTitleAlign;
-  titleSize?: EgSplitPageNavBarTitleSize;
+  auxiliaryTitleSize?: EgSplitPageNavBarTitleSize;
+  primaryTitleSize?: EgSplitPageNavBarTitleSize;
   /** 「更多」按钮位置。 */
   actionPlacement?: EgSplitPageNavBarActionPlacement;
   /** 全屏预览 — 辅视图「关闭」。 */
@@ -99,10 +101,11 @@ function DemoScroll({ context, children }: { context: EgSplitPagePaneContext; ch
 /** EgSplitPage 演示内容 — 缩放预览与全屏预览共用；顶栏 / 控制栏由 EgSplitPage 统一渲染。 */
 export function useSplitPageDemoPanes({
   mode,
-  auxiliaryNavBar = true,
-  primaryNavBar = true,
+  auxiliaryNavBar = 'pinned',
+  primaryNavBar = 'pinned',
   titleAlign = 'leading',
-  titleSize = 'title',
+  auxiliaryTitleSize = 'title',
+  primaryTitleSize = 'display',
   actionPlacement = 'toolbar',
   onClose,
 }: UseSplitPageDemoPanesOptions) {
@@ -125,20 +128,22 @@ export function useSplitPageDemoPanes({
     onSelectedIndexChange: setTabIndex,
   };
 
-  const auxiliaryNavBarSlot: EgSplitPageNavBarSlot = auxiliaryNavBar
+  const auxiliaryNavBarSlot: EgSplitPageNavBarSlot = auxiliaryNavBar !== 'hidden'
     ? {
         title: `辅视图 · ${tabLabel}`,
         titleAlign,
-        titleSize,
+        titleSize: auxiliaryTitleSize,
+        pinned: auxiliaryNavBar === 'pinned',
         close: onClose ? { onPress: onClose } : undefined,
       }
     : null;
 
-  const primaryNavBarSlot: EgSplitPageNavBarSlot = primaryNavBar
+  const primaryNavBarSlot: EgSplitPageNavBarSlot = primaryNavBar !== 'hidden'
     ? (context) => ({
         title: `主视图 · ${selected.label}`,
         titleAlign,
-        titleSize,
+        titleSize: primaryTitleSize,
+        pinned: primaryNavBar === 'pinned',
         back:
           context.mode === 'single'
             ? { accessibilityLabel: '返回辅视图', onPress: () => setSinglePane('auxiliary') }
@@ -156,6 +161,7 @@ export function useSplitPageDemoPanes({
             mode={mode}
             label={item.label}
             labelHeavy={context.mode !== 'single' && item.id === selectedId}
+            focused={context.mode !== 'single' && item.id === selectedId}
             value={item.value}
             showDivider={index < DEMO_ITEMS.length - 1}
             onPress={() => {

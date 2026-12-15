@@ -123,7 +123,7 @@
       "reddot": "var(--scale-2-5)"
     },
     "typography": {
-      "size-display": "34px",
+      "size-display": "32px",
       "size-headline": "26px",
       "size-title": "21px",
       "size-body-large": "19px",
@@ -133,7 +133,7 @@
       "size-footnote": "13px",
       "size-bar": "10px",
       "size-toggle-mark-md": "12px",
-      "line-height-display": "44px",
+      "line-height-display": "40px",
       "line-height-headline": "32px",
       "line-height-title": "28px",
       "line-height-body-large": "26px",
@@ -1183,7 +1183,7 @@
         "file": "base.css",
         "startLine": 11,
         "endLine": 11,
-        "snippet": "  --size-display: 34px;"
+        "snippet": "  --size-display: 32px;"
       },
       "size-headline": {
         "file": "base.css",
@@ -1243,7 +1243,7 @@
         "file": "base.css",
         "startLine": 23,
         "endLine": 23,
-        "snippet": "  --line-height-display: 44px;"
+        "snippet": "  --line-height-display: 40px;"
       },
       "line-height-headline": {
         "file": "base.css",
@@ -1339,7 +1339,7 @@
         "file": "semantic.css",
         "startLine": 10,
         "endLine": 10,
-        "snippet": "  --eds-display-size: var(--size-display); /* 34px */"
+        "snippet": "  --eds-display-size: var(--size-display); /* 32px */"
       },
       "eds-display-weight": {
         "file": "semantic.css",
@@ -1351,7 +1351,7 @@
         "file": "semantic.css",
         "startLine": 12,
         "endLine": 12,
-        "snippet": "  --eds-display-line-height: var(--line-height-display); /* 44px */"
+        "snippet": "  --eds-display-line-height: var(--line-height-display); /* 40px */"
       },
       "eds-headline-size": {
         "file": "semantic.css",
@@ -1663,7 +1663,7 @@
         "file": "semantic.css",
         "startLine": 102,
         "endLine": 106,
-        "snippet": ".typography-display\nfont-size: var(--eds-display-size); /* 34px */\nfont-weight: var(--eds-display-weight); /* 700 */\nline-height: var(--eds-display-line-height); /* 44px */"
+        "snippet": ".typography-display\nfont-size: var(--eds-display-size); /* 32px */\nfont-weight: var(--eds-display-weight); /* 700 */\nline-height: var(--eds-display-line-height); /* 40px */"
       },
       "typography-headline": {
         "file": "semantic.css",
@@ -3508,9 +3508,8 @@
           "selector": "[data-theme=\"light\"] .glass-button-box",
           "lines": [
             "border-radius: var(--radius-xl);",
-            "border: var(--stroke-xs) solid var(--stroke-base-tertiary);",
-            "background: var(--material-face-quaternary);",
-            "box-shadow: var(--eds-shadow-box-subtle);"
+            "background: var(--glass-button-face);",
+            "box-shadow: 1.25px 0 0 -0.75px var(--glass-edge), -1.25px 0 0 -0.75px var(--glass-edge), 0 -0.1px 0 0.4px var(--glass-stroke), 0 8px 15px 0 var(--glass-button-shadow);"
           ]
         }
       ],
@@ -3543,9 +3542,8 @@
           "selector": "[data-theme=\"light\"] .glass-tabbar-box",
           "lines": [
             "border-radius: var(--radius-xl);",
-            "border: var(--stroke-xs) solid var(--stroke-base-quaternary);",
             "background: linear-gradient(0deg, var(--effect-overlay-subtle) 0%, var(--effect-overlay-shallow) 100%), var(--effect-box);",
-            "box-shadow: var(--eds-shadow-box-deep);",
+            "box-shadow: 1.25px 0 0 -0.75px var(--glass-edge), -1.25px 0 0 -0.75px var(--glass-edge), 0 0 0 var(--stroke-sm) var(--glass-stroke), 0 -0.5px 0 0 var(--glass-highlight) inset, var(--eds-shadow-box-deep);",
             "backdrop-filter: var(--eds-blur-glass);",
             "-webkit-backdrop-filter: var(--eds-blur-glass);"
           ]

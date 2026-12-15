@@ -10,6 +10,7 @@ import {
   SPLIT_PAGE_DEMO_NATIVE_TABS,
   useSplitPageDemoPanes,
 } from '@/views/components/splitPage/useSplitPageDemoPanes';
+import { SplitPageCustomBackdrop } from '@/views/components/splitPage/SplitPageCustomBackdrop';
 
 /**
  * EgSplitPage 真实全屏预览 — 当前设备宽高 + 系统安全区，旋转 / 折叠 / 分屏即时重排。
@@ -19,7 +20,7 @@ export function ShowcaseSplitPageDemoView() {
   const params = useLocalSearchParams<Record<string, string>>();
   const state = parseSplitPageDemoParams(params);
   const mode: ThemeMode = state.mode === 'dark' ? 'dark' : 'light';
-  const splitProps = splitPagePropsFromCustomize(state);
+  const { customBackground, ...splitProps } = splitPagePropsFromCustomize(state);
   const { singlePane, tabBar, tabIndex, setTabIndex, auxiliaryNavBar, primaryNavBar, renderAuxiliary, renderPrimary } =
     useSplitPageDemoPanes({
       mode,
@@ -31,6 +32,7 @@ export function ShowcaseSplitPageDemoView() {
     <EgSplitPage
       mode={mode}
       {...splitProps}
+      background={customBackground ? <SplitPageCustomBackdrop mode={mode} /> : undefined}
       singlePane={singlePane}
       tabBar={tabBar}
       auxiliaryNavBar={auxiliaryNavBar}

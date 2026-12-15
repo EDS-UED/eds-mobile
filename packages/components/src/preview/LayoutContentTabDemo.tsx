@@ -1,5 +1,6 @@
 import { EgTab } from '../molecules/tab/tab/EgTab.js';
 import { edsFontStyle } from '../shared/fontFamily.js';
+import { EG_SCROLL_INDICATOR_HIDDEN } from '../shared/scrollIndicator.js';
 import { getThemeColors, mobileTheme, type ThemeMode } from '../theme/index.js';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -36,7 +37,7 @@ export function LayoutContentTabDemo({ mode }: { mode: ThemeMode }) {
         onSelect={(id) => setSelectedId(id)}
         mode={mode}
       >
-        <ScrollView contentContainerStyle={styles.scrollContent}>
+        <ScrollView contentContainerStyle={styles.scrollContent} {...EG_SCROLL_INDICATOR_HIDDEN}>
           {lines.map((line) => (
             <Text
               key={line}

@@ -15,6 +15,8 @@ export function EgGlassCapsuleRn(props: EgGlassCapsuleProps & Pick<ViewProps, 's
     icon,
     iconCount = 1,
     iconAlt,
+    iconThird,
+    direction = 'horizontal',
     iconSlot,
     iconSlotEnd,
     avatarSlot,
@@ -27,7 +29,7 @@ export function EgGlassCapsuleRn(props: EgGlassCapsuleProps & Pick<ViewProps, 's
     style,
   } = props;
 
-  const resolvedIconCount: 1 | 2 = iconCount === 2 ? 2 : 1;
+  const resolvedIconCount = kind === 'icon' ? iconCount : 1;
   const slots = resolveEgGlassCapsuleSlots({
     kind,
     iconCount: resolvedIconCount,
@@ -42,6 +44,7 @@ export function EgGlassCapsuleRn(props: EgGlassCapsuleProps & Pick<ViewProps, 's
       size,
       resolvedIconCount,
       Boolean(slots.secondaryReplacement),
+      direction,
     ),
     style,
   ]) as ViewStyle;
@@ -76,6 +79,8 @@ export function EgGlassCapsuleRn(props: EgGlassCapsuleProps & Pick<ViewProps, 's
           icon={icon}
           iconCount={resolvedIconCount}
           iconAlt={iconAlt}
+          iconThird={iconThird}
+          direction={direction}
           primaryReplacement={slots.primaryReplacement}
           secondaryReplacement={slots.secondaryReplacement}
           mode={mode}

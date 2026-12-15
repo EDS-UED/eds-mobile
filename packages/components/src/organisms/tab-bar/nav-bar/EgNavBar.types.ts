@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ViewStyle } from 'react-native';
 import type { EgScrollEdgeEffectStyle } from '../../../atoms/glass/EgScrollEdgeEffect.js';
-import type { EgGlassCapsuleIconCount } from '../../../molecules/button/button-glass/EgGlassCapsule.types.js';
 import type { ControlSize } from '../../../shared/types.js';
 import type { ThemeMode } from '../../../theme/index.js';
 
@@ -28,7 +27,7 @@ export type EgNavBarTitleAlign = 'center' | 'leading';
 export type EgNavBarAction = {
   kind?: 'icon' | 'text';
   icon?: string;
-  iconCount?: EgGlassCapsuleIconCount;
+  iconCount?: 1 | 2;
   /** `iconCount={2}` 时默认 `split`（两颗独立玻璃钮）；`combined` 为单胶囊双 icon。 */
   iconLayout?: 'combined' | 'split';
   iconAlt?: string;

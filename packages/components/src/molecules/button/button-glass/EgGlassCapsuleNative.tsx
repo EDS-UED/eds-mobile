@@ -23,6 +23,8 @@ export function EgGlassCapsuleNative(props: EgGlassCapsuleProps & Pick<ViewProps
     icon,
     iconCount = 1,
     iconAlt,
+    iconThird,
+    direction = 'horizontal',
     iconSlot,
     iconSlotEnd,
     avatarSlot,
@@ -36,7 +38,7 @@ export function EgGlassCapsuleNative(props: EgGlassCapsuleProps & Pick<ViewProps
     style,
   } = props;
 
-  const resolvedIconCount: 1 | 2 = iconCount === 2 ? 2 : 1;
+  const resolvedIconCount = kind === 'icon' ? iconCount : 1;
   const slots = resolveEgGlassCapsuleSlots({
     kind,
     iconCount: resolvedIconCount,
@@ -51,6 +53,7 @@ export function EgGlassCapsuleNative(props: EgGlassCapsuleProps & Pick<ViewProps
     iconSlot,
     iconSlotEnd,
     avatarSlot,
+    direction,
     style,
   });
   const a11y =
@@ -83,6 +86,8 @@ export function EgGlassCapsuleNative(props: EgGlassCapsuleProps & Pick<ViewProps
         icon={icon}
         iconCount={resolvedIconCount}
         iconAlt={iconAlt}
+        iconThird={iconThird}
+        direction={direction}
         primaryReplacement={slots.primaryReplacement}
         secondaryReplacement={slots.secondaryReplacement}
         mode={mode}

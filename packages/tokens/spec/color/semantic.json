@@ -416,6 +416,31 @@
       "name": "event-focus-brand",
       "light": "color(var(--eds-brand) / 0.12)",
       "dark": "color(var(--eds-brand) / 0.14)"
+    },
+    {
+      "name": "glass-stroke",
+      "light": "color(var(--eds-same-black) / 0.06)",
+      "dark": "color(var(--eds-same-white) / 0.3)"
+    },
+    {
+      "name": "glass-edge",
+      "light": "color(var(--eds-same-black) / 0.1)",
+      "dark": "color(var(--eds-same-white) / 0.15)"
+    },
+    {
+      "name": "glass-highlight",
+      "light": "color(var(--eds-same-white) / 0.9)",
+      "dark": "color(var(--eds-same-white) / 0.35)"
+    },
+    {
+      "name": "glass-button-face",
+      "light": "color(var(--eds-same-white) / 0.88)",
+      "dark": "color(var(--eds-same-white) / 0.1)"
+    },
+    {
+      "name": "glass-button-shadow",
+      "light": "color(var(--eds-same-black) / 0.02)",
+      "dark": "color(var(--eds-same-black) / 0.04)"
     }
   ]
 }

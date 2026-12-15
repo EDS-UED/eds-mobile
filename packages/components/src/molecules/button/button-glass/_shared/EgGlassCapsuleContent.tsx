@@ -1,10 +1,14 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { EgSymbol } from '../../../../atoms/_shared/symbol/EgSymbol.js';
 import { getThemeColors, mobileTheme, type ThemeMode } from '../../../../theme/index.js';
 import { buttonTypography } from '../../../../shared/typographyStyles.js';
 import type { ControlSize } from '../../../../shared/types.js';
-import type { EgGlassCapsuleIconCount, EgGlassCapsuleKind } from '../EgGlassCapsule.types.js';
+import type {
+  EgGlassCapsuleDirection,
+  EgGlassCapsuleIconCount,
+  EgGlassCapsuleKind,
+} from '../EgGlassCapsule.types.js';
 
 type EgGlassCapsuleContentProps = {
   kind: EgGlassCapsuleKind;
@@ -13,6 +17,8 @@ type EgGlassCapsuleContentProps = {
   icon?: string;
   iconCount?: EgGlassCapsuleIconCount;
   iconAlt?: string;
+  iconThird?: string;
+  direction?: EgGlassCapsuleDirection;
   primaryReplacement?: ReactNode;
   secondaryReplacement?: ReactNode;
   mode: ThemeMode;
@@ -25,6 +31,8 @@ export function EgGlassCapsuleContent({
   icon,
   iconCount = 1,
   iconAlt,
+  iconThird,
+  direction = 'horizontal',
   primaryReplacement,
   secondaryReplacement,
   mode,
@@ -42,9 +50,7 @@ export function EgGlassCapsuleContent({
     );
   }
 
-  const count = iconCount === 2 ? 2 : 1;
-
-  if (count === 1) {
+  if (iconCount === 1) {
     if (primaryReplacement) {
       return <View style={styles.center}>{primaryReplacement}</View>;
     }
@@ -60,12 +66,16 @@ export function EgGlassCapsuleContent({
     );
   }
 
-  const leftIcon = icon ?? 'eds-list-lattice-mobile';
+  const first = icon ?? 'eds-list-lattice-mobile';
+  const names = [first, iconAlt ?? first, iconThird ?? iconAlt ?? first].slice(0, iconCount);
   return (
-    <View style={[styles.iconRow, { gap }]}>
-      <EgSymbol name={leftIcon} size="md" mode={mode} fillTone="primary" />
-      {secondaryReplacement ?? (
-        <EgSymbol name={iconAlt ?? leftIcon} size="md" mode={mode} fillTone="primary" />
+    <View style={[direction === 'vertical' ? styles.iconColumn : styles.iconRow, { gap }]}>
+      {names.map((name, index) =>
+        index === names.length - 1 && secondaryReplacement ? (
+          <Fragment key={index}>{secondaryReplacement}</Fragment>
+        ) : (
+          <EgSymbol key={index} name={name} size="md" mode={mode} fillTone="primary" />
+        ),
       )}
     </View>
   );
@@ -79,6 +89,12 @@ const styles = StyleSheet.create({
   },
   iconRow: {
     flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+  },
+  iconColumn: {
+    flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',

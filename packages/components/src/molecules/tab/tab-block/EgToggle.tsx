@@ -14,6 +14,7 @@ import Animated from 'react-native-reanimated';
 
 import { getNativeLinearGradient } from '../../../atoms/glass/nativeLinearGradient.js';
 import { EgEdsAnimaLayoutContent } from '../../../shared/motion/EgEdsAnimaLayoutContent.js';
+import { EG_SCROLL_INDICATOR_HIDDEN } from '../../../shared/scrollIndicator.js';
 import { getThemeColors } from '../../../theme/index.js';
 import {
   EG_TAB_BLOCK_CHIP_INNER_GAP,
@@ -310,7 +311,7 @@ export function EgToggle(props: EgToggleProps & Pick<ViewProps, 'style'>) {
         {...({
           horizontal: true,
           nestedScrollEnabled: true,
-          showsHorizontalScrollIndicator: false,
+          ...EG_SCROLL_INDICATOR_HIDDEN,
           keyboardShouldPersistTaps: 'handled',
           onScroll: onTabScroll,
           scrollEventThrottle: 16,

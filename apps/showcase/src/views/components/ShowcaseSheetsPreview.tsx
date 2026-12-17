@@ -63,7 +63,8 @@ const SheetsLongContent = memo(function SheetsLongContent({ mode }: { mode: Them
 
 const SHEETS_SUB_PAGES = [
   { key: 'network', title: '选择网络', paragraphs: 2 },
-  { key: 'address', title: '地址簿', paragraphs: 5 },
+  /** 下级 B · 长文溢出 / 滚动与底栏占位（同根 Sheet「长文本」段数）。 */
+  { key: 'address', title: '地址簿', paragraphs: LONG_PARAGRAPH_COUNT },
   { key: 'fee', title: '手续费说明', paragraphs: 1 },
 ] as const;
 
@@ -94,7 +95,7 @@ function SheetsSubSheetContent({ title, paragraphs, mode }: { title: string; par
           key={index}
           style={[styles.paragraph, { color: colors['text-base-secondary'] as string }]}
         >
-          {`${title} · ${LONG_PARAGRAPH}`}
+          {`${title} · ${LONG_PARAGRAPH}（${index + 1}/${paragraphs}）`}
         </Text>
       ))}
     </>

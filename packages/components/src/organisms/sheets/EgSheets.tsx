@@ -58,6 +58,7 @@ import type { EgNavBarAction } from '../tab-bar/nav-bar/EgNavBar.types.js';
 import { getEgNavBarChromeFade } from '../tab-bar/nav-bar/egNavBarChromeFade.js';
 import { useEgNavBarScroll } from '../tab-bar/nav-bar/useEgNavBarScroll.js';
 import type { EgNavBarScrollEdgeEffect } from '../tab-bar/nav-bar/EgNavBar.types.js';
+import { EG_NAV_BAR_NATIVE_SCROLL_EDGE_HIDE_MS } from '../tab-bar/nav-bar/egNavBarNativeScrollEdge.js';
 import {
   egSheetsChromeHeight,
   egSheetsContentTopInset,
@@ -112,6 +113,12 @@ const NATIVE_EDGE_REVEAL_TIMEOUT_MS = 600;
  * 先显示接手的卡片，隔两帧再隐藏交出的卡片，交接期间始终至少一张不透明卡片（不透出遮罩）。
  */
 const SHEETS_PAGE_HANDOFF_MS = 34;
+/**
+ * iOS 26+ 系统 scroll edge：内容层 opacity 归 0 即被系统视为隐藏，恢复后 soft 也不再绘制 —
+ * 上下级淡出终点留下限，交出的整页改移出屏幕而非 opacity 0。
+ */
+const SHEETS_PAGE_FADED_OPACITY = 0.02;
+const SHEETS_PAGE_PARKED_OFFSET = 100000;
 
 function resolveSheetsScrollEdgeEffect(
   active: boolean,
@@ -453,7 +460,7 @@ export function EgSheets({
       if (!reduceMotion) {
         contentScale.value = withSpring(sheetsPageScaleAdvance, sheetsPageSpringConfig);
       }
-      contentOpacity.value = sheetsPageFadeTo(0, sheetsPageFade.forward.out);
+      contentOpacity.value = sheetsPageFadeTo(SHEETS_PAGE_FADED_OPACITY, sheetsPageFade.forward.out);
     },
     reveal: (from) => {
       coveredRef.current = false;
@@ -562,7 +569,7 @@ export function EgSheets({
       if (!reduceMotion) {
         contentScale.value = withSpring(sheetsPageScaleRecede, sheetsPageSpringConfig);
       }
-      contentOpacity.value = sheetsPageFadeTo(0, sheetsPageFade.back.out);
+      contentOpacity.value = sheetsPageFadeTo(SHEETS_PAGE_FADED_OPACITY, sheetsPageFade.back.out);
       return;
     }
     dismissSheetsLayer(sheetsId);
@@ -628,7 +635,7 @@ export function EgSheets({
       offsetY.value = 0;
       glassVisible.value = 0;
       contentScale.value = reduceMotion ? 1 : sheetsPageScaleRecede;
-      contentOpacity.value = 0;
+      contentOpacity.value = SHEETS_PAGE_FADED_OPACITY;
       stackEnterPendingRef.current = true;
       setStackEnterTick((tick) => tick + 1);
       return;
@@ -959,15 +966,25 @@ export function EgSheets({
   const grabberMaterialScrollStyle = useAnimatedStyle(() => ({
     opacity: grabberMaterialProgress.value,
   }));
-  const resolvedContentScrollEdgeEffect = useMemo(
+  /** 上下级共用 — 静止 `hidden` · 滚入栏下 `scrollEdgeEffect`（同 EgNavBar）。 */
+  const resolvedScrollEdgeEffect = useMemo(
     () => resolveSheetsScrollEdgeEffect(scrollEdgeActive, contentScrollable, scrollEdgeEffect),
     [contentScrollable, scrollEdgeActive, scrollEdgeEffect],
   );
-  /** RN 顶栏滚入须 `hard` 才绘 module 底线；内容 scroll edge 仍走 `scrollEdgeEffect`。 */
-  const resolvedNavScrollEdgeEffect = useMemo(
-    () => resolveSheetsScrollEdgeEffect(scrollEdgeActive, contentScrollable, 'hard'),
-    [contentScrollable, scrollEdgeActive],
-  );
+  /** iOS 26+ 系统栏常显，仅切 scroll edge；收顶延迟下发 `hidden`（同 `useEgNavBarScroll`）。 */
+  const [nativeScrollEdgeEffect, setNativeScrollEdgeEffect] =
+    useState<EgNavBarScrollEdgeEffect>('hidden');
+  useEffect(() => {
+    if (resolvedScrollEdgeEffect !== 'hidden') {
+      setNativeScrollEdgeEffect(resolvedScrollEdgeEffect);
+      return undefined;
+    }
+    const timer = setTimeout(
+      () => setNativeScrollEdgeEffect('hidden'),
+      EG_NAV_BAR_NATIVE_SCROLL_EDGE_HIDE_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [resolvedScrollEdgeEffect]);
   const contentPan = useMemo(
     () => buildPan(contentScrollable),
     [buildPan, contentScrollable],
@@ -1105,7 +1122,9 @@ export function EgSheets({
     return { opacity: frame.attach * ownDim.value * dimPresence(offsetY.value, presence.value) };
   });
 
-  const pageStyle = useAnimatedStyle(() => ({ opacity: sheetVisible.value }));
+  const pageStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: sheetVisible.value > 0 ? 0 : SHEETS_PAGE_PARKED_OFFSET }],
+  }));
 
   const backAction: EgNavBarAction = {
     kind: 'icon',
@@ -1263,8 +1282,7 @@ export function EgSheets({
                 <Animated.View style={[styles.scroll, contentFrameStyle]}>
                   <GlassMaskScrollEdgeHost
                     mode={mode}
-                    edgeEffect={resolvedContentScrollEdgeEffect}
-                    active={contentScrollable && scrollEdgeActive}
+                    edgeEffect={nativeScrollEdgeEffect}
                     onEdgeHeightChange={onNativeEdgeHeight}
                   >
                     {scrollBody}
@@ -1291,7 +1309,7 @@ export function EgSheets({
                       showRight={showRight}
                       slotTransition="layout"
                       background="auto"
-                      scrollEdgeEffect={resolvedNavScrollEdgeEffect}
+                      scrollEdgeEffect={resolvedScrollEdgeEffect}
                       scrollOffset={navScroll.scrollOffset}
                       topInset={0}
                       manageStatusBar={false}

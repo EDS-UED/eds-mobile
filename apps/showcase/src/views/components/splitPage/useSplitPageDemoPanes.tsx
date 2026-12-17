@@ -102,7 +102,7 @@ function DemoScroll({ context, children }: { context: EgSplitPagePaneContext; ch
 export function useSplitPageDemoPanes({
   mode,
   auxiliaryNavBar = 'pinned',
-  primaryNavBar = 'pinned',
+  primaryNavBar = 'auto',
   titleAlign = 'leading',
   auxiliaryTitleSize = 'title',
   primaryTitleSize = 'display',
@@ -143,7 +143,7 @@ export function useSplitPageDemoPanes({
         title: `主视图 · ${selected.label}`,
         titleAlign,
         titleSize: primaryTitleSize,
-        pinned: primaryNavBar === 'pinned',
+        pinned: primaryNavBar === 'auto' ? undefined : primaryNavBar === 'pinned',
         back:
           context.mode === 'single'
             ? { accessibilityLabel: '返回辅视图', onPress: () => setSinglePane('auxiliary') }

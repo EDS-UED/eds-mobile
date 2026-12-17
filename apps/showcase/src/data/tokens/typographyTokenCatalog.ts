@@ -41,9 +41,9 @@ function buildTextStyleTokenEntry(style: TextStyleSpecEntry): TokenEntry {
   };
 }
 
-/** TextStyle 列表 — 五张卡（Display~Title · Body · Detail · Footnote · Bar），与 Figma 梯队一致。 */
+/** TextStyle 列表 — 五张卡（Hero~Title · Body · Detail · Footnote · Bar），与 Figma 梯队一致。 */
 const TEXT_STYLE_LIST_CARD_CLASS_NAMES: readonly (readonly string[])[] = [
-  ['typography-display', 'typography-headline', 'typography-title'],
+  ['typography-hero', 'typography-display', 'typography-headline', 'typography-title'],
   [
     'typography-body-large',
     'typography-body-large-strong',

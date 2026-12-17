@@ -1,6 +1,6 @@
 import { GlassBlurBackdrop } from '@eds/mobile-components/glass';
-import { useIsFocused } from '@react-navigation/native';
-import type { ReactNode } from 'react';
+import { NavigationContext, useIsFocused } from '@react-navigation/native';
+import { useContext, type ReactNode } from 'react';
 import { Platform, StyleSheet } from 'react-native';
 
 /**
@@ -10,6 +10,14 @@ import { Platform, StyleSheet } from 'react-native';
 export function ShowcaseNavBlurBackdrop({ children }: { children: ReactNode }) {
   if (Platform.OS !== 'android') {
     return <>{children}</>;
+  }
+  const navigation = useContext(NavigationContext);
+  if (!navigation) {
+    return (
+      <GlassBlurBackdrop style={styles.fill} active>
+        {children}
+      </GlassBlurBackdrop>
+    );
   }
   return <FocusedBlurBackdrop>{children}</FocusedBlurBackdrop>;
 }

@@ -285,7 +285,8 @@ function EgSplitPagePaneView({
     TITLE_PRESETS[
       baseContext.mode === 'single' ? 'title' : (navBar?.titleSize ?? (isAuxiliary ? 'title' : 'display'))
     ]();
-  const pinned = navBar?.pinned ?? true;
+  /** 默认：辅视图常驻；主视图仅单列（只显示主视图）常驻，与辅视图同屏（分栏 / 叠放）时不常驻。 */
+  const pinned = navBar?.pinned ?? (isAuxiliary || baseContext.mode === 'single');
   const navTravel = navTop + egNavBarContentHeight();
   const navFollowStyle = useAnimatedStyle(() =>
     pinned ? {} : { transform: [{ translateY: -Math.min(Math.max(scrollY.value, 0), navTravel) }] },
@@ -383,7 +384,7 @@ function EgSplitPagePaneView({
  * Templates · 主视图 / 辅视图分栏页（iPhone Duo 内屏 · Android 折叠屏展开 · 平板）。
  *
  * 只管断点、两栏几何、背景、顶栏与侧边控制栏，不管栏内内容与导航容器。强制规则：
- * - 顶栏固定于各栏顶部（主 / 辅默认均常驻 `pinned`，单页滚动时导航不移出），各栏独立滚动（栏内滚动容器展开 `ctx.scroll`）；scroll edge 静止隐藏、滚入栏下 soft，
+ * - 顶栏固定于各栏顶部（`pinned` 默认：辅视图常驻；主视图单列常驻、与辅视图同屏时不常驻），各栏独立滚动（栏内滚动容器展开 `ctx.scroll`）；scroll edge 静止隐藏、滚入栏下 soft，
  *   iOS 26+ 由系统栏承载，其余平台 RN 绘制。
  * - 横向出现侧边工具栏时（HIG iPhone Duo Vertical controls）：返回 / 关闭恒入工具栏，其他操作默认入工具栏、
  *   可经 `placement` 放栏内左 / 中 / 右；分栏时辅视图在前、主视图在后。工具栏位置、顺序、间距对齐系统，业务不可改。
@@ -412,6 +413,7 @@ export function EgSplitPage({
   singlePane = 'auxiliary',
   keepInactivePaneMounted = true,
   auxiliaryWidth,
+  auxiliaryWidthPercent,
   auxiliaryMinWidth,
   auxiliaryIdealWidth,
   auxiliaryMaxWidth,
@@ -446,6 +448,7 @@ export function EgSplitPage({
     expandedMinWidth,
     requireLandscape,
     auxiliaryWidth,
+    auxiliaryWidthPercent,
     auxiliaryMinWidth,
     auxiliaryIdealWidth,
     auxiliaryMaxWidth,

@@ -34,7 +34,8 @@ Base → Recipe → Semantic
 | `sheets` | Sheet 呈现（悬浮 ↔ 贴边） |
 | `sheets-detent` | Sheet 档位吸附（无独立 Semantic） |
 | `sheets-dismiss` | Sheet 收起（无独立 Semantic） |
-| `page` | 普通页面左右切换（下层视差 · 轻回弹；弹层内同用） |
+| `sheets-page` | 上下级 Sheet 切换：一张卡片外形自上级档位伸缩到下级档位；内容层上级放大淡出 / 下级自小放大淡入，返回反向（无独立 Semantic） |
+| `page` | 普通页面左右切换（下层视差 · 轻回弹；page-shot 弹层内同用） |
 | `page-back` | 返回 / 侧滑返回（无独立 Semantic） |
 | `page-shot` | 弹层页面 / 卡片展开整页（App Store Today · 内可嵌套 `page`） |
 | `page-shot-dismiss` | 整页飞回源 frame / 下拉收起（无独立 Semantic） |
@@ -49,6 +50,7 @@ Base → Recipe → Semantic
 | `.motion-slide` | `slide` | `slide` |
 | `.motion-layout-content` | `layout-content` | `layout-content` |
 | `.motion-deform` | `deform` | `deform` |
+| `.motion-amount-input` | `amount-input` | `amount-input` |
 | `.motion-offset` | `offset` | `offset` |
 | `.motion-menu` | `menu` | `menu` |
 | `.motion-sheets` | `sheets` | `sheets` |

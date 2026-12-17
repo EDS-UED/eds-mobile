@@ -1,5 +1,6 @@
 import { EgMenu, EgEdsAnimaPress, type EgMenuProps } from '@eds/mobile-components';
 import {
+  AmountInputDemo,
   DeformDemo,
   FadeTabDemo,
   FloatBallDemo,
@@ -167,6 +168,12 @@ export function MotionScenarioPreview({
             mode="light"
             axis={offsetAxisOf(customize)}
           />
+        </View>
+      );
+    case 'amount-input':
+      return (
+        <View style={styles.previewBlock}>
+          <AmountInputDemo mode="light" fitWidth={customize.amountFitWidth} kind={customize.amountKind} />
         </View>
       );
     case 'press':

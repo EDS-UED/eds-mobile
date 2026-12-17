@@ -14,6 +14,11 @@ function androidApiLevel(): number {
   return typeof version === 'number' ? version : Number.parseInt(String(version), 10) || 0;
 }
 
+function transparentFromHex(hex: string): string {
+  const parsed = parseHexColor(hex);
+  return parsed ? formatRgba({ ...parsed, a: 0 }) : 'rgba(0,0,0,0)';
+}
+
 type GlassBoxInsetHighlightOverlayProps = {
   shadows: GlassBoxShadowLayer[];
   /** 与宿主 clip 同一圆角样式（含 `borderCurve`），见 `glassBoxCornerStyle`。 */
@@ -22,35 +27,54 @@ type GlassBoxInsetHighlightOverlayProps = {
 
 /**
  * Inset box-shadow 在 RN 上属于 View background，若与 fill/gradient 同层会被子节点盖住（Android 尤其明显）。
- * 单独叠在最上层，对齐 Figma 内层 Inner Shadow。
+ * 单独叠在最上层，对齐 Figma 内层 Inner Shadow（`glass-specular` / `glass-highlight-top` / `glass-highlight-bottom`）。
  */
 export function GlassBoxInsetHighlightOverlay({
   shadows,
   cornerStyle,
 }: GlassBoxInsetHighlightOverlayProps) {
+  const insetLayers = shadows.filter((layer) => layer.inset);
   const insetStyle = rnGlassBoxInsetShadowClipStyle(shadows);
-  const insetLayer = shadows.find((layer) => layer.inset);
   const LinearGradient = getNativeLinearGradient();
 
   const needsGradientFallback =
     Platform.OS === 'android' &&
     androidApiLevel() < ANDROID_INSET_BOX_SHADOW_MIN_SDK &&
-    insetLayer != null &&
+    insetLayers.length > 0 &&
     LinearGradient != null;
 
   if (!insetStyle.boxShadow && !needsGradientFallback) {
     return null;
   }
 
-  if (needsGradientFallback && insetLayer) {
-    const top = rnColorFromHex(insetLayer.color);
-    const parsed = parseHexColor(insetLayer.color);
-    const transparent = parsed ? formatRgba({ ...parsed, a: 0 }) : 'rgba(0,0,0,0)';
+  if (needsGradientFallback && insetLayers.length > 0) {
+    // CSS inset：offsetY > 0 光带在上沿，< 0 在下沿。
+    const topLayer = insetLayers.find((layer) => layer.offsetY > 0) ?? insetLayers[0];
+    const bottomLayer =
+      insetLayers.find((layer) => layer.offsetY < 0) ??
+      (insetLayers.length > 1 ? insetLayers[insetLayers.length - 1] : undefined);
+    const top = rnColorFromHex(topLayer.color);
+    const transparent = transparentFromHex(topLayer.color);
+
+    if (bottomLayer && bottomLayer !== topLayer) {
+      const bottom = rnColorFromHex(bottomLayer.color);
+      return (
+        <LinearGradient
+          pointerEvents="none"
+          colors={[top, transparent, transparent, bottom]}
+          locations={[0, 0.14, 0.86, 1]}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          style={[styles.overlay, cornerStyle]}
+        />
+      );
+    }
+
     return (
       <LinearGradient
         pointerEvents="none"
         colors={[top, transparent]}
-        locations={[0, 0.45]}
+        locations={[0, 0.28]}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
         style={[styles.overlay, cornerStyle]}

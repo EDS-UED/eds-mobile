@@ -10,6 +10,13 @@ import {
 
 import { EgDivider } from '../divider/divider/EgDivider.js';
 import { GlassBoxEffectLayers } from './GlassBoxEffectLayers.js';
+import {
+  GlassBoxEdgeInsetLayers,
+  GlassBoxEdgeOuterLayers,
+  isGlassBoxEdgeInsetLayer,
+  isGlassBoxEdgeOuterLayer,
+} from './GlassBoxEdgeLayers.js';
+import { resolveGlassBoxSmoothCurve } from './glassBoxSmoothPath.js';
 import { GlassBoxInsetHighlightOverlay } from './GlassBoxInsetHighlightOverlay.js';
 import { rnGlassBoxOuterShadowHostStyle } from './glassBoxRnStyle.js';
 import {
@@ -33,7 +40,36 @@ import { useGlassMaskNativeEdge } from './GlassMaskScrollEdge.js';
 import { getNativeGlassView } from './nativeLiquidGlass.js';
 import { shouldUseEgGlassNativeStack } from './resolveEgGlassStack.js';
 
-/** Sheets 卡片 · Effect `glass-sheets-box`（`radius-2xl` · `box-flotation` · shallow 阴影）。 */
+const HOST_RADIUS_KEYS = [
+  'borderRadius',
+  'borderCurve',
+  'borderTopLeftRadius',
+  'borderTopRightRadius',
+  'borderBottomLeftRadius',
+  'borderBottomRightRadius',
+  'borderTopStartRadius',
+  'borderTopEndRadius',
+  'borderBottomStartRadius',
+  'borderBottomEndRadius',
+] as const;
+
+/**
+ * 宿主圆角由 EgGlass 统一下发：`style.borderRadius` 视为该盒圆角（如胶囊 `radius-full`），
+ * 本体 / RN 阴影 / 平滑边缘层同一半径；外部圆角键不得单独作用于宿主，否则阴影与本体错位。
+ */
+function splitGlassHostStyle(style: StyleProp<ViewStyle> | undefined): {
+  hostStyle: ViewStyle;
+  styleRadius?: number;
+} {
+  const flat: Record<string, unknown> = { ...((style ? StyleSheet.flatten(style) : null) ?? {}) };
+  const styleRadius = typeof flat.borderRadius === 'number' ? flat.borderRadius : undefined;
+  for (const key of HOST_RADIUS_KEYS) {
+    delete flat[key];
+  }
+  return { hostStyle: flat as ViewStyle, styleRadius };
+}
+
+/** Sheets 卡片 · Effect `glass-sheets-box`（`radius-2xl` · `box-flotation` · `stroke-xs` + `stroke-same-black-shallow` · shallow 阴影）。 */
 export const EG_GLASS_SHEETS_BOX = 'glass-sheets-box' as const satisfies GlassBoxClassName;
 
 export type EgGlassProps = {
@@ -97,7 +133,8 @@ export function EgGlass({
 
   const maskBox = box === 'glass-mask-box';
   const nativeMaskEdge = useGlassMaskNativeEdge();
-  const compositionRadius = borderRadiusOverride ?? composition.borderRadius;
+  const { hostStyle, styleRadius } = useMemo(() => splitGlassHostStyle(style), [style]);
+  const compositionRadius = borderRadiusOverride ?? styleRadius ?? composition.borderRadius;
   const radiusStyle = glassBoxRadiusStyle(box, compositionRadius);
   const borderWidth = maskBox ? 0 : (composition.border?.width ?? 0);
   const baseRadius =
@@ -123,12 +160,18 @@ export function EgGlass({
   }, []);
 
   const outerShadows = maskBox ? [] : composition.shadows;
+  const smoothCurve = resolveGlassBoxSmoothCurve(layout.width, layout.height, borderRadius);
+  const edgeOuterShadows = smoothCurve ? outerShadows.filter(isGlassBoxEdgeOuterLayer) : [];
+  const edgeInsetShadows = smoothCurve ? outerShadows.filter(isGlassBoxEdgeInsetLayer) : [];
+  const rnShadows = smoothCurve
+    ? outerShadows.filter((layer) => !isGlassBoxEdgeOuterLayer(layer) && !isGlassBoxEdgeInsetLayer(layer))
+    : outerShadows;
 
   const shadowHostStyle: ViewStyle = {
     ...cornerStyle,
     backgroundColor: 'transparent',
     overflow: 'visible',
-    ...rnGlassBoxOuterShadowHostStyle(outerShadows),
+    ...rnGlassBoxOuterShadowHostStyle(rnShadows),
   };
 
   if (maskBox && nativeMaskEdge && !forceBackdropBlur) {
@@ -157,7 +200,7 @@ export function EgGlass({
 
     return (
       <View
-        style={StyleSheet.flatten([styles.shadowHost, nativeShadowHostStyle, style])}
+        style={StyleSheet.flatten([styles.shadowHost, hostStyle, nativeShadowHostStyle]) as ViewStyle}
         onLayout={onLayout}
         testID={testID}
       >
@@ -193,14 +236,25 @@ export function EgGlass({
     borderStyle: 'solid',
     borderWidth: strokeWidth,
     borderColor,
+    /** iOS 仅在裁切时交给 CALayer 画边（随 `borderCurve`）；否则 RN 自绘圆弧，与平滑本体错位。 */
+    overflow: 'hidden',
   };
 
   return (
     <View
-      style={StyleSheet.flatten([styles.shadowHost, shadowHostStyle, style])}
+      style={StyleSheet.flatten([styles.shadowHost, hostStyle, shadowHostStyle]) as ViewStyle}
       onLayout={onLayout}
       testID={testID}
     >
+      {smoothCurve ? (
+        <GlassBoxEdgeOuterLayers
+          layers={edgeOuterShadows}
+          curve={smoothCurve}
+          width={layout.width}
+          height={layout.height}
+          radius={borderRadius}
+        />
+      ) : null}
       <SmoothCornerView
         style={clipStyle}
         pointerEvents="none"
@@ -214,7 +268,16 @@ export function EgGlass({
           </View>
         ) : null}
         <GlassBoxEffectLayers mode={mode} composition={composition} />
-        <GlassBoxInsetHighlightOverlay shadows={outerShadows} cornerStyle={cornerStyle} />
+        <GlassBoxInsetHighlightOverlay shadows={rnShadows} cornerStyle={cornerStyle} />
+        {smoothCurve ? (
+          <GlassBoxEdgeInsetLayers
+            layers={edgeInsetShadows}
+            curve={smoothCurve}
+            width={layout.width}
+            height={layout.height}
+            radius={borderRadius}
+          />
+        ) : null}
       </SmoothCornerView>
       {rnBorder ? <View pointerEvents="none" style={strokeStyle} /> : null}
       {children}

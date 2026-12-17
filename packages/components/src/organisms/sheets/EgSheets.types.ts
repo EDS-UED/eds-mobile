@@ -30,11 +30,18 @@ export type EgSheetsActionsBlankCompensation =
   | 'spacing-14'
   | 'spacing-16';
 
+/**
+ * 已有 `EgSheets` 呈现时再呈现的 `EgSheets` 为下级 Sheet：不另叠遮罩，
+ * 上级整张隐藏、下级整张显示（Recipe sheets-page）；下级收起即反向回到上级。
+ */
 export type EgSheetsProps = {
   visible: boolean;
   /** 收起动画结束后回调（关闭按钮 / 遮罩 / 下拉 / 系统返回 / 外部 `visible=false`）。 */
   onDismiss: () => void;
-  /** 可停靠档位，按高度升序去重；默认 `['medium', 'large']`（小档需显式开启）。 */
+  /**
+   * 可停靠档位，按高度升序去重；默认 `['medium', 'large']`（小档需显式开启）。
+   * 叠在已有 Sheet 之上呈现（下级 Sheet）时默认 `['adaptive']`。
+   */
   detents?: readonly EgSheetsDetent[];
   /** 打开时档位；默认 `'medium'`（不在 detents 内则取 `detents[0]`）。 */
   initialDetent?: EgSheetsDetent;
@@ -46,10 +53,10 @@ export type EgSheetsProps = {
   showTitle?: boolean;
   /**
    * 顶部左侧按钮 · EDS 锁定为返回（`eds-arrow-left-ios`），业务侧禁止修改 / 替换，仅可显隐。
-   * 默认隐藏。
+   * 默认隐藏；下级 Sheet 默认显示。
    */
   showLeft?: boolean;
-  /** 左侧返回按钮点击回调（按钮样式与图标不可定制）。 */
+  /** 左侧返回按钮点击回调（按钮样式与图标不可定制）；下级 Sheet 缺省为收起自身、回到上级。 */
   onBack?: () => void;
   /** 显示顶栏右侧操作；默认 `true`。 */
   showRight?: boolean;

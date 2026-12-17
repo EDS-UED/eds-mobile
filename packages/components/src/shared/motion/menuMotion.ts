@@ -34,64 +34,31 @@ function rubberBand(distance: number, limit: number) {
 }
 
 /**
- * EgMenu 所在屏幕分区 → 可拉伸方向：`x` 1 仅右 · −1 仅左 · 0 左右；`y` 1 仅下 · −1 仅上。
- * 按触发器中心（浮层自此长出）：水平落在窗口三等分的左 / 中 / 右；垂直在窗口上半 / 下半。
+ * 手指越出面板 [start, end] 的有符号距离（px）：越过 end 侧为正、越过 start 侧为负、面板内为 0。
+ * 不限方向（同 iOS 27 Menu）：左 / 右 / 上 / 下及斜向均可拉伸。
  */
-export function menuStretchAllowance(
-  centerX: number,
-  centerY: number,
-  windowWidth: number,
-  windowHeight: number,
-): { x: -1 | 0 | 1; y: -1 | 1 } {
-  const third = windowWidth / 3;
-  return {
-    x: centerX < third ? 1 : centerX > third * 2 ? -1 : 0,
-    y: centerY < windowHeight / 2 ? 1 : -1,
-  };
-}
-
-/** 位移按允许方向截断：`allow` 0 双向放行，±1 仅保留同号分量。 */
-export function menuStretchClampTranslation(translation: number, allow: number) {
+export function menuStretchOverflow(position: number, start: number, end: number) {
   'worklet';
-  if (allow > 0) {
-    return Math.max(0, translation);
+  if (position > end) {
+    return position - end;
   }
-  if (allow < 0) {
-    return Math.min(0, translation);
+  if (position < start) {
+    return position - start;
   }
-  return translation;
-}
-
-/**
- * 手指越出面板 [start, end] 的距离（px · ≥ 0），仅计 `allow` 允许的一侧：
- * 1 仅 end 侧 · −1 仅 start 侧 · 0 两侧。
- */
-export function menuStretchOverflow(
-  position: number,
-  start: number,
-  end: number,
-  allow: number,
-) {
-  'worklet';
-  const beyondEnd = Math.max(0, position - end);
-  const beyondStart = Math.max(0, start - position);
-  if (allow > 0) {
-    return beyondEnd;
-  }
-  if (allow < 0) {
-    return beyondStart;
-  }
-  return Math.max(beyondEnd, beyondStart);
+  return 0;
 }
 
 /**
  * 拖拽位移 → 拉伸量（px · ≥ 0）。
  * - 手指在面板内：仅极小变形（橡皮筋上限 = 全量 limit × ratio-menu-stretch-inside）
- * - 越出面板边缘：`overflow` 1:1 驱动大幅变形（上限 = 全量 limit）
+ * - 越出面板边缘：`overflow` 驱动大幅变形（上限 = 全量 limit）
+ * - `room` 为该侧面板边缘到屏幕边的余量：不足橡皮筋行程（~2/3 limit）时按 overflow / room 缓出映射满幅，
+ *   贴近屏幕边的一侧（如左对齐面板向左）拖到屏幕边与宽裕一侧同幅。
  */
 export function menuStretchAmount(
   translation: number,
   overflow: number,
+  room: number,
   size: number,
   axis: 'x' | 'y',
 ) {
@@ -99,7 +66,15 @@ export function menuStretchAmount(
   const ratio = axis === 'x' ? menuStretchRatioX : menuStretchRatioY;
   const limit = size * ratio;
   const inside = rubberBand(Math.abs(translation), limit * menuStretchInsideRatio);
-  const outside = rubberBand(Math.max(0, overflow), limit);
+  const distance = Math.abs(overflow);
+  const reach = (2 * limit) / menuStretchResistance;
+  let outside: number;
+  if (room >= reach) {
+    outside = rubberBand(distance, limit);
+  } else {
+    const t = Math.min(1, distance / Math.max(1, room));
+    outside = limit * (1 - (1 - t) * (1 - t));
+  }
   return Math.min(limit, inside + outside);
 }
 

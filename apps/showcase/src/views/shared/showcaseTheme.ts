@@ -130,7 +130,7 @@ export const showcaseTheme = {
   },
 };
 
-/** Generic shallow tile — fill `material-card-shallow` + `blockRadius` (token hub rows, nav cards, fences). */
+/** 浅底块外观 — 传入 {@link showcaseCardFillColor}（`box-flotation`）+ `blockRadius`。 */
 export function showcaseShallowBlockSurface(backgroundColor: string): ViewStyle {
   return {
     backgroundColor,
@@ -138,14 +138,13 @@ export function showcaseShallowBlockSurface(backgroundColor: string): ViewStyle 
   };
 }
 
-/** 列表卡片铺色 — `box-page`；与页面底同色时用 `material-card-shallow` 保持层次。 */
+/** 列表 / 文档 / 代码块等卡片铺色 — semantic `box-flotation`（叠在 `box-page-card` 滚动底上）。 */
 export function showcaseCardFillColor(colors: ShowcaseColorMap): string {
-  const card = (colors['box-page'] as string | undefined) ?? '';
-  const page = (colors['box-page-card'] as string | undefined) ?? '';
-  if (card && page && card === page) {
-    return (colors['material-card-shallow'] as string | undefined) ?? card;
-  }
-  return card;
+  return (
+    (colors['box-flotation'] as string | undefined) ??
+    (colors['box-page'] as string | undefined) ??
+    showcasePageBackgroundColor(colors)
+  );
 }
 
 /** Showcase 卡片容器 — 实底 + radius-lg；无描边 / 阴影。 */
@@ -179,14 +178,9 @@ export function showcasePageBackgroundColor(colors: ShowcaseColorMap): string {
   return colors['box-page-card'] ?? colors.page ?? '';
 }
 
-/** 详情「预览」卡片铺色 · `box-page`；与滚动底（`box-page-card`）同色时 → `material-card-shallow`。 */
+/** 详情「预览」外层卡铺色 — 与 {@link showcaseCardFillColor} 同值（`box-flotation`）。 */
 export function showcasePreviewScreenFillColor(colors: ShowcaseColorMap): string {
-  const surface = (colors['box-page'] as string | undefined) ?? '';
-  const scroll = showcasePageBackgroundColor(colors);
-  if (surface && scroll && surface === scroll) {
-    return (colors['material-card-shallow'] as string | undefined) ?? surface;
-  }
-  return surface;
+  return showcaseCardFillColor(colors);
 }
 
 export function showcasePreviewScreenChromeStyle(colors: ShowcaseColorMap): ViewStyle {

@@ -258,6 +258,8 @@ export function motionScenarioUsageSnippet(scenarioId: string): string {
       return "const tokens = resolveFloatMotionTokens();\nconst motion = EdsSemanticAnima('float');\nconst opacityT = { duration: tokens.opacityDurationMs, easing: reanimatedBezierFromCss(tokens.opacityEasing) };\ntranslate.value = withSpring(visible ? 0 : offset, motion.springConfig);\nscale.value = withSpring(visible ? tokens.scaleVisible : tokens.scaleOrigin, motion.springConfig);\nopacity.value = withTiming(visible ? tokens.opacityVisible : tokens.opacityHidden, opacityT);";
     case 'deform':
       return "const motion = EdsSemanticAnima('deform');\nwidth.value = withTiming(nextWidth, motion.timingConfig);\nradius.value = withTiming(nextRadius, motion.timingConfig);";
+    case 'amount-input':
+      return "import { EgEdsAnimaAmountInput } from '@eds/mobile-components';\n\n<EgEdsAnimaAmountInput value={formatAmount(raw)} shakeSignal={rejectCount} />";
     case 'offset':
       return "const motion = EdsSemanticAnima('offset');\ntranslate.value = withSpring(to, motion.springConfig);";
     case 'menu':

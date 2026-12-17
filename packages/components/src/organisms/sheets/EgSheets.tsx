@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Dimensions,
   Modal,
@@ -17,6 +17,7 @@ import Animated, {
   useDerivedValue,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
@@ -25,11 +26,18 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { triggerGlassPressHaptic } from '../../atoms/glass/glassPressHaptic.js';
 import {
+  mixSheetsFrame,
   resolveSheetsDetentIndex,
   sheetsDetentSpringConfig,
   sheetsDismissTimingConfig,
   sheetsFrameForSheet,
   sheetsFrameTokens,
+  type SheetsFrame,
+  sheetsPageFade,
+  sheetsPageScaleAdvance,
+  sheetsPageScaleRecede,
+  sheetsPageSpringConfig,
+  type SheetsPageFadeTiming,
   sheetsPresentSpringConfig,
   sheetsTopOffset,
 } from '../../shared/motion/sheetsMotion.js';
@@ -62,10 +70,24 @@ import {
   SHEETS_MAX_WIDTH,
 } from './egSheetsChromeMetrics.js';
 import type { EgSheetsDetent, EgSheetsProps } from './EgSheets.types.js';
+import {
+  allocateSheetsId,
+  coverSheetsBelow,
+  dismissSheetsLayer,
+  hasPresentedSheets,
+  presentSheetsLayer,
+  sheetsLayerBelow,
+  sheetsStackRootId,
+  type SheetsGeometry,
+  type SheetsLayer,
+} from './sheetsStack.js';
+import { setSheetsGuest, useSheetsGuests } from './sheetsPortal.js';
 
 const DETENT_ORDER: readonly EgSheetsDetent[] = ['small', 'medium', 'adaptive', 'large'];
 const DETENT_FRACTION = { small: 0.28, medium: 0.5 } as const;
 const DEFAULT_DETENTS: readonly EgSheetsDetent[] = ['medium', 'large'];
+/** 下级 Sheet（叠在已有 Sheet 之上）未指定 `detents` 时的默认档位。 */
+const STACKED_DETENTS: readonly EgSheetsDetent[] = ['adaptive'];
 /** 低于最小档继续下拉超过该比例即收起。 */
 const DISMISS_DRAG_RATIO = 0.3;
 const DISMISS_VELOCITY = 800;
@@ -85,6 +107,11 @@ const REDUCED_MOTION_FADE_MS = 180;
 const SHEETS_CONTENT_PADDING = mobileTheme.spacing['spacing-5'] as number;
 /** iOS 26+ 原生栈未回传栏高时，内容区最迟在该时长后显现。 */
 const NATIVE_EDGE_REVEAL_TIMEOUT_MS = 600;
+/**
+ * iOS 26+ 上下级各在独立 `transparentModal`（RN `Modal` 宿主则寄放同一 Modal，见 `sheetsPortal`），两张卡片的显隐无法保证同帧提交：
+ * 先显示接手的卡片，隔两帧再隐藏交出的卡片，交接期间始终至少一张不透明卡片（不透出遮罩）。
+ */
+const SHEETS_PAGE_HANDOFF_MS = 34;
 
 function resolveSheetsScrollEdgeEffect(
   active: boolean,
@@ -92,6 +119,19 @@ function resolveSheetsScrollEdgeEffect(
   whenActive: EgNavBarScrollEdgeEffect,
 ): EgNavBarScrollEdgeEffect {
   return scrollable && active ? whenActive : 'hidden';
+}
+function sheetsPageFadeTo(
+  target: number,
+  timing: SheetsPageFadeTiming,
+  callback?: (finished?: boolean) => void,
+) {
+  'worklet';
+  const animation = withTiming(
+    target,
+    { duration: timing.duration, easing: timing.easing },
+    callback,
+  );
+  return timing.delay > 0 ? withDelay(timing.delay, animation) : animation;
 }
 function normalizeDetents(detents: readonly EgSheetsDetent[] | undefined): EgSheetsDetent[] {
   const picked = DETENT_ORDER.filter((detent) => (detents ?? DEFAULT_DETENTS).includes(detent));
@@ -101,11 +141,14 @@ function normalizeDetents(detents: readonly EgSheetsDetent[] | undefined): EgShe
 /**
  * Sheets · EdsSemanticAnima('sheets') — iOS 27 Sheet：
  * 自底部滑入 → 部分档悬浮卡片（四周 inset · 四角圆角）→ large 档贴边（顶边距系统条 motion-offset-sheets-top）；
- * 卡片 `EgGlass` · `glass-sheets-box`；背后遮罩小中 `effect-sheets-background`、大档 `material-base-tertiary`；
+ * 卡片 `EgGlass` · `glass-sheets-box`（细描边 `stroke-same-black-shallow` · 无 Liquid 左右黑边 / 上下光）；遮罩浅 `effect-sheets-background-shallow`、深 `effect-sheets-background-deep`；
  * 顶部 EgNavBar 悬浮于内容之上（边距 + 内容定高；可选拖拽指示条），`background="auto"`（内容滚入栏下才显现背景与 scroll edge）。
  * 小 / 中档内容区不滚动、整张可拖拽；最高档内容区滚动，顶栏拖拽或长按内容区拖拽。
  * 顶栏：左侧返回（默认隐藏）；右侧默认关闭，可由 `rightAction` 覆盖（如文本 `EgGlassCapsule`）。
  * 顶栏按钮 / 内容插槽 / action 距卡片边恒定，不随档位变化。
+ * 下级 Sheet：已有 Sheet 呈现时再呈现的 `EgSheets` — 视觉上始终一张卡片（Recipe sheets-page）：
+ * 上下级同进度把卡片外形自上级档位伸缩到下级档位，内容层以卡片底边中点缩放 + 交叉淡化，卡片底不做透明度；
+ * 下级不另叠遮罩（沿用上级），收起时反向伸缩回上级档位。
  */
 export function EgSheets({
   visible,
@@ -116,8 +159,8 @@ export function EgSheets({
   onDetentChange,
   title,
   showTitle = true,
-  showLeft = false,
-  onBack,
+  showLeft: showLeftProp,
+  onBack: onBackProp,
   showRight = true,
   rightAction: rightActionProp,
   dismissible = true,
@@ -132,6 +175,22 @@ export function EgSheets({
   flushToEdges = false,
   testID,
 }: EgSheetsProps) {
+  const sheetsIdRef = useRef(0);
+  if (sheetsIdRef.current === 0) {
+    sheetsIdRef.current = allocateSheetsId();
+  }
+  const sheetsId = sheetsIdRef.current;
+  /** 是否为下级 Sheet · 每次呈现（visible 变为 true）时判定，呈现期间不变。 */
+  const stackedRef = useRef(false);
+  /** `stackedRef` 的 UI 线程副本 · 下拉收起时判定走「回到上级」伸缩。 */
+  const stackedSV = useSharedValue(false);
+  const wasVisibleRef = useRef(false);
+  if (visible && !wasVisibleRef.current) {
+    stackedRef.current = hasPresentedSheets(sheetsId);
+  }
+  wasVisibleRef.current = visible;
+  const stacked = stackedRef.current;
+  const showLeft = showLeftProp ?? stacked;
   const colors = getThemeColors(mode);
   const reduceMotion = useReducedMotion();
   const safeArea = useSafeAreaInsets();
@@ -157,7 +216,7 @@ export function EgSheets({
     sheetBottomLiftSV.value = sheetBottomLift;
   }, [sheetBottomLift, sheetBottomLiftSV]);
 
-  const detentKey = normalizeDetents(detentsProp).join(',');
+  const detentKey = normalizeDetents(detentsProp ?? (stacked ? STACKED_DETENTS : undefined)).join(',');
   const detentNames = useMemo(() => detentKey.split(',') as EgSheetsDetent[], [detentKey]);
   const largeHeight = Math.round(
     wideLayout
@@ -268,6 +327,9 @@ export function EgSheets({
   }, [detentHeights, detentNames]);
 
   const [mounted, setMounted] = useState(visible);
+  /** RN `Modal` 宿主下叠在已有 Sheet 之上 → 寄放进栈底 Sheet 的 Modal（见 `sheetsPortal`）；iOS 26+ 恒为 null。 */
+  const [portalHostId, setPortalHostId] = useState<number | null>(null);
+  const guests = useSheetsGuests(sheetsId);
   const [contentScrollEnabled, setContentScrollEnabled] = useState(initialIndex === topIndex);
   /** 顶栏背景 `auto`：内容滚入栏下时显现（同 EgNavBar 页面态）。 */
   const navScroll = useEgNavBarScroll({ nativeScrollEdge: false });
@@ -311,6 +373,119 @@ export function EgSheets({
   const closing = useSharedValue(0);
   /** 拖拽进行中冻结滚动态：避免跨档时重建内容区手势而中断当前拖拽。 */
   const dragging = useSharedValue(false);
+  /** 上下级切换 · 内容层缩放 / 透明度（Recipe sheets-page · 卡片底不参与）。 */
+  const contentScale = useSharedValue(1);
+  const contentOpacity = useSharedValue(1);
+  /** 整张显隐 · 仅瞬时切换（被下级接手外形后隐藏）。 */
+  const sheetVisible = useSharedValue(1);
+  /** 卡片底显隐 · 仅瞬时切换（上下级伸缩期间由上级卡片承载外形，毛玻璃不做半透明）。 */
+  const glassVisible = useSharedValue(1);
+  /** 卡片外形伸缩：非 null 时外形取 from → to 按 morphProgress 插值，不由自身档位推导。 */
+  const morph = useSharedValue<{ from: SheetsFrame; to: SheetsFrame } | null>(null);
+  const morphProgress = useSharedValue(1);
+  /** 自身遮罩 · 下级 Sheet 为 0（沿用上级遮罩）。 */
+  const ownDim = useSharedValue(1);
+  const stackEnterPendingRef = useRef(false);
+  const [stackEnterTick, setStackEnterTick] = useState(0);
+  /**
+   * 被下级覆盖期间不随档位 / 容器变化重新落位。
+   * 仅 ref：切换起步帧不得触发本层整树重渲染（会卡住 UI 线程、伸缩首帧跳变）；触摸由下级全屏 Modal 承接。
+   */
+  const coveredRef = useRef(false);
+
+  const resolveFrame = (height: number): SheetsFrame => {
+    'worklet';
+    const pending = morph.value;
+    if (pending !== null) {
+      return mixSheetsFrame(pending.from, pending.to, morphProgress.value);
+    }
+    return sheetsFrameForSheet(height, attachFrom, attachTo, sheetsFrameTokens, flushToEdgesSV.value);
+  };
+  const readGeometry = (): SheetsGeometry => {
+    const height = sheetHeight.value;
+    return { height, frame: resolveFrame(height), offsetY: offsetY.value };
+  };
+  const restingGeometry = (): SheetsGeometry => {
+    const height = detentHeights[Math.min(currentIndex.value, detentHeights.length - 1)]!;
+    return {
+      height,
+      frame: sheetsFrameForSheet(height, attachFrom, attachTo, sheetsFrameTokens, flushEffective),
+      offsetY: 0,
+    };
+  };
+  /** 卡片外形 from → to：高度与外形插值同一 spring（线性弹簧归一化轨迹一致 → 上下级逐帧同形）。 */
+  const startMorph = (
+    from: SheetsGeometry,
+    to: SheetsGeometry,
+    onSettled?: (finished?: boolean) => void,
+  ) => {
+    morph.value = { from: from.frame, to: to.frame };
+    morphProgress.value = 0;
+    sheetHeight.value = from.height;
+    offsetY.value = from.offsetY;
+    if (reduceMotion) {
+      sheetHeight.value = withTiming(to.height, { duration: REDUCED_MOTION_FADE_MS });
+      offsetY.value = withTiming(to.offsetY, { duration: REDUCED_MOTION_FADE_MS });
+      morphProgress.value = withTiming(1, { duration: REDUCED_MOTION_FADE_MS }, onSettled);
+      return;
+    }
+    sheetHeight.value = withSpring(to.height, sheetsPageSpringConfig);
+    if (from.offsetY !== to.offsetY) {
+      offsetY.value = withSpring(to.offsetY, sheetsPageSpringConfig);
+    }
+    morphProgress.value = withSpring(1, sheetsPageSpringConfig, onSettled);
+  };
+  const motionRef = useRef({ readGeometry, restingGeometry, startMorph });
+  motionRef.current = { readGeometry, restingGeometry, startMorph };
+
+  const layerImplRef = useRef<SheetsLayer | null>(null);
+  layerImplRef.current = {
+    geometry: readGeometry,
+    restingGeometry,
+    cover: (to) => {
+      coveredRef.current = true;
+      startMorph(readGeometry(), to, (finished) => {
+        'worklet';
+        if (finished) {
+          sheetVisible.value = withDelay(SHEETS_PAGE_HANDOFF_MS, withTiming(0, { duration: 0 }));
+        }
+      });
+      if (!reduceMotion) {
+        contentScale.value = withSpring(sheetsPageScaleAdvance, sheetsPageSpringConfig);
+      }
+      contentOpacity.value = sheetsPageFadeTo(0, sheetsPageFade.forward.out);
+    },
+    reveal: (from) => {
+      coveredRef.current = false;
+      sheetVisible.value = 1;
+      startMorph(from ?? readGeometry(), restingGeometry(), (finished) => {
+        'worklet';
+        if (finished) {
+          morph.value = null;
+        }
+      });
+      if (!reduceMotion) {
+        contentScale.value = withSpring(1, sheetsPageSpringConfig);
+      }
+      contentOpacity.value = sheetsPageFadeTo(1, sheetsPageFade.back.in);
+    },
+    unstack: () => {
+      stackedRef.current = false;
+      stackedSV.value = false;
+      glassVisible.value = 1;
+      ownDim.value = withTiming(1, sheetsPageFade.forward.in);
+    },
+  };
+  const sheetsLayer = useMemo(
+    (): SheetsLayer => ({
+      geometry: () => layerImplRef.current!.geometry(),
+      restingGeometry: () => layerImplRef.current!.restingGeometry(),
+      cover: (to) => layerImplRef.current!.cover(to),
+      reveal: (from) => layerImplRef.current!.reveal(from),
+      unstack: () => layerImplRef.current!.unstack(),
+    }),
+    [],
+  );
 
   const onRootLayout = useCallback((event: LayoutChangeEvent) => {
     const next = Math.round(event.nativeEvent.layout.height);
@@ -321,13 +496,16 @@ export function EgSheets({
 
   const finishClose = useCallback(() => {
     closingRef.current = false;
+    dismissSheetsLayer(sheetsId);
     setMounted(false);
     onDismissRef.current();
-  }, []);
+  }, [sheetsId]);
 
   const markClosing = useCallback(() => {
     closingRef.current = true;
-  }, []);
+    dismissSheetsLayer(sheetsId);
+  }, [sheetsId]);
+  useEffect(() => () => dismissSheetsLayer(sheetsId), [sheetsId]);
 
   const onDetentSettled = useCallback(
     (index: number) => {
@@ -347,7 +525,7 @@ export function EgSheets({
 
   useAnimatedReaction(
     () => {
-      if (dragging.value) {
+      if (dragging.value || morph.value !== null) {
         return -1;
       }
       return sheetHeight.value >= maxHeight - TOP_DETENT_EPSILON_PX ? 1 : 0;
@@ -365,6 +543,7 @@ export function EgSheets({
       return;
     }
     closingRef.current = true;
+    stackEnterPendingRef.current = false;
     closing.value = 1;
     const done = (finished?: boolean) => {
       'worklet';
@@ -372,6 +551,21 @@ export function EgSheets({
         scheduleOnRN(finishClose);
       }
     };
+    if (stackedRef.current) {
+      const motion = motionRef.current;
+      const from = motion.readGeometry();
+      const to = sheetsLayerBelow(sheetsId)?.restingGeometry() ?? from;
+      dismissSheetsLayer(sheetsId, from);
+      glassVisible.value = withDelay(SHEETS_PAGE_HANDOFF_MS, withTiming(0, { duration: 0 }));
+      /** 内容淡出早于伸缩落定；卸载 Modal 较重，待上级伸缩落定后再卸载，避免伸缩中途掉帧。 */
+      motion.startMorph(from, to, done);
+      if (!reduceMotion) {
+        contentScale.value = withSpring(sheetsPageScaleRecede, sheetsPageSpringConfig);
+      }
+      contentOpacity.value = sheetsPageFadeTo(0, sheetsPageFade.back.out);
+      return;
+    }
+    dismissSheetsLayer(sheetsId);
     const target = sheetHeight.value + sheetLayoutInset + sheetBottomLiftSV.value;
     exitFrom.value = offsetY.value;
     exitDimFrom.value = 1;
@@ -387,11 +581,15 @@ export function EgSheets({
     exitDistance,
     exitFrom,
     finishClose,
+    contentOpacity,
+    contentScale,
+    glassVisible,
     offsetY,
     presence,
     reduceMotion,
     sheetHeight,
     sheetLayoutInset,
+    sheetsId,
   ]);
 
   useEffect(() => {
@@ -412,6 +610,32 @@ export function EgSheets({
       setContentRevealed(false);
     }
     setMounted(true);
+    coveredRef.current = false;
+    morph.value = null;
+    morphProgress.value = 1;
+    sheetVisible.value = 1;
+    stackedRef.current = presentSheetsLayer(sheetsId, sheetsLayer);
+    stackedSV.value = stackedRef.current;
+    if (stackedRef.current) {
+      /** 同一实例换内容再次呈现时，上次自适应高度已过期 → 入场须等本次量得的高度作伸缩终点。 */
+      pendingContentHeightRef.current = null;
+      setMeasuredContentHeight(0);
+    }
+    setPortalHostId(stackedRef.current && !isIos26OrLater() ? (sheetsStackRootId(sheetsId) ?? null) : null);
+    ownDim.value = stackedRef.current ? 0 : 1;
+    if (stackedRef.current) {
+      presence.value = 1;
+      offsetY.value = 0;
+      glassVisible.value = 0;
+      contentScale.value = reduceMotion ? 1 : sheetsPageScaleRecede;
+      contentOpacity.value = 0;
+      stackEnterPendingRef.current = true;
+      setStackEnterTick((tick) => tick + 1);
+      return;
+    }
+    glassVisible.value = 1;
+    contentScale.value = 1;
+    contentOpacity.value = 1;
     if (reduceMotion) {
       offsetY.value = 0;
       presence.value = 0;
@@ -424,6 +648,46 @@ export function EgSheets({
     // 仅在 visible 切换时呈现 / 收起。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
+  /** 下级 Sheet 入场 · 待自适应高度量得、内容区显现后起步，避免入场中卡片高度跳变 / 内容后出。 */
+  useEffect(() => {
+    if (!stackEnterPendingRef.current || !mounted || !contentRevealed) {
+      return;
+    }
+    if (detentNames[currentIndex.value] === 'adaptive' && measuredContentHeight <= 0) {
+      return;
+    }
+    /** 量得高度后再隔两帧起步（期间高度再变则重新计时），伸缩终点即落定高度，不在入场末尾跳变。 */
+    const start = () => {
+      if (!stackEnterPendingRef.current) {
+        return;
+      }
+      stackEnterPendingRef.current = false;
+      const to = restingGeometry();
+      const from = sheetsLayerBelow(sheetsId)?.geometry() ?? to;
+      coverSheetsBelow(sheetsId, to);
+      startMorph(from, to, (finished) => {
+        'worklet';
+        if (finished) {
+          glassVisible.value = 1;
+          morph.value = null;
+        }
+      });
+      if (!reduceMotion) {
+        contentScale.value = withSpring(1, sheetsPageSpringConfig);
+      }
+      contentOpacity.value = sheetsPageFadeTo(1, sheetsPageFade.forward.in);
+    };
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(start);
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+    // 仅在入场待定条件变化时检查。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stackEnterTick, mounted, contentRevealed, measuredContentHeight, detentHeights]);
   useEffect(() => {
     if (!mounted || contentRevealed) {
       return;
@@ -463,7 +727,7 @@ export function EgSheets({
   }, [detent]);
 
   useEffect(() => {
-    if (!mounted || closingRef.current) {
+    if (!mounted || closingRef.current || coveredRef.current) {
       return;
     }
     const index = Math.min(currentIndex.value, topIndex);
@@ -473,7 +737,7 @@ export function EgSheets({
   }, [detentHeights]);
 
   useEffect(() => {
-    if (!mounted || closingRef.current) {
+    if (!mounted || closingRef.current || coveredRef.current) {
       return;
     }
     if (detentNames[currentIndex.value] !== 'adaptive') {
@@ -481,6 +745,10 @@ export function EgSheets({
     }
     const next = detentHeights[currentIndex.value];
     if (next == null) {
+      return;
+    }
+    if (stackEnterPendingRef.current) {
+      sheetHeight.value = next;
       return;
     }
     sheetHeight.value = withSpring(next, sheetsDetentSpringConfig);
@@ -493,6 +761,14 @@ export function EgSheets({
       animateOut();
     }
   }, [animateOut, dismissible]);
+  const onHostRequestClose = useCallback(() => {
+    const top = guests[guests.length - 1];
+    if (top) {
+      top.requestClose();
+      return;
+    }
+    requestDismiss();
+  }, [guests, requestDismiss]);
 
   const beginLongPressDrag = useCallback(() => {
     triggerGlassPressHaptic();
@@ -552,6 +828,11 @@ export function EgSheets({
             (pulledBelowMin > minHeight * DISMISS_DRAG_RATIO ||
               (pulledBelowMin > 0 && event.velocityY > DISMISS_VELOCITY))
           ) {
+            if (stackedSV.value) {
+              /** 下级：与返回同一伸缩回到上级，上级自当前下拉位移接手。 */
+              scheduleOnRN(animateOut);
+              return;
+            }
             closing.value = 1;
             scheduleOnRN(markClosing);
             const layoutInset = flushToEdgesSV.value ? 0 : sheetsFrameTokens.inset;
@@ -587,6 +868,7 @@ export function EgSheets({
         });
     },
     [
+      animateOut,
       beginLongPressDrag,
       closing,
       currentIndex,
@@ -643,9 +925,9 @@ export function EgSheets({
   /** 最高档且插槽内容超出视口才滚动；未溢出时内容区与小 / 中档一样直接拖拽容器。 */
   const contentScrollable =
     contentScrollEnabled && measuredContentHeight > viewportHeight + TOP_DETENT_EPSILON_PX;
-  /** 拖拽条叠色 — 静止 material-base-quaternary · 滚动 material-base-tertiary（EdsSemanticAnima fade）。 */
+  /** 拖拽条叠色 — 静止 material-base-quaternary · 滚动 effect-sheets-background-deep（EdsSemanticAnima fade）。 */
   const grabberMaterialRest = colors['material-base-quaternary'] as string;
-  const grabberMaterialScroll = colors['material-base-tertiary'] as string;
+  const grabberMaterialScroll = colors['effect-sheets-background-deep'] as string;
   const grabberMaterialFade = useMemo(() => getEgNavBarChromeFade(), []);
   const grabberMaterialProgress = useSharedValue(0);
   useAnimatedReaction(
@@ -699,13 +981,7 @@ export function EgSheets({
    * 浮动 ↔ 贴边的左右 inset 变化不触发重排，内容宽度固定为浮动卡片宽。
    */
   const clipBottomLeftStyle = useAnimatedStyle(() => {
-    const frame = sheetsFrameForSheet(
-      sheetHeight.value,
-      attachFrom,
-      attachTo,
-      sheetsFrameTokens,
-      flushToEdgesSV.value,
-    );
+    const frame = resolveFrame(sheetHeight.value);
     const bottomEdge = frame.inset + sheetBottomLiftSV.value;
     return {
       borderRadius: frame.bottomRadius,
@@ -715,13 +991,7 @@ export function EgSheets({
   });
 
   const clipBottomRightStyle = useAnimatedStyle(() => {
-    const frame = sheetsFrameForSheet(
-      sheetHeight.value,
-      attachFrom,
-      attachTo,
-      sheetsFrameTokens,
-      flushToEdgesSV.value,
-    );
+    const frame = resolveFrame(sheetHeight.value);
     return {
       borderRadius: frame.bottomRadius,
       transform: [{ translateX: -2 * frame.inset }],
@@ -730,28 +1000,15 @@ export function EgSheets({
 
   /** 顶边随档位高度移动。 */
   const clipTopLeftStyle = useAnimatedStyle(() => {
-    const frame = sheetsFrameForSheet(
-      sheetHeight.value,
-      attachFrom,
-      attachTo,
-      sheetsFrameTokens,
-      flushToEdgesSV.value,
-    );
-    const visible = sheetHeight.value;
+    const frame = resolveFrame(sheetHeight.value);
     return {
       borderRadius: frame.topRadius,
-      transform: [{ translateX: 2 * frame.inset }, { translateY: clipHeight - visible }],
+      transform: [{ translateX: 2 * frame.inset }, { translateY: -sheetHeight.value }],
     };
   });
 
   const clipTopRightStyle = useAnimatedStyle(() => {
-    const frame = sheetsFrameForSheet(
-      sheetHeight.value,
-      attachFrom,
-      attachTo,
-      sheetsFrameTokens,
-      flushToEdgesSV.value,
-    );
+    const frame = resolveFrame(sheetHeight.value);
     return {
       borderRadius: frame.topRadius,
       transform: [{ translateX: -2 * frame.inset }],
@@ -759,29 +1016,23 @@ export function EgSheets({
   });
 
   /** 内容层回到屏幕原点（全宽）。 */
+  /** 上下级切换 · 内容层（顶栏 + 内容 + action）以卡片底边中点缩放 + 淡化。 */
   const sheetFrameBodyStyle = useAnimatedStyle(() => {
-    const frame = sheetsFrameForSheet(
-      sheetHeight.value,
-      attachFrom,
-      attachTo,
-      sheetsFrameTokens,
-      flushToEdgesSV.value,
-    );
-    return { transform: [{ translateX: frame.inset }] };
+    const frame = resolveFrame(sheetHeight.value);
+    return {
+      opacity: contentOpacity.value,
+      transform: [{ translateX: frame.inset }, { scale: contentScale.value }],
+      transformOrigin: ['50%', sheetHeight.value, 0],
+    };
   });
+  const glassStyle = useAnimatedStyle(() => ({ opacity: glassVisible.value }));
 
   /*
    * 内容插槽 / action 与顶栏按钮同一逻辑：始终距卡片边固定（spacing-5）。
    * 卡片宽度在浮动 ↔ 贴边间变化 16px，内容宽度随之逐帧变化（同 iOS 原生 sheet）。
    */
   const contentFrameStyle = useAnimatedStyle(() => {
-    const frame = sheetsFrameForSheet(
-      sheetHeight.value,
-      attachFrom,
-      attachTo,
-      sheetsFrameTokens,
-      flushToEdgesSV.value,
-    );
+    const frame = resolveFrame(sheetHeight.value);
     return { marginHorizontal: frame.inset };
   });
 
@@ -806,13 +1057,7 @@ export function EgSheets({
       if (wideLayout) {
         return 1;
       }
-      const attach = sheetsFrameForSheet(
-      sheetHeight.value,
-      attachFrom,
-      attachTo,
-      sheetsFrameTokens,
-      flushToEdgesSV.value,
-    ).attach;
+      const attach = resolveFrame(sheetHeight.value).attach;
       return attach <= 0 || attach >= 1 ? 1 : 0;
     },
     (settled, prev) => {
@@ -838,57 +1083,35 @@ export function EgSheets({
 
   /** 顶栏左右按钮随贴边外扩，始终距卡片边固定（仅 transform）。 */
   const chromeEdgeShift = useDerivedValue(() => {
-    const frame = sheetsFrameForSheet(
-      sheetHeight.value,
-      attachFrom,
-      attachTo,
-      sheetsFrameTokens,
-      flushToEdgesSV.value,
-    );
+    const frame = resolveFrame(sheetHeight.value);
     return flushToEdgesSV.value ? 0 : sheetsFrameTokens.inset - frame.inset;
   });
 
   /** 底部 action：底边贴当前档位可视底（不补安全区）；左右下距卡片边 spacing-5 · 上 spacing-3。 */
   const actionsStyle = useAnimatedStyle(() => {
-    const frame = sheetsFrameForSheet(
-      sheetHeight.value,
-      attachFrom,
-      attachTo,
-      sheetsFrameTokens,
-      flushToEdgesSV.value,
-    );
+    const frame = resolveFrame(sheetHeight.value);
     return {
       paddingHorizontal: SHEETS_CONTENT_PADDING + frame.inset,
       transform: [{ translateY: sheetHeight.value - actionsHeightSV.value }],
     };
   });
   const dimFloatingStyle = useAnimatedStyle(() => {
-    const frame = sheetsFrameForSheet(
-      sheetHeight.value,
-      attachFrom,
-      attachTo,
-      sheetsFrameTokens,
-      flushToEdgesSV.value,
-    );
-    return { opacity: (1 - frame.attach) * dimPresence(offsetY.value, presence.value) };
+    const frame = resolveFrame(sheetHeight.value);
+    return { opacity: (1 - frame.attach) * ownDim.value * dimPresence(offsetY.value, presence.value) };
   });
 
   const dimAttachedStyle = useAnimatedStyle(() => {
-    const frame = sheetsFrameForSheet(
-      sheetHeight.value,
-      attachFrom,
-      attachTo,
-      sheetsFrameTokens,
-      flushToEdgesSV.value,
-    );
-    return { opacity: frame.attach * dimPresence(offsetY.value, presence.value) };
+    const frame = resolveFrame(sheetHeight.value);
+    return { opacity: frame.attach * ownDim.value * dimPresence(offsetY.value, presence.value) };
   });
+
+  const pageStyle = useAnimatedStyle(() => ({ opacity: sheetVisible.value }));
 
   const backAction: EgNavBarAction = {
     kind: 'icon',
     icon: 'eds-arrow-left-ios',
     accessibilityLabel: '返回',
-    onPress: onBack,
+    onPress: onBackProp ?? (stacked ? animateOut : undefined),
     size: 'md',
   };
   const defaultCloseAction: EgNavBarAction = {
@@ -941,8 +1164,7 @@ export function EgSheets({
     </GestureDetector>
   );
 
-  return (
-    <SheetsModalHost visible={mounted} onRequestClose={requestDismiss}>
+  const body = (
       <GestureHandlerRootView style={styles.root} onLayout={onRootLayout}>
         {Platform.OS === 'android' ? (
           <StatusBar
@@ -955,19 +1177,23 @@ export function EgSheets({
           <Animated.View
             style={[
               styles.dimLayer,
-              { backgroundColor: colors['effect-sheets-background'] as string },
+              { backgroundColor: colors['effect-sheets-background-shallow'] as string },
               dimFloatingStyle,
             ]}
           />
           <Animated.View
             style={[
               styles.dimLayer,
-              { backgroundColor: colors['material-base-tertiary'] as string },
+              { backgroundColor: colors['effect-sheets-background-deep'] as string },
               dimAttachedStyle,
             ]}
           />
           <Pressable style={StyleSheet.absoluteFill} onPress={requestDismiss} accessibilityLabel="关闭" />
         </View>
+        <Animated.View
+          style={[styles.page, pageStyle]}
+          pointerEvents="box-none"
+        >
         <Animated.View
           style={[
             styles.sheetClip,
@@ -984,13 +1210,14 @@ export function EgSheets({
           pointerEvents="box-none"
         >
         <SmoothCornerView style={StyleSheet.absoluteFill} pointerEvents="box-none">
-        <Animated.View style={[styles.clipLayer, clipSize, clipTopLeftStyle]}>
+        {/* 顶边以裁切层底为基准（top = 层高，与层高同次布局提交）：层高随自适应档变化时顶边不跳帧。 */}
+        <Animated.View style={[styles.clipLayer, clipSize, { top: clipHeight }, clipTopLeftStyle]}>
         <SmoothCornerView style={StyleSheet.absoluteFill} pointerEvents="box-none">
           <Animated.View style={[styles.clipLayer, clipSize, clipTopRightStyle]}>
           <SmoothCornerView style={StyleSheet.absoluteFill} pointerEvents="box-none">
-          <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, glassStyle]}>
             <EgGlass box={EG_GLASS_SHEETS_BOX} mode={mode} style={StyleSheet.absoluteFill} />
-          </View>
+          </Animated.View>
           <Animated.View style={[styles.frameBody, clipSize, sheetFrameBodyStyle]}>
           <GlassBlurScope>
             <GlassMaskScrollEdgeScope>
@@ -1105,7 +1332,37 @@ export function EgSheets({
         </Animated.View>
         </SmoothCornerView>
         </Animated.View>
+        </Animated.View>
+        {guests.map((guest) => (
+          <View key={guest.id} style={StyleSheet.absoluteFill} pointerEvents="box-none">
+            {guest.node}
+          </View>
+        ))}
       </GestureHandlerRootView>
+  );
+
+  useLayoutEffect(() => {
+    if (portalHostId !== null) {
+      setSheetsGuest(
+        portalHostId,
+        sheetsId,
+        mounted ? { id: sheetsId, node: body, requestClose: requestDismiss } : null,
+      );
+    }
+  });
+  useEffect(() => {
+    if (portalHostId === null) {
+      return undefined;
+    }
+    return () => setSheetsGuest(portalHostId, sheetsId, null);
+  }, [portalHostId, sheetsId]);
+
+  if (portalHostId !== null) {
+    return null;
+  }
+  return (
+    <SheetsModalHost visible={mounted} presentationKey={sheetsId} onRequestClose={onHostRequestClose}>
+      {body}
     </SheetsModalHost>
   );
 }
@@ -1116,15 +1373,21 @@ export function EgSheets({
  */
 function SheetsModalHost({
   visible,
+  presentationKey,
   onRequestClose,
   children,
 }: {
   visible: boolean;
+  presentationKey: number;
   onRequestClose: () => void;
   children: ReactNode;
 }) {
   if (isIos26OrLater()) {
-    return <EgEdsAnimaOverlayModal visible={visible}>{children}</EgEdsAnimaOverlayModal>;
+    return (
+      <EgEdsAnimaOverlayModal visible={visible} presentationKey={presentationKey}>
+        {children}
+      </EgEdsAnimaOverlayModal>
+    );
   }
   return (
     <Modal
@@ -1147,6 +1410,9 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
   },
   dimLayer: {
+    ...StyleSheet.absoluteFill,
+  },
+  page: {
     ...StyleSheet.absoluteFill,
   },
   sheetClip: {

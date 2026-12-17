@@ -2,6 +2,15 @@
   "$description": "Text Styles (Figma Text Styles) — class names bundle typography semantic tokens (size + weight + line-height). Built to dist/css/text/styles.css.",
   "styles": [
     {
+      "title": "Hero",
+      "className": "typography-hero",
+      "properties": {
+        "font-size": "var(--eds-hero-size)",
+        "font-weight": "var(--eds-hero-weight)",
+        "line-height": "var(--eds-hero-line-height)"
+      }
+    },
+    {
       "title": "Display",
       "className": "typography-display",
       "properties": {

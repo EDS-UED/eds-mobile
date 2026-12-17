@@ -3,6 +3,14 @@
   "$description": "Typography System semantic role tokens — Mobile Figma text styles.",
   "groups": [
     {
+      "comment": "Hero",
+      "tokens": [
+        { "name": "eds-hero-size", "value": "var(--size-hero)" },
+        { "name": "eds-hero-weight", "value": "var(--weight-bold)" },
+        { "name": "eds-hero-line-height", "value": "var(--line-height-hero)" }
+      ]
+    },
+    {
       "comment": "Display",
       "tokens": [
         { "name": "eds-display-size", "value": "var(--size-display)" },

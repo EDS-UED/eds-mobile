@@ -80,7 +80,9 @@ export function parseActionsBlankCompensation(
   return ACTIONS_BLANK_COMPENSATION_KEYS.find((item) => item === key);
 }
 
-export type SheetsContentKind = 'slot' | 'long';
+export type SheetsContentKind = 'slot' | 'long' | 'pages';
+
+const SHEETS_CONTENT_KINDS: SheetsContentKind[] = ['slot', 'long', 'pages'];
 
 export const sheetsCustomizeControls: DocCustomizeControl[] = [
   { kind: 'text', key: 'title', label: '标题', placeholder: '标题' },
@@ -117,6 +119,7 @@ export const sheetsCustomizeControls: DocCustomizeControl[] = [
     options: [
       { value: 'slot', label: '插槽占位' },
       { value: 'long', label: '长文本（测滚动）' },
+      { value: 'pages', label: '下级 Sheet（A 隐藏 · B 显示 · sheets-page）' },
     ],
   },
   { kind: 'boolean', key: 'showActions', label: '底部 Action' },
@@ -159,7 +162,7 @@ export function buildSheetsPropsFromCustomize(state: Record<string, unknown>): S
     dismissible: Boolean(merged.dismissible),
     showDragIndicator: Boolean(merged.showDragIndicator),
     scrollEdgeEffect: parseScrollEdgeEffect(merged.scrollEdgeEffect) ?? 'soft',
-    content: merged.content === 'long' ? 'long' : 'slot',
+    content: SHEETS_CONTENT_KINDS.find((item) => item === merged.content) ?? 'slot',
     showActions: Boolean(merged.showActions),
     actionsBlankCompensation: parseActionsBlankCompensation(merged.actionsBlankCompensation),
     flushToEdges: Boolean(merged.flushToEdges),
@@ -169,7 +172,7 @@ export function buildSheetsPropsFromCustomize(state: Record<string, unknown>): S
 export function buildSheetsUsageSnippet(state: Record<string, unknown>): string {
   const props = buildSheetsPropsFromCustomize(state);
   const defaults = buildSheetsPropsFromCustomize({});
-  const { content: _content, showActions, ...rest } = props;
+  const { content, showActions, ...rest } = props;
   const snippet = buildRnSelfClosingSnippet(
     'EgSheets',
     {
@@ -192,7 +195,14 @@ export function buildSheetsUsageSnippet(state: Record<string, unknown>): string 
   const actionsProp = showActions
     ? '\n  // actions 缺省为 EgBrandButton「确认」；传入即替换（按钮数量 / 样式 / 组合自定义）'
     : '\n  showActions={false}';
+  const pageProp =
+    content === 'pages'
+      ? '\n  // 下级：另写 <EgSheets visible={sub} onDismiss={() => setSub(false)}>，呈现时本 Sheet 隐藏、下级显示（默认 adaptive）'
+      : '';
   return snippet
-    .replace('<EgSheets', `<EgSheets\n  visible={open}\n  onDismiss={() => setOpen(false)}${actionsProp}`)
+    .replace(
+      '<EgSheets',
+      `<EgSheets\n  visible={open}\n  onDismiss={() => setOpen(false)}${pageProp}${actionsProp}`,
+    )
     .replace(/\s*\/>\s*$/, '\n>\n  {/* 内容插槽 */}\n</EgSheets>');
 }

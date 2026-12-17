@@ -1,6 +1,7 @@
-import { Stack } from 'expo-router/stack';
-
-import { ShowcaseSectionStack } from '@/navigation/ShowcaseSectionStack';
+import {
+  ShowcaseSectionStack,
+  ShowcaseSectionStackScreen,
+} from '@/navigation/ShowcaseSectionStack';
 import { showcaseStackRouteOptions } from '@/navigation/showcaseStackLayoutOptions';
 import { showcaseVerifyDemoScreenOptions } from '@/navigation/showcaseVerifyDemoStackOptions';
 import { useShowcaseThemeContext } from '@/theme/ShowcaseThemeProvider';
@@ -10,12 +11,18 @@ export default function ComponentsLayout() {
 
   return (
     <ShowcaseSectionStack>
-      <Stack.Screen name="index" options={showcaseStackRouteOptions('')} />
-      <Stack.Screen name="detail/[slug]" options={showcaseStackRouteOptions('')} />
-      <Stack.Screen name="tab-bar-text-demo" options={showcaseStackRouteOptions('EgTabBarText 演示')} />
-      <Stack.Screen name="tab-bar-demo" options={showcaseStackRouteOptions('TabBar 演示')} />
-      <Stack.Screen name="scroll-edge-demo" options={showcaseStackRouteOptions('Scroll Edge 演示')} />
-      <Stack.Screen
+      <ShowcaseSectionStackScreen name="index" options={showcaseStackRouteOptions('')} />
+      <ShowcaseSectionStackScreen name="detail/[slug]" options={showcaseStackRouteOptions('')} />
+      <ShowcaseSectionStackScreen
+        name="tab-bar-text-demo"
+        options={showcaseStackRouteOptions('EgTabBarText 演示')}
+      />
+      <ShowcaseSectionStackScreen name="tab-bar-demo" options={showcaseStackRouteOptions('TabBar 演示')} />
+      <ShowcaseSectionStackScreen
+        name="scroll-edge-demo"
+        options={showcaseStackRouteOptions('Scroll Edge 演示')}
+      />
+      <ShowcaseSectionStackScreen
         name="verify-demo"
         options={showcaseVerifyDemoScreenOptions(colorTheme) as never}
       />

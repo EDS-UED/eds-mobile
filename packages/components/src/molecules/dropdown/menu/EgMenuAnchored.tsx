@@ -26,6 +26,13 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { EgSymbol } from '../../../atoms/_shared/symbol/EgSymbol.js';
 import { EgDivider } from '../../../atoms/divider/divider/EgDivider.js';
 import { EgGlass } from '../../../atoms/glass/EgGlass.js';
+import {
+  GlassBoxEdgeOuterLayers,
+  isGlassBoxEdgeOuterLayer,
+} from '../../../atoms/glass/GlassBoxEdgeLayers.js';
+import { resolveGlassBoxSmoothCurve } from '../../../atoms/glass/glassBoxSmoothPath.js';
+import { getNativeGlassView } from '../../../atoms/glass/nativeLiquidGlass.js';
+import { shouldUseEgGlassNativeStack } from '../../../atoms/glass/resolveEgGlassStack.js';
 import { rnGlassBoxOuterShadowHostStyle } from '../../../atoms/glass/glassBoxRnStyle.js';
 import { resolveGlassBoxComposition } from '../../../atoms/glass/resolveGlassBox.js';
 import { edsFontStyle } from '../../../shared/fontFamily.js';
@@ -44,7 +51,6 @@ import {
   menuOutSpringConfig,
   menuShadowOpacity,
   menuShellRadius,
-  menuStretchAllowance,
   menuStretchStyle,
   menuTriggerLift,
   menuTriggerStyle,
@@ -743,9 +749,23 @@ export function EgMenuAnchored(props: EgMenuProps) {
   );
   const panelRadius = glassComposition.borderRadius ?? (mobileTheme.spacing['radius-lg'] as number);
   const roundRadius = menuWidth / 2;
+  const nativeGlass = shouldUseEgGlassNativeStack('glass-menu-box') && Boolean(getNativeGlassView());
+  /** 面板 shell 裁切会盖掉 EgGlass 自身外阴影，外层阴影须与 EgGlass 同规则：原生不叠清晰边，RN 平滑圆角下清晰边走同曲线。 */
+  const shadowCurve = nativeGlass ? null : resolveGlassBoxSmoothCurve(menuWidth, panelHeight, panelRadius);
+  const edgeOuterShadows = useMemo(
+    () => (shadowCurve ? glassComposition.shadows.filter(isGlassBoxEdgeOuterLayer) : []),
+    [glassComposition.shadows, shadowCurve],
+  );
   const shellShadowStyle = useMemo(
-    () => rnGlassBoxOuterShadowHostStyle(glassComposition.shadows),
-    [glassComposition.shadows],
+    () =>
+      rnGlassBoxOuterShadowHostStyle(
+        nativeGlass
+          ? glassComposition.shadows.filter((layer) => layer.blurRadius > 0)
+          : shadowCurve
+            ? glassComposition.shadows.filter((layer) => !isGlassBoxEdgeOuterLayer(layer))
+            : glassComposition.shadows,
+      ),
+    [glassComposition.shadows, nativeGlass, shadowCurve],
   );
 
   const shellAnimatedStyle = useAnimatedStyle(() => ({
@@ -784,12 +804,6 @@ export function EgMenuAnchored(props: EgMenuProps) {
     }
     const top = frame?.top ?? 0;
     const left = frame?.left ?? 0;
-    const allowance = menuStretchAllowance(
-      anchor ? anchor.x + anchor.width / 2 : (frame?.left ?? 0) + menuWidth / 2,
-      anchor ? anchor.y + anchor.height / 2 : top + panelHeight / 2,
-      windowWidth,
-      windowHeight,
-    );
     return {
       amountX: stretchAmountX,
       amountY: stretchAmountY,
@@ -800,18 +814,17 @@ export function EgMenuAnchored(props: EgMenuProps) {
       centerY: top + panelHeight / 2,
       left,
       top,
-      allowX: allowance.x,
-      allowY: allowance.y,
+      windowWidth,
+      windowHeight,
     };
   }, [
-    anchor,
     frame?.left,
     frame?.top,
     menuWidth,
     panelHeight,
     reduceMotion,
-    windowHeight,
     windowWidth,
+    windowHeight,
     stretchAmountX,
     stretchAmountY,
     stretchDirX,
@@ -919,6 +932,20 @@ export function EgMenuAnchored(props: EgMenuProps) {
                       shadowAnimatedStyle,
                     ]}
                   />
+                  {shadowCurve ? (
+                    <Animated.View
+                      pointerEvents="none"
+                      style={[StyleSheet.absoluteFill, shadowAnimatedStyle]}
+                    >
+                      <GlassBoxEdgeOuterLayers
+                        layers={edgeOuterShadows}
+                        curve={shadowCurve}
+                        width={menuWidth}
+                        height={panelHeight}
+                        radius={panelRadius}
+                      />
+                    </Animated.View>
+                  ) : null}
                   <Animated.View style={[shellStyles.shell, shellAnimatedStyle]}>
                     <EgMenuPanel
                       measureToken={measureToken}

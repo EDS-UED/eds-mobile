@@ -3,6 +3,7 @@ export type ShowcaseColorMap = Record<string, string> & {
   page: string;
   'box-page': string;
   'box-page-card': string;
+  'box-flotation': string;
   'material-card-shallow': string;
 };
 

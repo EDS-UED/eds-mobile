@@ -18,8 +18,10 @@
           "className": "glass-button-box",
           "properties": {
             "border-radius": "var(--radius-xl)",
-            "background": "var(--glass-button-face)",
-            "box-shadow": "1.25px 0 0 -0.75px var(--glass-edge), -1.25px 0 0 -0.75px var(--glass-edge), 0 -0.1px 0 0.4px var(--glass-stroke), 0 8px 15px 0 var(--glass-button-shadow)"
+            "background": "var(--glass-face-button)",
+            "box-shadow": "0.75px 0 0 -0.25px var(--glass-edge), -0.75px 0 0 -0.25px var(--glass-edge), 0 -0.1px 0 0.4px var(--glass-stroke), 0 -0.5px 0 0 var(--glass-stroke-top), 0.4px 0 0.4px 0 var(--glass-edge-line) inset, -0.4px 0 0.4px 0 var(--glass-edge-line) inset, 0 0 0 var(--stroke-xs) var(--glass-rim) inset, 0 0.5px 0.7px 0 var(--glass-highlight-top) inset, 0 -0.5px 0.6px 0 var(--glass-highlight-bottom) inset, 0 1.5px 0 -0.5px var(--glass-specular) inset, 0 -1.5px 0 -0.5px var(--glass-specular-bottom) inset, 0 5px 8px -2.5px var(--glass-glow-top) inset, 0 -4px 6px -2.5px var(--glass-glow-bottom) inset, 0 10px 12px -4px var(--glass-shade) inset, 0 -10px 10px -4px var(--glass-shade-bottom) inset, 0 12px 24px 0 var(--glass-float), 0 1px 2px 0 var(--glass-lift-contact), 0 8px 16px 0 var(--glass-lift-ambient)",
+            "backdrop-filter": "var(--eds-blur-glass)",
+            "-webkit-backdrop-filter": "var(--eds-blur-glass)"
           },
           "source": "EDS Figma Liquid Glass – Regular – Small（1478:30）· iOS 27 Regular 参数"
         },
@@ -28,9 +30,9 @@
           "className": "glass-sheets-box",
           "properties": {
             "border-radius": "var(--radius-2xl)",
-            "border": "var(--stroke-xs) solid var(--material-base-secondary)",
             "background": "var(--box-flotation)",
-            "box-shadow": "var(--eds-shadow-box-shallow)"
+            "border": "var(--stroke-xs) solid var(--stroke-same-black-shallow)",
+            "box-shadow": "0 10px 12px -4px var(--glass-shade) inset, 0 -10px 10px -4px var(--glass-shade-bottom) inset, 0 12px 24px 0 var(--glass-float), var(--eds-shadow-box-shallow)"
           }
         },
         {
@@ -38,9 +40,8 @@
           "className": "glass-menu-box",
           "properties": {
             "border-radius": "var(--radius-xl)",
-            "border": "var(--stroke-xs) solid var(--stroke-base-quaternary)",
-            "background": "linear-gradient(0deg, var(--effect-overlay-subtle) 0%, var(--effect-overlay-shallow) 100%), var(--effect-box)",
-            "box-shadow": "var(--eds-shadow-box-shallow)",
+            "background": "linear-gradient(0deg, var(--glass-face-subtle) 0%, var(--glass-face-shallow) 100%)",
+            "box-shadow": "0.75px 0 0 -0.25px var(--glass-edge), -0.75px 0 0 -0.25px var(--glass-edge), 0 0 0 var(--stroke-sm) var(--glass-stroke), 0 -0.5px 0 0 var(--glass-stroke-top), 0.4px 0 0.4px 0 var(--glass-edge-line) inset, -0.4px 0 0.4px 0 var(--glass-edge-line) inset, 0 0 0 var(--stroke-xs) var(--glass-rim) inset, 0 0.5px 0.7px 0 var(--glass-highlight-top) inset, 0 -0.5px 0.6px 0 var(--glass-highlight-bottom) inset, 0 1.5px 0 -0.5px var(--glass-specular) inset, 0 -1.5px 0 -0.5px var(--glass-specular-bottom) inset, 0 5px 8px -2.5px var(--glass-glow-top) inset, 0 -4px 6px -2.5px var(--glass-glow-bottom) inset, 0 10px 12px -4px var(--glass-shade) inset, 0 -10px 10px -4px var(--glass-shade-bottom) inset, 0 12px 24px 0 var(--glass-float), var(--eds-shadow-box-shallow)",
             "backdrop-filter": "var(--eds-blur-glass)",
             "-webkit-backdrop-filter": "var(--eds-blur-glass)"
           }
@@ -50,8 +51,8 @@
           "className": "glass-tabbar-box",
           "properties": {
             "border-radius": "var(--radius-xl)",
-            "background": "linear-gradient(0deg, var(--effect-overlay-subtle) 0%, var(--effect-overlay-shallow) 100%), var(--effect-box)",
-            "box-shadow": "1.25px 0 0 -0.75px var(--glass-edge), -1.25px 0 0 -0.75px var(--glass-edge), 0 0 0 var(--stroke-sm) var(--glass-stroke), 0 -0.5px 0 0 var(--glass-highlight) inset, var(--eds-shadow-box-deep)",
+            "background": "linear-gradient(0deg, var(--glass-face-subtle) 0%, var(--glass-face-shallow) 100%)",
+            "box-shadow": "0.75px 0 0 -0.25px var(--glass-edge), -0.75px 0 0 -0.25px var(--glass-edge), 0 0 0 var(--stroke-sm) var(--glass-stroke), 0 -0.5px 0 0 var(--glass-stroke-top), 0.4px 0 0.4px 0 var(--glass-edge-line) inset, -0.4px 0 0.4px 0 var(--glass-edge-line) inset, 0 0 0 var(--stroke-xs) var(--glass-rim) inset, 0 0.5px 0.7px 0 var(--glass-highlight-top) inset, 0 -0.5px 0.6px 0 var(--glass-highlight-bottom) inset, 0 1.5px 0 -0.5px var(--glass-specular) inset, 0 -1.5px 0 -0.5px var(--glass-specular-bottom) inset, 0 5px 8px -2.5px var(--glass-glow-top) inset, 0 -4px 6px -2.5px var(--glass-glow-bottom) inset, 0 10px 12px -4px var(--glass-shade) inset, 0 -10px 10px -4px var(--glass-shade-bottom) inset, 0 12px 24px 0 var(--glass-float), var(--eds-shadow-box-deep)",
             "backdrop-filter": "var(--eds-blur-glass)",
             "-webkit-backdrop-filter": "var(--eds-blur-glass)"
           }

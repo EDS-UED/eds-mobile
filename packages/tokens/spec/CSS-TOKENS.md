@@ -281,9 +281,9 @@ effect/themes/{theme}/base.css      --eds-shadow-* / --eds-glass-*（引用 --ed
 
 | 分组 | 变量 | 值 |
 |------|------|-----|
-| 字号 | `--size-display` … `--size-bar` | `32, 26, 21, 19, 17, 15, 14, 13, 10, 12` px |
-| 行高 | `--line-height-display` … | `40, 32, 28, 26, 24, 20, 18, 16, 14, 12` px |
-| 字重 | `--weight-regular/medium/semibold/bold` | `400 / 500 / 600 / 700` |
+| 字号 | `--size-hero` · `--size-display` … `--size-bar` | `40, 34, 26, 21, 19, 17, 15, 14, 13, 10, 12` px |
+| 行高 | `--line-height-hero` · `--line-height-display` … | `52, 44, 32, 28, 26, 24, 20, 18, 16, 14, 12` px |
+| 字重 | `--weight-regular/medium/semibold` | `400 / 500 / 600` |
 | 字体栈 | `--eds-family-sans` | `"EDS Text", "PingFang SC", SourceHanSansSC, …` |
 | | `--eds-family-mono` | `"IBM Plex Mono", ui-monospace, monospace` |
 
@@ -303,9 +303,10 @@ effect/themes/{theme}/base.css      --eds-shadow-* / --eds-glass-*（引用 --ed
 
 | 角色 | size | weight | line-height |
 |------|------|--------|-------------|
-| display | 32 | bold(700) | 40 |
-| headline | 26 | bold | 32 |
-| title | 21 | bold(700) | 28 |
+| hero | 40 | semibold(600) | 52 |
+| display | 34 | semibold(600) | 44 |
+| headline | 26 | semibold(600) | 32 |
+| title | 21 | semibold(600) | 28 |
 | body-large | 19 | regular | 26 |
 | body-large-strong | 19 | medium(500) | 26 |
 | body-large-heavy | 19 | semibold(600) | 26 |
@@ -427,6 +428,7 @@ RN：`@eds/mobile-tokens/fonts-native` + `expo-font`；Web：`@eds/mobile-tokens
 | `--eds-decor` | `#044020` | display-p3 由 build 生成 |
 | `--eds-face` | `#ffffff` | `1 1 1` |
 | `--eds-flotation` | `#ffffff` | `1 1 1` |
+| `--eds-overlay` | `#fcfcfc` | `0.9882 0.9882 0.9882` |
 | `--eds-match` | `#003a6d` | `0 0.2275 0.4275` |
 | `--eds-page` | `#ffffff` | `1 1 1` |
 | `--eds-page-card` | `#f7f7f7` | `0.9686 0.9686 0.9686` |
@@ -445,6 +447,7 @@ RN：`@eds/mobile-tokens/fonts-native` + `expo-font`；Web：`@eds/mobile-tokens
 | `--eds-decor` | `#ffffff` | |
 | `--eds-face` | `#000000` | |
 | `--eds-flotation` | `#1c1d1f` | |
+| `--eds-overlay` | `#1c1c1c` | |
 | `--eds-match` | `#004178` | |
 | `--eds-page` | `#000000` | |
 | `--eds-success` | `#1fc35a` | 同 Light |
@@ -465,7 +468,8 @@ RN：`@eds/mobile-tokens/fonts-native` + `expo-font`；Web：`@eds/mobile-tokens
 |------|-----|
 | `--stroke-hide` | `#00000000` |
 | `--stroke-divider-deep` | light 10% base · dark 10% base |
-| `--stroke-divider-shallow` | light 8% base · dark 10% base |
+| `--stroke-divider-shallow` | light 8% base · dark 8% base |
+| `--stroke-divider-subtle` | light 6% base · dark 6% base |
 | `--stroke-base-primary` | `#000000` |
 | `--stroke-base-secondary` | `#00000099` |
 | `--stroke-base-tertiary` | `#00000066` |
@@ -474,6 +478,8 @@ RN：`@eds/mobile-tokens/fonts-native` + `expo-font`；Web：`@eds/mobile-tokens
 | `--stroke-color-danger` | `#d7462d` |
 | `--stroke-decor` | `var(--eds-decor)` · 浅 `#044020` / 深 `#ffffff` |
 | `--stroke-same-white` | `#ffffff` |
+| `--stroke-same-black` | `#000000` |
+| `--stroke-same-black-shallow` | `#00000099`（浅 60%）/ `#000000e6`（深 90%） |
 
 #### Text
 
@@ -670,13 +676,13 @@ Mobile 语义层：`--tag-mobileColor-*` = `color(var(--eds-tag-mobileColor-*) /
 | `--eds-shadow-box-deep` | outer `effect-vulvar-deep` |
 | `--eds-blur-glass` | `blur(calc(var(--blur-md) / 2))`（Web backdrop；RN → `nativeIntensity`） |
 
-Effect 色：`--effect-box`、`--effect-sheets-background`、`--effect-overlay-{subtle,shallow,deep}`、`--effect-vulvar-*` ← `color/semantic.json`（Sheets Background：浅色 Same Black 20% · 深色 40%）。
+Effect 色：`--effect-box`、`--effect-sheets-background-{shallow,deep}`、`--effect-overlay-{subtle,shallow,deep}`、`--effect-vulvar-*` ← `color/semantic.json`（Sheets 遮罩 shallow：浅 20% / 深 40% · deep：浅 40% / 深 70%）。
 
 ### 10.2 Semantic Class — Glass Box
 
 | Class | 组合要点 |
 |-------|----------|
-| `.glass-button-box` | `glass-button-face` + 外环 `stroke-sm` / `glass-stroke` + 侧边 `glass-edge` + 投影 `glass-button-shadow`（EDS Figma Liquid Glass – Regular – Small · iOS 27） |
+| `.glass-button-box` | `effect-overlay-deep` 填充 + 外环 `stroke-sm` / `glass-stroke` + 侧边 `glass-edge` + 投影 `glass-button-shadow`（EDS Figma Liquid Glass – Regular – Small · iOS 27） |
 | `.glass-menu-box` | overlay subtle→shallow + `eds-shadow-box-shallow` |
 | `.glass-tabbar-box` | overlay subtle→shallow + 外环 `glass-stroke` + 侧边 `glass-edge` + 底内高光 `glass-highlight` + `eds-shadow-box-deep` |
 | `.glass-tabbar-bg` | overlay subtle→deep（70%） |
@@ -721,7 +727,7 @@ RN：`mobileTheme.glass.boxes[className].{light|dark}` 解析为 **layers + shad
 
 `text/styles.css` 与 `typography/semantic.css` 内 Text Style **class 重复**：
 
-`.typography-display` · `.typography-headline` · `.typography-title` ·  
+`.typography-hero` · `.typography-display` · `.typography-headline` · `.typography-title` ·  
 `.typography-body-{large,medium,small}` · `*-strong` · `.typography-footnote` · `.typography-bar`
 
 均引用 `--eds-{role}-{size|weight|line-height}`。

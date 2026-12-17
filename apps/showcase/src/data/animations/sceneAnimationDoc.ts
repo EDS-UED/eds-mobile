@@ -158,7 +158,7 @@ const SCENE_ANIMATION_DOC: Record<SceneAnimationSlug, SceneAnimationDoc> = {
         name: 'animateIntro',
         type: 'boolean',
         defaultValue: 'true',
-        description: '首次挂载每位滚一整圈回到真值；之后 value 变更不再动画。',
+        description: '挂载及 value 变更时，自首个非零数字起逐位自下滑入（左→右错峰 · ≈ 0.3–0.5s）；前导 0 / 符号静止。',
       },
       {
         name: 'textStyle',

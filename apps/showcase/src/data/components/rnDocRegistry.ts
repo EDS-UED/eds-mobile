@@ -256,21 +256,21 @@ function sheetsBodyDoc(): RnDocConfig {
   return {
     componentTag: 'EgSheets',
     previewSlug: 'sheets-body',
-    importCode: `// 卡片 EgGlass glass-sheets-box · 遮罩 effect-sheets-background / material-base-tertiary · EgNavBar · EdsSemanticAnima('sheets')
+    importCode: `// 卡片 EgGlass glass-sheets-box · 遮罩 effect-sheets-background-shallow / deep · EgNavBar · EdsSemanticAnima('sheets')
 import { EgSheets } from '@eds/mobile-components';`,
     customizeDefaults: { ...sheetsCustomizeDefaults },
     customizeControls: sheetsCustomizeControls,
     propRows: [
       { name: 'visible', type: 'boolean', defaultValue: '—', description: '是否呈现' },
       { name: 'onDismiss', type: '() => void', defaultValue: '—', description: '收起动画结束后回调' },
-      { name: 'detents', type: "('small' | 'medium' | 'adaptive' | 'large')[]", defaultValue: "['medium', 'large']", description: '档位 · 小 28% / 中 50% · 自适应 = 顶栏 + 内容（上限同 large）· 大 = 顶边贴系统条（safe area top）spacing-0' },
+      { name: 'detents', type: "('small' | 'medium' | 'adaptive' | 'large')[]", defaultValue: "['medium', 'large']", description: '档位 · 小 28% / 中 50% · 自适应 = 顶栏 + 内容（上限同 large）· 大 = 顶边贴系统条（safe area top）spacing-0 · 下级 Sheet 默认 [\'adaptive\']' },
       { name: 'initialDetent', type: "'small' | 'medium' | 'adaptive' | 'large'", defaultValue: "'medium'", description: '打开时档位' },
       { name: 'detent', type: "'small' | 'medium' | 'adaptive' | 'large'", defaultValue: 'undefined', description: '受控档位 · 变化即弹簧吸附' },
       { name: 'onDetentChange', type: '(detent) => void', defaultValue: 'undefined', description: '拖拽吸附到新档位' },
       { name: 'title', type: 'string', defaultValue: 'undefined', description: '顶部 EgNavBar 标题 · 顶栏悬浮于内容上，背景 auto（滚动时显现）' },
       { name: 'showTitle', type: 'boolean', defaultValue: 'true', description: '显示标题' },
-      { name: 'showLeft', type: 'boolean', defaultValue: 'false', description: '显示左侧返回 · 按钮由 EDS 锁定（eds-arrow-left-ios），业务侧禁止修改 / 替换' },
-      { name: 'onBack', type: '() => void', defaultValue: 'undefined', description: '左侧返回点击回调' },
+      { name: 'showLeft', type: 'boolean', defaultValue: 'false', description: '显示左侧返回 · 按钮由 EDS 锁定（eds-arrow-left-ios），业务侧禁止修改 / 替换 · 下级 Sheet 默认显示' },
+      { name: 'onBack', type: '() => void', defaultValue: 'undefined', description: '左侧返回点击回调 · 下级 Sheet 缺省为收起自身、回到上级' },
       { name: 'showRight', type: 'boolean', defaultValue: 'true', description: '显示右侧关闭 · 按钮由 EDS 锁定（eds-close，点击收起），业务侧禁止修改 / 替换' },
       {
         name: 'flushToEdges',
@@ -435,7 +435,8 @@ import { EgSplitPage, useEgSplitPagePane } from '@eds/mobile-components';`,
       { name: 'requireLandscape', type: 'boolean', defaultValue: 'true', description: '并排须宽 > 高 · 折叠屏展开竖持仍单列' },
       { name: 'singlePane', type: "'auxiliary' | 'primary'", defaultValue: "'auxiliary'", description: '单列时显示哪一栏（受控）' },
       { name: 'keepInactivePaneMounted', type: 'boolean', defaultValue: 'true', description: '单列隐藏栏保持挂载 · 折叠 / 展开不丢滚动与状态' },
-      { name: 'auxiliaryWidth', type: "'standard' | 'half'", defaultValue: "'standard'", description: '辅视图宽度档 — standard 计算宽 · half 50% 平分（Duo 半折叠）' },
+      { name: 'auxiliaryWidth', type: "'standard' | 'half' | 'custom'", defaultValue: "'standard'", description: '辅视图宽度档 — standard 计算宽 · half 50% 平分（Duo 半折叠）· custom 按 auxiliaryWidthPercent' },
+      { name: 'auxiliaryWidthPercent', type: 'number', defaultValue: '40', description: 'custom 档 · 辅视图占可用宽百分比（0–100，扣除贴边内距与 centerGap）' },
       { name: 'auxiliaryMinWidth', type: 'number', defaultValue: '240', description: 'standard · 辅视图最小内容宽' },
       { name: 'auxiliaryIdealWidth', type: 'number', defaultValue: '360', description: 'standard · 辅视图理想内容宽' },
       { name: 'auxiliaryMaxWidth', type: 'number', defaultValue: '440', description: 'standard · 辅视图最大内容宽' },
@@ -446,7 +447,7 @@ import { EgSplitPage, useEgSplitPagePane } from '@eds/mobile-components';`,
       { name: 'primaryNavBar', type: 'EgSplitPageNavBar | (ctx) => EgSplitPageNavBar | null', defaultValue: 'undefined', description: '主视图顶栏 — 字段同 auxiliaryNavBar' },
       { name: 'NavBar.titleAlign', type: "'leading' | 'center' | 'trailing' | 'none'", defaultValue: "'leading'", description: '标题位置 · none 不显示' },
       { name: 'NavBar.titleSize', type: "'title' | 'headline' | 'display'", defaultValue: "辅 'title' · 主 'display'", description: '分栏 / 叠放标题字号；单列恒 title' },
-      { name: 'NavBar.pinned', type: 'boolean', defaultValue: 'true（主 / 辅）', description: '常驻 — 页面滚动时置顶；false 随页面滚动移出（单页滚动导航须常驻，仅特殊场景关闭）' },
+      { name: 'NavBar.pinned', type: 'boolean', defaultValue: '辅 true · 主 单列 true / 分栏·叠放 false', description: '常驻 — 页面滚动时置顶；false 随页面滚动移出。主视图只显示自身时常驻，与辅视图同屏时不常驻' },
       { name: 'NavBar.back / close', type: '{ onPress, disabled?, accessibilityLabel? }', defaultValue: 'undefined', description: '有侧边工具栏时恒在工具栏（位置 / 顺序 / 间距对齐系统，不可改）；无工具栏时返回在栏左、关闭在栏右末' },
       { name: 'NavBar.actions', type: "(EgNavBarAction & { placement?: 'toolbar' | 'leading' | 'center' | 'trailing' })[]", defaultValue: 'undefined', description: "其他按钮 — 默认 toolbar（无工具栏 / 文字按钮落栏右）；可放栏内左 / 中 / 右" },
       { name: 'background', type: 'ReactNode', defaultValue: 'box-page', description: '主背景 — 贯穿全屏（含侧边控制栏与单列）；未传 box-page，传节点（渐变等）即自定义、以业务为准' },
@@ -473,6 +474,7 @@ import { EgSplitPage, useEgSplitPagePane } from '@eds/mobile-components';`,
       'expandedMinWidth',
       'requireLandscape',
       'auxiliaryWidth',
+      'auxiliaryWidthPercent',
       'background',
       'auxiliaryBackground',
       'primaryBackground',
@@ -499,6 +501,7 @@ import { EgSplitPage, useEgSplitPagePane } from '@eds/mobile-components';`,
         p.expandedMinWidth !== 840 ? `expandedMinWidth={${p.expandedMinWidth}}` : null,
         p.requireLandscape ? null : 'requireLandscape={false}',
         p.auxiliaryWidth !== 'standard' ? `auxiliaryWidth="${p.auxiliaryWidth}"` : null,
+        p.auxiliaryWidth === 'custom' ? `auxiliaryWidthPercent={${p.auxiliaryWidthPercent}}` : null,
         p.auxiliaryBackground ? null : 'auxiliaryBackground={false}',
         p.customBackground ? 'background={<LinearGradient … />}' : null,
         p.primaryBackground ? 'primaryBackground' : null,
@@ -516,7 +519,7 @@ import { EgSplitPage, useEgSplitPagePane } from '@eds/mobile-components';`,
       const navAttrs = [
         alignAttr,
         nav.primaryTitleSize !== 'display' ? `\n    titleSize: '${nav.primaryTitleSize}',` : '',
-        nav.primaryNavBar === 'scroll' ? '\n    pinned: false,' : '',
+        nav.primaryNavBar === 'scroll' ? '\n    pinned: false,' : nav.primaryNavBar === 'pinned' ? '\n    pinned: true,' : '',
       ].join('');
       const placementAttr = nav.actionPlacement !== 'toolbar' ? `, placement: '${nav.actionPlacement}'` : '';
       return `<EgSplitPage
@@ -2254,8 +2257,29 @@ const POPOVER_EDGES = [
   { value: 'bottom-trailing', label: '下 · 右' },
 ] as const;
 
+/** 定制「内容」仅驱动预览插槽示例，不是组件 prop。 */
+const POPOVER_SHOWCASE_CONTENTS = [
+  { value: 'slot', label: '插槽占位' },
+  { value: 'tip', label: '提示说明' },
+  { value: 'actions', label: '操作列表' },
+  { value: 'index', label: '索引气泡' },
+] as const;
+
+const POPOVER_MAX_WIDTHS = [
+  { value: 'none', label: '不限' },
+  { value: '240', label: '240' },
+  { value: '280', label: '280' },
+  { value: '320', label: '320' },
+] as const;
+
 function popoversDoc(): RnDocConfig {
-  const defaults = { edge: 'leading-top' };
+  const defaults = {
+    edge: 'leading-top',
+    content: 'slot',
+    size: 'compact',
+    padded: true,
+    maxWidth: 'none',
+  };
   return {
     componentTag: 'EgPopovers',
     previewSlug: 'popovers',
@@ -2268,38 +2292,81 @@ function popoversDoc(): RnDocConfig {
         label: '箭头',
         options: [...POPOVER_EDGES],
       },
+      {
+        kind: 'select',
+        key: 'content',
+        label: '内容',
+        options: [...POPOVER_SHOWCASE_CONTENTS],
+      },
+      {
+        kind: 'select',
+        key: 'size',
+        label: '尺寸',
+        options: [
+          { value: 'compact', label: 'compact' },
+          { value: 'default', label: 'default' },
+        ],
+      },
+      { kind: 'boolean', key: 'padded', label: '内边距' },
+      {
+        kind: 'select',
+        key: 'maxWidth',
+        label: '最大宽度',
+        options: [...POPOVER_MAX_WIDTHS],
+      },
     ],
     propRows: [
       {
         name: 'edge',
         type: 'EgPopoversEdge',
         defaultValue: "'leading-top'",
-        description: '箭头贴边位置 · 12 档，对齐 Figma Popovers 1453:1038',
+        description:
+          '箭头贴边位置 · 12 档，对齐 Figma Popovers 1453:1038（箭头四向固定 56×13 · 距边 44；箭头所在边至少容纳箭头 + 两侧圆角）',
       },
       {
         name: 'mode',
         type: "'light' | 'dark'",
         defaultValue: "'light'",
         description:
-          '主题 · `glass-menu-box` token（填色 · overlay · 外阴影 · 描边）+ 一体 SVG 轮廓',
+          '主题 · `glass-menu-box`（同 EgMenu）材质裁进面板 + 箭头一体轮廓（圆角 radius-2xl）：毛玻璃 · 外阴影 · 描边 · 内高光沿同一轮廓',
       },
       {
         name: 'slot',
         type: 'ReactNode',
         defaultValue: 'undefined',
-        description: '内容插槽（与 children 等价，优先 slot）',
+        description: '内容插槽（与 children 等价，优先 slot）· 面板随内容自适应',
       },
       { name: 'children', type: 'ReactNode', defaultValue: 'undefined', description: '内容插槽' },
       {
         name: 'size',
         type: "'default' | 'compact'",
         defaultValue: "'compact'",
-        description: 'adaptive 面板最小尺寸档',
+        description: '面板最小尺寸 · compact 32×32（索引 / 短提示）· default 168×88（说明 / 表单）',
+      },
+      {
+        name: 'padded',
+        type: 'boolean',
+        defaultValue: 'true',
+        description: '内容内边距 spacing-3；列表 / 图片等自带内边距的内容传 false（按面板圆角裁切）',
+      },
+      {
+        name: 'maxWidth',
+        type: 'number',
+        defaultValue: 'undefined',
+        description: '面板最大宽度，长文案在此宽度内换行；缺省受父容器约束',
       },
     ],
-    propQueryKeys: ['edge', 'mode'],
-    buildUsageSnippet: (state) =>
-      buildRnSelfClosingSnippet('EgPopovers', state, { defaults }),
+    propQueryKeys: ['edge', 'mode', 'size', 'padded', 'maxWidth'],
+    buildUsageSnippet: (state) => {
+      const attrs = [`edge="${String(state.edge ?? defaults.edge)}"`];
+      if (state.size === 'default') attrs.push('size="default"');
+      if (state.padded === false) attrs.push('padded={false}');
+      const maxWidth = String(state.maxWidth ?? 'none');
+      if (maxWidth !== 'none') attrs.push(`maxWidth={${maxWidth}}`);
+      return `<EgPopovers ${attrs.join(' ')}>
+  {/* 内容插槽 */}
+</EgPopovers>`;
+    },
   };
 }
 

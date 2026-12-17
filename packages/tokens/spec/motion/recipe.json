@@ -67,6 +67,16 @@
       "notes": "形变 timing（宽高、圆角、内容 opacity）· 起止形态由调用方给定"
     },
     {
+      "id": "amount-input",
+      "label": "Amount Input",
+      "springRef": "amount-input",
+      "timingRef": "amount-input-opacity",
+      "cssRecipe": "motion-recipe-amount-input",
+      "semanticClass": "motion-amount-input",
+      "interruptible": true,
+      "notes": "金额输入 · 逐字符 spring.amount-input：新增自上方缩小落入、删除向下缩小掉出、同位数字按增减方向滚动、其余字符（含千分位逗号）左右让位；opacity 走 amount-input-opacity timing"
+    },
+    {
       "id": "offset",
       "label": "Offset",
       "springRef": "offset",
@@ -120,6 +130,15 @@
       "velocityAware": false,
       "interruptible": true,
       "notes": "下滑 / 点遮罩 / 关闭按钮收起 · 定时下滑（无弹簧 · 先快后慢）· 非独立 Semantic"
+    },
+    {
+      "id": "sheets-page",
+      "label": "Sheets Page",
+      "springRef": "sheets-page",
+      "timingRef": "sheets-page-forward-in",
+      "velocityAware": false,
+      "interruptible": true,
+      "notes": "上下级 Sheet 切换（已有 EgSheets 呈现时再呈现的 EgSheets）· 视觉上始终一张卡片：上下级同一 spring.sheets-page 伸缩卡片外形（高度 / 边距 / 圆角）自上级档位到下级档位（返回反向），卡片底不做透明度；仅内容层以卡片底边中点缩放 + 交叉淡化：进入 上级 1 → scale-sheets-page-advance、下级 scale-sheets-page-recede → 1；返回 下级 1 → recede、上级 advance → 1 · 透明度 timing.sheets-page-forward-* / back-* · 遮罩仅最底层 Sheet 绘制 · 非独立 Semantic"
     },
     {
       "id": "page",

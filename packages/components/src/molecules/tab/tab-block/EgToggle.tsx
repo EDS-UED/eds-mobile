@@ -57,11 +57,12 @@ const TabBlockChip = memo(function TabBlockChip({
   const count = item.count ?? 0;
   const showCount = count > 0;
   const badgeLabel = formatTabBlockCount(count);
+  /** 选中 · 滑块 `material-decor` 底 — `text-face-primary`（`--text-face-primary`） */
   const labelColor = selected
-    ? (colors['text-same-white'] as string)
+    ? (colors['text-face-primary'] as string)
     : (colors['text-base-primary'] as string);
   const countColor = selected
-    ? (colors['text-same-white'] as string)
+    ? (colors['text-face-primary'] as string)
     : (colors['status-danger'] as string);
 
   return (

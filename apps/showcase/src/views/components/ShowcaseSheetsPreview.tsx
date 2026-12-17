@@ -61,7 +61,47 @@ const SheetsLongContent = memo(function SheetsLongContent({ mode }: { mode: Them
   );
 });
 
-function SheetsContent({ kind, mode }: { kind: SheetsContentKind; mode: ThemeMode }) {
+const SHEETS_SUB_PAGES = [
+  { key: 'network', title: '选择网络', paragraphs: 2 },
+  { key: 'address', title: '地址簿', paragraphs: 5 },
+  { key: 'fee', title: '手续费说明', paragraphs: 1 },
+] as const;
+
+type SheetsSubPageKey = (typeof SHEETS_SUB_PAGES)[number]['key'];
+
+/** 下级 Sheet 演示 · 根 Sheet 列表（点按打开下级 EgSheets）。 */
+function SheetsSubSheetList({ onOpen }: { onOpen: (key: SheetsSubPageKey) => void }) {
+  return (
+    <View style={styles.pageList}>
+      {SHEETS_SUB_PAGES.map((item) => (
+        <ShowcaseCardRow
+          key={item.key}
+          title={item.title}
+          hint="下级 EgSheets · 默认自适应档"
+          onPress={() => onOpen(item.key)}
+        />
+      ))}
+    </View>
+  );
+}
+
+function SheetsSubSheetContent({ title, paragraphs, mode }: { title: string; paragraphs: number; mode: ThemeMode }) {
+  const colors = getThemeColors(mode);
+  return (
+    <>
+      {Array.from({ length: paragraphs }, (_, index) => (
+        <Text
+          key={index}
+          style={[styles.paragraph, { color: colors['text-base-secondary'] as string }]}
+        >
+          {`${title} · ${LONG_PARAGRAPH}`}
+        </Text>
+      ))}
+    </>
+  );
+}
+
+function SheetsContent({ kind, mode }: { kind: Exclude<SheetsContentKind, 'pages'>; mode: ThemeMode }) {
   return kind === 'long' ? <SheetsLongContent mode={mode} /> : <SheetsSlotPlaceholder mode={mode} />;
 }
 
@@ -71,9 +111,13 @@ export function ShowcaseSheetsPreview(props: ShowcaseSheetsPreviewProps) {
   const sheetProps = buildSheetsPropsFromCustomize(props);
   const [open, setOpen] = useState(false);
   const [detent, setDetent] = useState<EgSheetsDetent>(sheetProps.initialDetent);
+  const [page, setPage] = useState<SheetsSubPageKey | null>(null);
+  const pages = sheetProps.content === 'pages';
+  const subPage = SHEETS_SUB_PAGES.find((item) => item.key === page);
 
   const show = () => {
     setDetent(sheetProps.initialDetent);
+    setPage(null);
     setOpen(true);
   };
 
@@ -104,7 +148,23 @@ export function ShowcaseSheetsPreview(props: ShowcaseSheetsPreviewProps) {
         actionsBlankCompensation={sheetProps.actionsBlankCompensation}
         flushToEdges={sheetProps.flushToEdges}
       >
-        <SheetsContent kind={sheetProps.content} mode={mode} />
+        {sheetProps.content === 'pages' ? (
+          <SheetsSubSheetList onOpen={setPage} />
+        ) : (
+          <SheetsContent kind={sheetProps.content} mode={mode} />
+        )}
+      </EgSheets>
+      <EgSheets
+        visible={pages && open && subPage !== undefined}
+        onDismiss={() => setPage(null)}
+        mode={mode}
+        title={subPage?.title}
+        scrollEdgeEffect={sheetProps.scrollEdgeEffect}
+        flushToEdges={sheetProps.flushToEdges}
+      >
+        {subPage ? (
+          <SheetsSubSheetContent title={subPage.title} paragraphs={subPage.paragraphs} mode={mode} />
+        ) : null}
       </EgSheets>
     </View>
   );
@@ -127,6 +187,9 @@ const styles = StyleSheet.create({
   },
   slotTitle: showcaseTheme.font.rowTitle,
   slotHint: showcaseTheme.font.rowHint,
+  pageList: {
+    gap: showcaseTheme.layout.cardGap,
+  },
   paragraph: {
     ...showcaseTheme.font.pageLead,
     marginBottom: showcaseTheme.layout.cardGap,

@@ -14,6 +14,7 @@ type MotionScenario =
   | 'fade'
   | 'float'
   | 'deform'
+  | 'amount-input'
   | 'offset'
   | 'menu'
   | 'sheets'
@@ -29,6 +30,7 @@ const RECIPE_SCENARIO: Record<string, MotionScenario> = {
   fade: 'fade',
   float: 'float',
   deform: 'deform',
+  'amount-input': 'amount-input',
   offset: 'offset',
   menu: 'menu',
   'menu-dismiss': 'menu',
@@ -94,6 +96,20 @@ export const SCENARIO_PROPS: Record<MotionScenario, DocPropRow[]> = {
   deform: [
     row("EdsSemanticAnima('deform')", '函数', '—', '形变 timing：宽高、圆角、内容 opacity'),
     row('timingConfig', 'TimingConfig', 'deform-transform', '几何时长与缓动；起止形态由调用方传入'),
+  ],
+  'amount-input': [
+    row('EgEdsAnimaAmountInput', '组件', '—', '金额输入：新增字符上方落入、删除向下掉出、同位数字滚动、其余字符让位'),
+    row('value', 'string', '—', '已格式化金额（含千分位 / 小数点 / 币种前缀如 US$），由业务格式化；位数限制由业务判定'),
+    row('suffix', 'string', '—', '金额后缀（如币种），随金额宽度让位、与金额基线对齐'),
+    row('textStyle', 'TextStyle', 'typography-hero', '金额字体'),
+    row('suffixStyle', 'TextStyle', 'typography-hero', '后缀字体 · 与金额同字号、text-base-primary'),
+    row('align', "'left' | 'center' | 'right'", "'center'", '对齐方式'),
+    row('fitWidth', 'boolean', 'true', '宽度不足自动缩小字号：先居中铺满容器宽，再金额与后缀整体等比缩小；删除后同序放大'),
+    row('minScale', 'number', 'typography-title', '自动缩小的字号下限 · 缺省缩至 typography-title 为止'),
+    row('shakeSignal', 'number', '—', '每次变化：金额整体左右晃动 + 警告震动（如超出位数限制拒绝输入）'),
+    row('shake springConfig', 'SpringConfig', 'amount-input-shake', '超限晃动 · 首摆幅度 offset-amount-input-shake'),
+    row('springConfig', 'SpringConfig', 'amount-input', "EdsSemanticAnima('amount-input') · 字符位移 / scale / 滚动"),
+    row('opacity timing', 'TimingConfig', 'amount-input-opacity', '字符落入变实 / 掉出淡出'),
   ],
   offset: [
     row("EdsSemanticAnima('offset')", '函数', '—', '位移：transform 落点回弹，opacity 另计'),

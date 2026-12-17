@@ -92,7 +92,7 @@ export type EgSplitPageNavBar = {
   titleAlign?: EgSplitPageNavBarTitleAlign;
   /** 分栏 / 叠放时标题字号。默认辅视图 `title` · 主视图 `display`；单列恒 `title`。 */
   titleSize?: EgSplitPageNavBarTitleSize;
-  /** 常驻 — 页面滚动时置顶；关 = 随页面滚动移出。默认主 / 辅视图均开（单页滚动导航常驻）。 */
+  /** 常驻 — 页面滚动时置顶；关 = 随页面滚动移出。默认辅视图开；主视图单列（只显示主视图）开、与辅视图同屏（分栏 / 叠放）关。 */
   pinned?: boolean;
   /** 返回（`eds-arrow-left-ios`）。无工具栏时在栏内最前。 */
   back?: EgSplitPageNavBarSystemAction;
@@ -161,8 +161,10 @@ export type EgSplitPageProps = {
   /** 单列时隐藏栏保持挂载（折叠 / 展开切换不丢滚动与状态）。默认 true。 */
   keepInactivePaneMounted?: boolean;
 
-  /** 辅视图宽度档 — `standard` 计算宽 · `half` 50% 平分。默认 `standard`。 */
+  /** 辅视图宽度档 — `standard` 计算宽 · `half` 50% 平分 · `custom` 按 `auxiliaryWidthPercent`。默认 `standard`。 */
   auxiliaryWidth?: EgSplitPageAuxiliaryWidth;
+  /** custom 档 · 辅视图占可用宽百分比（0–100，扣除贴边内距与 centerGap）。默认 40。 */
+  auxiliaryWidthPercent?: number;
   /** standard 档 · 辅视图最小内容宽。默认 240。 */
   auxiliaryMinWidth?: number;
   /** standard 档 · 辅视图理想内容宽。默认 360。 */

@@ -10,6 +10,62 @@ export const sheetsPresentSpringConfig = cloneSpringConfig(EdsSemanticAnima('she
 /** 档位吸附 · EdsRecipeAnima('sheets-detent') → spring.sheets-detent。 */
 export const sheetsDetentSpringConfig = cloneSpringConfig(EdsRecipeAnima('sheets-detent').springConfig);
 
+/** 上下级 Sheet 切换 · 卡片外形伸缩 + 内容缩放 · EdsRecipeAnima('sheets-page') → spring.sheets-page。 */
+export const sheetsPageSpringConfig = cloneSpringConfig(EdsRecipeAnima('sheets-page').springConfig);
+
+function readSheetsPageTiming(name: string) {
+  const timing = mobileTheme.motion.timings[`ios-${name}`];
+  if (!timing?.duration) {
+    throw new Error(`sheetsPage: missing mobileTheme.motion.timings['ios-${name}']`);
+  }
+  const match = /cubic-bezier\(\s*([^)]+)\s*\)/.exec(String(timing.easing ?? ''));
+  const parts = match?.[1]?.split(',').map((part) => Number.parseFloat(part.trim()));
+  if (!parts || parts.length !== 4 || !parts.every((value) => Number.isFinite(value))) {
+    throw new Error(`sheetsPage: invalid easing for timing '${name}'`);
+  }
+  return {
+    duration: timing.duration as number,
+    easing: Easing.bezier(parts[0]!, parts[1]!, parts[2]!, parts[3]!),
+  };
+}
+
+function withDelayMs(name: string, delayName?: string) {
+  return {
+    ...readSheetsPageTiming(name),
+    delay: delayName ? readSheetsPageTiming(delayName).duration : 0,
+  };
+}
+
+function readSheetsPageScale(name: string) {
+  const value = mobileTheme.motion.scale[`scale-${name}`];
+  if (value == null) {
+    throw new Error(`sheetsPage: missing mobileTheme.motion.scale['scale-${name}']`);
+  }
+  return value;
+}
+
+export type SheetsPageFadeTiming = ReturnType<typeof withDelayMs>;
+
+/** 上级内容让位放大终点 / 重新显示放大起点 · Base `motion-scale-sheets-page-advance`。 */
+export const sheetsPageScaleAdvance = readSheetsPageScale('sheets-page-advance');
+/** 下级内容显示缩小起点 / 收起缩小终点 · Base `motion-scale-sheets-page-recede`。 */
+export const sheetsPageScaleRecede = readSheetsPageScale('sheets-page-recede');
+
+/**
+ * 上下级 Sheet 切换透明度（timing.sheets-page-*）— 仅内容层（顶栏 + 内容 + action），卡片底不做透明度。
+ * `forward`：上级 `out` 让位 · 下级 `in` 显示；`back`：下级 `out` 收起 · 上级 `in` 重新显示。
+ */
+export const sheetsPageFade = {
+  forward: {
+    out: withDelayMs('sheets-page-forward-out'),
+    in: withDelayMs('sheets-page-forward-in'),
+  },
+  back: {
+    out: withDelayMs('sheets-page-back-out'),
+    in: withDelayMs('sheets-page-back-in', 'sheets-page-back-in-delay'),
+  },
+} as const;
+
 const dismissTiming = EdsRecipeAnima('sheets-dismiss').timingConfig;
 const dismissEasing = Array.isArray(dismissTiming?.easing) ? dismissTiming.easing : null;
 
@@ -75,6 +131,21 @@ export function sheetsFrame(
     topRadius: tokens.floatingRadius + (tokens.attachedRadius - tokens.floatingRadius) * t,
     bottomRadius: tokens.floatingRadius * (1 - t),
     dim: tokens.dimFloating + (1 - tokens.dimFloating) * t,
+  };
+}
+
+export type SheetsFrame = ReturnType<typeof sheetsFrame>;
+
+/** 上下级切换 · 卡片外形自 `from` 到 `to` 插值（上下级同进度 → 两张卡片每帧外形一致）。 */
+export function mixSheetsFrame(from: SheetsFrame, to: SheetsFrame, progress: number): SheetsFrame {
+  'worklet';
+  const t = Math.min(1, Math.max(0, progress));
+  return {
+    attach: from.attach + (to.attach - from.attach) * t,
+    inset: from.inset + (to.inset - from.inset) * t,
+    topRadius: from.topRadius + (to.topRadius - from.topRadius) * t,
+    bottomRadius: from.bottomRadius + (to.bottomRadius - from.bottomRadius) * t,
+    dim: from.dim + (to.dim - from.dim) * t,
   };
 }
 

@@ -11,7 +11,6 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { triggerGlassPressHaptic } from '../../../../atoms/glass/glassPressHaptic.js';
 import {
   menuStretchAmount,
-  menuStretchClampTranslation,
   menuStretchOverflow,
   menuStretchReleaseSpringConfig,
   menuStretchUnmapY,
@@ -64,9 +63,8 @@ export type EgMenuStretchState = {
   /** 面板左缘 / 上缘窗口坐标（静止布局）— 判定手指是否越出面板。 */
   left: number;
   top: number;
-  /** 可拉伸方向（`menuStretchAllowance`）：x 1 仅右 · −1 仅左 · 0 左右；y 1 仅下 · −1 仅上。 */
-  allowX: -1 | 0 | 1;
-  allowY: -1 | 1;
+  windowWidth: number;
+  windowHeight: number;
 };
 
 type UseEgMenuTrackInteractionOptions = {
@@ -201,30 +199,36 @@ export function useEgMenuTrackInteraction({
         'worklet';
         markPanelContainment(event.absoluteX, event.absoluteY);
         if (stretch) {
-          const tx = menuStretchClampTranslation(event.translationX, stretch.allowX);
-          const ty = menuStretchClampTranslation(event.translationY, stretch.allowY);
-          if (stretch.allowX !== 0) {
-            stretch.dirX.value = stretch.allowX;
-          } else if (Math.abs(tx) > 0.5) {
-            stretch.dirX.value = Math.sign(tx);
-          }
-          stretch.dirY.value = stretch.allowY;
+          const tx = event.translationX;
+          const ty = event.translationY;
           const overflowX = menuStretchOverflow(
             event.absoluteX,
             stretch.left,
             stretch.left + stretch.width,
-            stretch.allowX,
           );
           const overflowY = menuStretchOverflow(
             event.absoluteY,
             stretch.top,
             stretch.top + stretch.height,
-            stretch.allowY,
           );
+          if (overflowX !== 0) {
+            stretch.dirX.value = Math.sign(overflowX);
+          } else if (Math.abs(tx) > 0.5) {
+            stretch.dirX.value = Math.sign(tx);
+          }
+          if (overflowY !== 0) {
+            stretch.dirY.value = Math.sign(overflowY);
+          } else if (Math.abs(ty) > 0.5) {
+            stretch.dirY.value = Math.sign(ty);
+          }
+          const roomX =
+            overflowX < 0 ? stretch.left : stretch.windowWidth - stretch.left - stretch.width;
+          const roomY =
+            overflowY < 0 ? stretch.top : stretch.windowHeight - stretch.top - stretch.height;
           stretch.amountX.value =
-            stretchBaseX.value + menuStretchAmount(tx, overflowX, stretch.width, 'x');
+            stretchBaseX.value + menuStretchAmount(tx, overflowX, roomX, stretch.width, 'x');
           stretch.amountY.value =
-            stretchBaseY.value + menuStretchAmount(ty, overflowY, stretch.height, 'y');
+            stretchBaseY.value + menuStretchAmount(ty, overflowY, roomY, stretch.height, 'y');
         }
         const hit = hitTestMenuItemAtY(
           resolveHitY(event.absoluteY, event.y),

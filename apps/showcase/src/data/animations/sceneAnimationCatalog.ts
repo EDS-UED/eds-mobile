@@ -47,7 +47,7 @@ export const sceneAnimationCatalog: SceneAnimationEntry[] = [
   {
     slug: 'odometer',
     name: 'EgOdometer',
-    lead: '数字滚轮 · Display 逐位整圈',
+    lead: '数字滚轮 · 有效数字逐位滑入',
     importName: 'EgOdometer',
   },
   {

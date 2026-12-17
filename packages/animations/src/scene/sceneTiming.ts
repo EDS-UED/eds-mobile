@@ -45,6 +45,7 @@ export const RIPPLE_PULSE_STAGGER_MS = 500;
 export const RIPPLE_PULSE_START_SCALE = 0.1;
 export const RIPPLE_PULSE_END_SCALE = 1.2;
 
-export const ODOMETER_DIGIT_DURATION_MS = 2000;
-export const ODOMETER_DIGIT_STAGGER_MS = 56;
-export const ODOMETER_ROLL_EXTRA_DIGITS = 10;
+/** 单位数字自下滑入一格（ms）。 */
+export const ODOMETER_DIGIT_DURATION_MS = 320;
+/** 有效数字自左向右错峰（ms）。 */
+export const ODOMETER_DIGIT_STAGGER_MS = 40;

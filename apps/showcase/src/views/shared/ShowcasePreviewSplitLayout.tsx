@@ -5,7 +5,7 @@ import Animated from 'react-native-reanimated';
 
 import { useShowcaseColors } from '@/hooks/useShowcaseColors';
 import { ShowcaseCardRow } from '@/views/shared/ShowcaseCardRow';
-import { showcaseTheme } from '@/views/shared/showcaseTheme';
+import { showcaseCardFillColor, showcaseTheme } from '@/views/shared/showcaseTheme';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -46,7 +46,7 @@ type ShowcasePreviewLaunchBlockProps = {
   onPress: () => void;
 };
 
-/** 下区 — material-card-shallow · 点按 tap xs 缩小。 */
+/** 下区 — box-flotation · 点按 tap xs 缩小。 */
 export function ShowcasePreviewLaunchBlock({ title, hint, onPress }: ShowcasePreviewLaunchBlockProps) {
   const colors = useShowcaseColors();
   const { animatedStyle, onPressIn, onPressOut } = useMotionPressScale({
@@ -64,7 +64,7 @@ export function ShowcasePreviewLaunchBlock({ title, hint, onPress }: ShowcasePre
       style={[
         styles.launchBlock,
         showcaseTheme.blockRadius,
-        { backgroundColor: colors['material-card-shallow'] as string },
+        { backgroundColor: showcaseCardFillColor(colors) },
         animatedStyle,
       ]}
     >

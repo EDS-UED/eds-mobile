@@ -162,6 +162,9 @@ export function MotionScenarioDetailView({ scenarioId }: MotionScenarioDetailVie
                       typeof next.pageDragDismiss === 'boolean' ? next.pageDragDismiss : prev.pageDragDismiss,
                     pageContentWave:
                       typeof next.pageContentWave === 'boolean' ? next.pageContentWave : prev.pageContentWave,
+                    amountFitWidth:
+                      typeof next.amountFitWidth === 'boolean' ? next.amountFitWidth : prev.amountFitWidth,
+                    amountKind: (next.amountKind as MotionScenarioCustomizeState['amountKind']) ?? prev.amountKind,
                   }))
                 }
               />

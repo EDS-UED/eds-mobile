@@ -8,6 +8,7 @@ export type MotionScenarioId =
   | 'fade'
   | 'float'
   | 'deform'
+  | 'amount-input'
   | 'offset'
   | 'menu'
   | 'sheets'
@@ -38,6 +39,10 @@ export type MotionScenarioCustomizeState = {
   floatLeft: boolean;
   floatRight: boolean;
   floatCenter: boolean;
+  /** motion-amount-input 宽度不足自动缩小字号 · 默认开。 */
+  amountFitWidth: boolean;
+  /** motion-amount-input 金额类型 · 加密货币（`0` 无单位 · 小数 8 位）/ 法币（`US$0` · 小数 2 位）· 默认加密货币。 */
+  amountKind: 'crypto' | 'fiat';
 };
 
 export function defaultMotionScenarioCustomizeState(): MotionScenarioCustomizeState {
@@ -63,6 +68,8 @@ export function defaultMotionScenarioCustomizeState(): MotionScenarioCustomizeSt
     floatLeft: false,
     floatRight: false,
     floatCenter: false,
+    amountFitWidth: true,
+    amountKind: 'crypto',
   };
 }
 
@@ -185,6 +192,21 @@ export function motionScenarioCustomizeControls(scenario: MotionScenarioId): Doc
 
   if (scenario === 'page') {
     return [{ kind: 'boolean', key: 'pageContentWave', label: '内容波浪', row: 0 }];
+  }
+
+  if (scenario === 'amount-input') {
+    return [
+      {
+        kind: 'select',
+        key: 'amountKind',
+        label: '金额类型',
+        options: [
+          { label: '加密货币', value: 'crypto' },
+          { label: '法币', value: 'fiat' },
+        ],
+      },
+      { kind: 'boolean', key: 'amountFitWidth', label: '宽度不足自动缩小', row: 0 },
+    ];
   }
 
   if (scenario === 'press') {

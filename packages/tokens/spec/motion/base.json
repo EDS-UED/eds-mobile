@@ -90,6 +90,16 @@
       ]
     },
     {
+      "comment": "Scale · Amount Input（金额输入 · 字符进出）",
+      "tokenList": [
+        {
+          "name": "motion-scale-amount-input-char",
+          "value": "0.8",
+          "comment": "新增字符落入起始 / 删除字符掉出终 scale · 落点为 1"
+        }
+      ]
+    },
+    {
       "comment": "Ratio · Menu 按住拖拽拉伸（橡皮筋）",
       "tokenList": [
         {
@@ -146,6 +156,16 @@
           "name": "motion-offset-sheets-top",
           "value": "var(--spacing-0)",
           "comment": "Sheets 大尺寸（large）档顶边与设备系统条（状态栏 / 刘海 · safe area top）间距 · spacing-0（紧贴系统条底）"
+        },
+        {
+          "name": "motion-offset-amount-input-char-y",
+          "value": "var(--spacing-4)",
+          "comment": "16px · 金额输入新增字符自上方落入 / 删除字符向下掉出的纵向偏移"
+        },
+        {
+          "name": "motion-offset-amount-input-shake",
+          "value": "var(--spacing-2)",
+          "comment": "8px · 金额输入超出位数时整体左右晃动的首摆幅度（spring.amount-input-shake 初速度 = 幅度 × 固有频率）"
         }
       ]
     },
@@ -161,6 +181,21 @@
           "name": "motion-radius-sheets-attached",
           "value": "var(--radius-2xl)",
           "comment": "全高贴边档顶角圆角（底角 0）"
+        }
+      ]
+    },
+    {
+      "comment": "Scale · Sheets Page（上下级 Sheet 切换 · 以卡片中心整张缩放）",
+      "tokenList": [
+        {
+          "name": "motion-scale-sheets-page-advance",
+          "value": "1.06",
+          "comment": "上级 Sheet 内容让位放大终点 / 重新显示放大起点 · 以卡片底边中点缩放 · 落点为 1"
+        },
+        {
+          "name": "motion-scale-sheets-page-recede",
+          "value": "0.92",
+          "comment": "下级 Sheet 内容显示缩小起点 / 收起缩小终点 · 以卡片底边中点缩放 · 落点为 1"
         }
       ]
     },
@@ -288,6 +323,20 @@
       "reanimated": { "damping": 18, "stiffness": 265, "mass": 1 },
       "comment": "Semantic float · 较 offset 更强回弹、略低刚度柔和（≈ 7% 过冲）"
     },
+    "amount-input": {
+      "response": 0.24,
+      "dampingFraction": 0.92,
+      "blendDuration": 0.08,
+      "reanimated": { "damping": 48, "stiffness": 685, "mass": 1 },
+      "comment": "Semantic amount-input · 字符落入 / 掉出 / 同位滚动 / 左右让位 · 快速落定、几乎无过冲（≈ 150ms）"
+    },
+    "amount-input-shake": {
+      "response": 0.1,
+      "dampingFraction": 0.15,
+      "blendDuration": 0,
+      "reanimated": { "damping": 19, "stiffness": 3948, "mass": 1 },
+      "comment": "Semantic amount-input · 超出位数拒绝输入 · 金额整体左右晃动 · 欠阻尼（≈ 10Hz · 0.4s 内 3–4 摆衰减至静止）"
+    },
     "menu-in": {
       "response": 0.36,
       "dampingFraction": 0.74,
@@ -336,6 +385,13 @@
       "blendDuration": 0.10,
       "reanimated": { "damping": 25, "stiffness": 305, "mass": 1 },
       "comment": "Recipe sheets-detent · 松手吸附档位（继承手势速度）· 中 ↔ 大明显回弹"
+    },
+    "sheets-page": {
+      "response": 0.21,
+      "dampingFraction": 1.0,
+      "blendDuration": 0.10,
+      "reanimated": { "damping": 60, "stiffness": 895, "mass": 1 },
+      "comment": "Recipe sheets-page · 上下级 Sheet 切换 · 共用卡片外形伸缩 + 内容缩放 · 临界阻尼（≈ 55ms 过半 · 140ms 达 90% · 170ms 落定 · 无过冲 · iOS 实测拟合）"
     },
     "page-push": {
       "response": 0.40,
@@ -421,6 +477,11 @@
       "easing": [0.42, 0, 0.58, 1],
       "comment": "Offset 伴生 opacity"
     },
+    "amount-input-opacity": {
+      "duration": 120,
+      "easing": [0.25, 0.1, 0.25, 1],
+      "comment": "金额输入 · 字符落入变实 / 掉出淡出 · 120ms"
+    },
     "menu-content-in": {
       "duration": 120,
       "easing": [0.25, 0.1, 0.25, 1],
@@ -430,6 +491,31 @@
       "duration": 30,
       "easing": [0, 0, 1, 1],
       "comment": "Menu 展开 · 内容自上而下逐行起步间隔（与 spring.menu-content-wave 过冲叠出波浪）"
+    },
+    "sheets-page-forward-out": {
+      "duration": 50,
+      "easing": [0.5, 1, 0.89, 1],
+      "comment": "Recipe sheets-page · 进入下级 · 上级 Sheet 内容淡出（ease-out quad · 极快让位）"
+    },
+    "sheets-page-forward-in": {
+      "duration": 100,
+      "easing": [0.5, 1, 0.89, 1],
+      "comment": "Recipe sheets-page · 进入下级 · 下级 Sheet 内容淡入（ease-out quad）"
+    },
+    "sheets-page-back-out": {
+      "duration": 90,
+      "easing": [0, 0, 1, 1],
+      "comment": "Recipe sheets-page · 返回上级 · 下级 Sheet 内容淡出（线性）"
+    },
+    "sheets-page-back-in": {
+      "duration": 70,
+      "easing": [0.5, 1, 0.89, 1],
+      "comment": "Recipe sheets-page · 返回上级 · 上级 Sheet 内容淡入（ease-out quad · 延后 sheets-page-back-in-delay 起步）"
+    },
+    "sheets-page-back-in-delay": {
+      "duration": 15,
+      "easing": [0, 0, 1, 1],
+      "comment": "Recipe sheets-page · 返回上级 · 上级内容淡入起步延迟（线性占位 · 与下级淡出同帧）"
     },
     "sheets-dismiss": {
       "duration": 800,

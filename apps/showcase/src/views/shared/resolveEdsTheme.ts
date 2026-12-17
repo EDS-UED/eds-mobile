@@ -51,6 +51,7 @@ export function resolveThemeRefString(value: string | number, pool: TokenPool): 
 }
 
 export type TypographyRole =
+  | 'hero'
   | 'display'
   | 'body-large'
   | 'body-large-strong'

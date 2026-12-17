@@ -20,6 +20,7 @@ declare module 'react-native' {
   export type ViewProps = {
     style?: StyleProp<ViewStyle>;
     testID?: string;
+    accessible?: boolean;
     accessibilityLabel?: string;
     accessibilityRole?: string;
     accessibilityState?: Record<string, boolean | undefined>;
@@ -48,6 +49,7 @@ declare module 'react-native' {
     accessibilityRole?: string;
     numberOfLines?: number;
     ellipsizeMode?: 'head' | 'middle' | 'tail' | 'clip';
+    onLayout?: (event: LayoutChangeEvent) => void;
     children?: ReactNode;
   };
 
@@ -260,6 +262,11 @@ declare module 'react-native-svg' {
   export const Svg: ComponentType<Record<string, unknown>>;
   export const Path: ComponentType<Record<string, unknown>>;
   export const Circle: ComponentType<Record<string, unknown>>;
+  export const ClipPath: ComponentType<Record<string, unknown>>;
+  export const Defs: ComponentType<Record<string, unknown>>;
+  export const G: ComponentType<Record<string, unknown>>;
+  export const LinearGradient: ComponentType<Record<string, unknown>>;
+  export const Stop: ComponentType<Record<string, unknown>>;
   export const SvgXml: ComponentType<{
     xml: string;
     width?: number | string;

@@ -1,14 +1,15 @@
-import { Stack } from 'expo-router/stack';
-
-import { ShowcaseSectionStack } from '@/navigation/ShowcaseSectionStack';
+import {
+  ShowcaseSectionStack,
+  ShowcaseSectionStackScreen,
+} from '@/navigation/ShowcaseSectionStack';
 import { showcaseStackRouteOptions } from '@/navigation/showcaseStackLayoutOptions';
 
 export default function BasicsLayout() {
   return (
     <ShowcaseSectionStack>
-      <Stack.Screen name="index" options={showcaseStackRouteOptions('')} />
-      <Stack.Screen name="gestures" options={showcaseStackRouteOptions('手势')} />
-      <Stack.Screen name="scroll-edge" options={showcaseStackRouteOptions('遮罩')} />
+      <ShowcaseSectionStackScreen name="index" options={showcaseStackRouteOptions('')} />
+      <ShowcaseSectionStackScreen name="gestures" options={showcaseStackRouteOptions('手势')} />
+      <ShowcaseSectionStackScreen name="scroll-edge" options={showcaseStackRouteOptions('遮罩')} />
     </ShowcaseSectionStack>
   );
 }

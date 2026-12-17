@@ -3,6 +3,7 @@ import type { ViewStyle } from 'react-native';
 
 import type { ShowcaseColorMap } from '@/hooks/useShowcaseColors';
 import type { TokenEntry } from '@/data/tokens/tokenCatalogTypes';
+import { edsTypographyRole, type TypographyRole } from '@/views/shared/resolveEdsTheme';
 import {
   formatEdsRecipeAnimaCall,
   formatEdsSemanticAnimaCall,
@@ -245,6 +246,44 @@ function motionNativeSnippet(entry: TokenEntry): string {
   return entry.name;
 }
 
+function typographyNativeSnippet(entry: TokenEntry): string | undefined {
+  if (entry.name.startsWith('typography-')) {
+    const role = entry.name.slice('typography-'.length) as TypographyRole;
+    const typography = edsTypographyRole(role);
+    return [
+      "import { StyleSheet } from 'react-native';",
+      "import { edsFontStyle } from '@/lib/edsFontFamily';",
+      "import { edsTypographyRole } from '@/views/shared/resolveEdsTheme';",
+      '',
+      `const typography = edsTypographyRole('${role}');`,
+      '',
+      'export const styles = StyleSheet.create({',
+      '  text: {',
+      '    fontSize: typography.fontSize,',
+      '    lineHeight: typography.lineHeight,',
+      `    ...edsFontStyle(typography.fontWeight),`,
+      '  },',
+      '});',
+      '',
+      `// CSS class: .${entry.name}`,
+    ].join('\n');
+  }
+
+  const pool = entry.name.startsWith('eds-') ? mobileTheme.typography.semantic : mobileTheme.typography.base;
+  const key = entry.name.startsWith('eds-') ? entry.name : entry.name;
+  if (key in pool) {
+    return [
+      "import mobileTheme from '@eds/mobile-tokens/theme';",
+      '',
+      entry.name.startsWith('eds-')
+        ? `mobileTheme.typography.semantic[${quote(entry.name)}]`
+        : `mobileTheme.typography.base[${quote(entry.name)}] // ${pool[key as keyof typeof pool]}`,
+    ].join('\n');
+  }
+
+  return undefined;
+}
+
 export function resolveTokenDetailNativeSnippet(
   categoryId: string,
   entry: TokenEntry,
@@ -261,6 +300,8 @@ export function resolveTokenDetailNativeSnippet(
       return scaleNativeSnippet(entry);
     case 'motion':
       return motionNativeSnippet(entry);
+    case 'typography':
+      return typographyNativeSnippet(entry);
     default:
       return undefined;
   }

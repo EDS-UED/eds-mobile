@@ -17,7 +17,7 @@ export function EdsMobileRnPrincipleCallout() {
     <View
       style={[
         styles.card,
-        showcaseShallowBlockSurface(colors['material-card-shallow'] as string),
+        showcaseShallowBlockSurface(showcaseCardFillColor(colors)),
         { borderColor: colors['stroke-divider-shallow'] as string },
       ]}
     >

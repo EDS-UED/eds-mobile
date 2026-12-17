@@ -98,7 +98,7 @@ function createMenuSectionCustomizeStyles(colors: ShowcaseColorMap) {
     itemCard: {
       gap: 8,
       padding: theme.layout.cardPaddingVertical,
-      ...showcaseShallowBlockSurface(colors['material-card-shallow'] as string),
+      ...showcaseShallowBlockSurface(showcaseCardFillColor(colors)),
       ...theme.blockRadius,
     },
     itemHeader: {

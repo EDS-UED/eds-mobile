@@ -123,7 +123,8 @@
       "reddot": "var(--scale-2-5)"
     },
     "typography": {
-      "size-display": "32px",
+      "size-hero": "40px",
+      "size-display": "34px",
       "size-headline": "26px",
       "size-title": "21px",
       "size-body-large": "19px",
@@ -133,7 +134,8 @@
       "size-footnote": "13px",
       "size-bar": "10px",
       "size-toggle-mark-md": "12px",
-      "line-height-display": "40px",
+      "line-height-hero": "52px",
+      "line-height-display": "44px",
       "line-height-headline": "32px",
       "line-height-title": "28px",
       "line-height-body-large": "26px",
@@ -149,6 +151,9 @@
       "weight-bold": "700",
       "eds-family-sans": "\"EDS Text\", \"PingFang SC\", SourceHanSansSC, \"Apple Color Emoji\", \"Segoe UI Emoji\"",
       "eds-family-mono": "\"IBM Plex Mono\", ui-monospace, monospace",
+      "eds-hero-size": "var(--size-hero)",
+      "eds-hero-weight": "var(--weight-bold)",
+      "eds-hero-line-height": "var(--line-height-hero)",
       "eds-display-size": "var(--size-display)",
       "eds-display-weight": "var(--weight-bold)",
       "eds-display-line-height": "var(--line-height-display)",
@@ -248,6 +253,7 @@
       "motion-scale-menu-origin": "0.2",
       "motion-scale-menu-trigger-lift": "1.15",
       "motion-scale-float-origin": "0.5",
+      "motion-scale-amount-input-char": "0.8",
       "motion-ratio-menu-stretch-x": "0.10",
       "motion-ratio-menu-stretch-y": "0.08",
       "motion-ratio-menu-stretch-resistance": "0.48",
@@ -258,8 +264,12 @@
       "motion-offset-page-content-y": "var(--spacing-2-5)",
       "motion-offset-sheets-inset": "var(--spacing-2)",
       "motion-offset-sheets-top": "var(--spacing-0)",
+      "motion-offset-amount-input-char-y": "var(--spacing-4)",
+      "motion-offset-amount-input-shake": "var(--spacing-2)",
       "motion-radius-sheets-floating": "var(--radius-2xl)",
       "motion-radius-sheets-attached": "var(--radius-2xl)",
+      "motion-scale-sheets-page-advance": "1.06",
+      "motion-scale-sheets-page-recede": "0.92",
       "motion-opacity-sheets-dim-floating": "0.4",
       "motion-ratio-page-parallax": "0.3",
       "motion-opacity-page-dim": "0.2",
@@ -323,6 +333,20 @@
       "motion-spring-float-stiffness": "265",
       "motion-spring-float-mass": "1",
       "ios-spring-float": "damping:18,stiffness:265,mass:1",
+      "motion-spring-amount-input-response": "0.24",
+      "motion-spring-amount-input-damping-fraction": "0.92",
+      "motion-spring-amount-input-blend-duration": "0.08s",
+      "motion-spring-amount-input-damping": "48",
+      "motion-spring-amount-input-stiffness": "685",
+      "motion-spring-amount-input-mass": "1",
+      "ios-spring-amount-input": "damping:48,stiffness:685,mass:1",
+      "motion-spring-amount-input-shake-response": "0.1",
+      "motion-spring-amount-input-shake-damping-fraction": "0.15",
+      "motion-spring-amount-input-shake-blend-duration": "0s",
+      "motion-spring-amount-input-shake-damping": "19",
+      "motion-spring-amount-input-shake-stiffness": "3948",
+      "motion-spring-amount-input-shake-mass": "1",
+      "ios-spring-amount-input-shake": "damping:19,stiffness:3948,mass:1",
       "motion-spring-menu-in-response": "0.36",
       "motion-spring-menu-in-damping-fraction": "0.74",
       "motion-spring-menu-in-blend-duration": "0.12s",
@@ -372,6 +396,13 @@
       "motion-spring-sheets-detent-stiffness": "305",
       "motion-spring-sheets-detent-mass": "1",
       "ios-spring-sheets-detent": "damping:25,stiffness:305,mass:1",
+      "motion-spring-sheets-page-response": "0.21",
+      "motion-spring-sheets-page-damping-fraction": "1",
+      "motion-spring-sheets-page-blend-duration": "0.1s",
+      "motion-spring-sheets-page-damping": "60",
+      "motion-spring-sheets-page-stiffness": "895",
+      "motion-spring-sheets-page-mass": "1",
+      "ios-spring-sheets-page": "damping:60,stiffness:895,mass:1",
       "motion-spring-page-push-response": "0.4",
       "motion-spring-page-push-damping-fraction": "0.8",
       "motion-spring-page-push-blend-duration": "0.12s",
@@ -411,8 +442,14 @@
       "ios-deform-opacity": "duration:180,easing:cubic-bezier(0.42,0,0.58,1)",
       "ios-offset-transform": "duration:250,easing:cubic-bezier(0.42,0,0.58,1)",
       "ios-offset-opacity": "duration:180,easing:cubic-bezier(0.42,0,0.58,1)",
+      "ios-amount-input-opacity": "duration:120,easing:cubic-bezier(0.25,0.1,0.25,1)",
       "ios-menu-content-in": "duration:120,easing:cubic-bezier(0.25,0.1,0.25,1)",
       "ios-menu-content-in-stagger": "duration:30,easing:cubic-bezier(0,0,1,1)",
+      "ios-sheets-page-forward-out": "duration:50,easing:cubic-bezier(0.5,1,0.89,1)",
+      "ios-sheets-page-forward-in": "duration:100,easing:cubic-bezier(0.5,1,0.89,1)",
+      "ios-sheets-page-back-out": "duration:90,easing:cubic-bezier(0,0,1,1)",
+      "ios-sheets-page-back-in": "duration:70,easing:cubic-bezier(0.5,1,0.89,1)",
+      "ios-sheets-page-back-in-delay": "duration:15,easing:cubic-bezier(0,0,1,1)",
       "ios-sheets-dismiss": "duration:800,easing:cubic-bezier(0.32,0.72,0,1)",
       "motion-interaction-velocity-aware": "1",
       "motion-interaction-interruptible": "1",
@@ -1179,586 +1216,622 @@
       }
     },
     "typography": {
-      "size-display": {
+      "size-hero": {
         "file": "base.css",
         "startLine": 11,
         "endLine": 11,
-        "snippet": "  --size-display: 32px;"
+        "snippet": "  --size-hero: 40px;"
       },
-      "size-headline": {
+      "size-display": {
         "file": "base.css",
         "startLine": 12,
         "endLine": 12,
+        "snippet": "  --size-display: 34px;"
+      },
+      "size-headline": {
+        "file": "base.css",
+        "startLine": 13,
+        "endLine": 13,
         "snippet": "  --size-headline: 26px;"
       },
       "size-title": {
         "file": "base.css",
-        "startLine": 13,
-        "endLine": 13,
+        "startLine": 14,
+        "endLine": 14,
         "snippet": "  --size-title: 21px;"
       },
       "size-body-large": {
         "file": "base.css",
-        "startLine": 14,
-        "endLine": 14,
+        "startLine": 15,
+        "endLine": 15,
         "snippet": "  --size-body-large: 19px;"
       },
       "size-body-medium": {
         "file": "base.css",
-        "startLine": 15,
-        "endLine": 15,
+        "startLine": 16,
+        "endLine": 16,
         "snippet": "  --size-body-medium: 17px;"
       },
       "size-body-small": {
         "file": "base.css",
-        "startLine": 16,
-        "endLine": 16,
+        "startLine": 17,
+        "endLine": 17,
         "snippet": "  --size-body-small: 15px;"
       },
       "size-detail": {
         "file": "base.css",
-        "startLine": 17,
-        "endLine": 17,
+        "startLine": 18,
+        "endLine": 18,
         "snippet": "  --size-detail: 14px;"
       },
       "size-footnote": {
         "file": "base.css",
-        "startLine": 18,
-        "endLine": 18,
+        "startLine": 19,
+        "endLine": 19,
         "snippet": "  --size-footnote: 13px;"
       },
       "size-bar": {
         "file": "base.css",
-        "startLine": 19,
-        "endLine": 19,
+        "startLine": 20,
+        "endLine": 20,
         "snippet": "  --size-bar: 10px;"
       },
       "size-toggle-mark-md": {
         "file": "base.css",
-        "startLine": 20,
-        "endLine": 20,
+        "startLine": 21,
+        "endLine": 21,
         "snippet": "  --size-toggle-mark-md: 12px;"
       },
-      "line-height-display": {
-        "file": "base.css",
-        "startLine": 23,
-        "endLine": 23,
-        "snippet": "  --line-height-display: 40px;"
-      },
-      "line-height-headline": {
+      "line-height-hero": {
         "file": "base.css",
         "startLine": 24,
         "endLine": 24,
+        "snippet": "  --line-height-hero: 52px;"
+      },
+      "line-height-display": {
+        "file": "base.css",
+        "startLine": 25,
+        "endLine": 25,
+        "snippet": "  --line-height-display: 44px;"
+      },
+      "line-height-headline": {
+        "file": "base.css",
+        "startLine": 26,
+        "endLine": 26,
         "snippet": "  --line-height-headline: 32px;"
       },
       "line-height-title": {
         "file": "base.css",
-        "startLine": 25,
-        "endLine": 25,
+        "startLine": 27,
+        "endLine": 27,
         "snippet": "  --line-height-title: 28px;"
       },
       "line-height-body-large": {
         "file": "base.css",
-        "startLine": 26,
-        "endLine": 26,
+        "startLine": 28,
+        "endLine": 28,
         "snippet": "  --line-height-body-large: 26px;"
       },
       "line-height-body-medium": {
         "file": "base.css",
-        "startLine": 27,
-        "endLine": 27,
+        "startLine": 29,
+        "endLine": 29,
         "snippet": "  --line-height-body-medium: 24px;"
       },
       "line-height-body-small": {
         "file": "base.css",
-        "startLine": 28,
-        "endLine": 28,
+        "startLine": 30,
+        "endLine": 30,
         "snippet": "  --line-height-body-small: 20px;"
       },
       "line-height-detail": {
         "file": "base.css",
-        "startLine": 29,
-        "endLine": 29,
+        "startLine": 31,
+        "endLine": 31,
         "snippet": "  --line-height-detail: 18px;"
       },
       "line-height-footnote": {
         "file": "base.css",
-        "startLine": 30,
-        "endLine": 30,
+        "startLine": 32,
+        "endLine": 32,
         "snippet": "  --line-height-footnote: 16px;"
       },
       "line-height-bar": {
         "file": "base.css",
-        "startLine": 31,
-        "endLine": 31,
+        "startLine": 33,
+        "endLine": 33,
         "snippet": "  --line-height-bar: 14px;"
       },
       "line-height-toggle-mark-md": {
         "file": "base.css",
-        "startLine": 32,
-        "endLine": 32,
+        "startLine": 34,
+        "endLine": 34,
         "snippet": "  --line-height-toggle-mark-md: 12px;"
       },
       "weight-regular": {
         "file": "base.css",
-        "startLine": 35,
-        "endLine": 35,
+        "startLine": 37,
+        "endLine": 37,
         "snippet": "  --weight-regular: 400;"
       },
       "weight-medium": {
         "file": "base.css",
-        "startLine": 36,
-        "endLine": 36,
+        "startLine": 38,
+        "endLine": 38,
         "snippet": "  --weight-medium: 500;"
       },
       "weight-semibold": {
         "file": "base.css",
-        "startLine": 37,
-        "endLine": 37,
+        "startLine": 39,
+        "endLine": 39,
         "snippet": "  --weight-semibold: 600;"
       },
       "weight-bold": {
         "file": "base.css",
-        "startLine": 38,
-        "endLine": 38,
+        "startLine": 40,
+        "endLine": 40,
         "snippet": "  --weight-bold: 700;"
       },
       "eds-family-sans": {
         "file": "base.css",
-        "startLine": 41,
-        "endLine": 41,
+        "startLine": 43,
+        "endLine": 43,
         "snippet": "  --eds-family-sans: \"EDS Text\", \"PingFang SC\", SourceHanSansSC, \"Apple Color Emoji\", \"Segoe UI Emoji\";"
       },
       "eds-family-mono": {
         "file": "base.css",
-        "startLine": 42,
-        "endLine": 42,
+        "startLine": 44,
+        "endLine": 44,
         "snippet": "  --eds-family-mono: \"IBM Plex Mono\", ui-monospace, monospace;"
       },
-      "eds-display-size": {
+      "eds-hero-size": {
         "file": "semantic.css",
         "startLine": 10,
         "endLine": 10,
-        "snippet": "  --eds-display-size: var(--size-display); /* 32px */"
+        "snippet": "  --eds-hero-size: var(--size-hero); /* 40px */"
       },
-      "eds-display-weight": {
+      "eds-hero-weight": {
         "file": "semantic.css",
         "startLine": 11,
         "endLine": 11,
+        "snippet": "  --eds-hero-weight: var(--weight-bold); /* 700 */"
+      },
+      "eds-hero-line-height": {
+        "file": "semantic.css",
+        "startLine": 12,
+        "endLine": 12,
+        "snippet": "  --eds-hero-line-height: var(--line-height-hero); /* 52px */"
+      },
+      "eds-display-size": {
+        "file": "semantic.css",
+        "startLine": 15,
+        "endLine": 15,
+        "snippet": "  --eds-display-size: var(--size-display); /* 34px */"
+      },
+      "eds-display-weight": {
+        "file": "semantic.css",
+        "startLine": 16,
+        "endLine": 16,
         "snippet": "  --eds-display-weight: var(--weight-bold); /* 700 */"
       },
       "eds-display-line-height": {
         "file": "semantic.css",
-        "startLine": 12,
-        "endLine": 12,
-        "snippet": "  --eds-display-line-height: var(--line-height-display); /* 40px */"
+        "startLine": 17,
+        "endLine": 17,
+        "snippet": "  --eds-display-line-height: var(--line-height-display); /* 44px */"
       },
       "eds-headline-size": {
         "file": "semantic.css",
-        "startLine": 15,
-        "endLine": 15,
+        "startLine": 20,
+        "endLine": 20,
         "snippet": "  --eds-headline-size: var(--size-headline); /* 26px */"
       },
       "eds-headline-weight": {
         "file": "semantic.css",
-        "startLine": 16,
-        "endLine": 16,
+        "startLine": 21,
+        "endLine": 21,
         "snippet": "  --eds-headline-weight: var(--weight-bold); /* 700 */"
       },
       "eds-headline-line-height": {
         "file": "semantic.css",
-        "startLine": 17,
-        "endLine": 17,
+        "startLine": 22,
+        "endLine": 22,
         "snippet": "  --eds-headline-line-height: var(--line-height-headline); /* 32px */"
       },
       "eds-title-size": {
         "file": "semantic.css",
-        "startLine": 20,
-        "endLine": 20,
+        "startLine": 25,
+        "endLine": 25,
         "snippet": "  --eds-title-size: var(--size-title); /* 21px */"
       },
       "eds-title-weight": {
         "file": "semantic.css",
-        "startLine": 21,
-        "endLine": 21,
+        "startLine": 26,
+        "endLine": 26,
         "snippet": "  --eds-title-weight: var(--weight-bold); /* 700 */"
       },
       "eds-title-line-height": {
         "file": "semantic.css",
-        "startLine": 22,
-        "endLine": 22,
+        "startLine": 27,
+        "endLine": 27,
         "snippet": "  --eds-title-line-height: var(--line-height-title); /* 28px */"
       },
       "eds-body-large-size": {
         "file": "semantic.css",
-        "startLine": 25,
-        "endLine": 25,
+        "startLine": 30,
+        "endLine": 30,
         "snippet": "  --eds-body-large-size: var(--size-body-large); /* 19px */"
       },
       "eds-body-large-weight": {
         "file": "semantic.css",
-        "startLine": 26,
-        "endLine": 26,
+        "startLine": 31,
+        "endLine": 31,
         "snippet": "  --eds-body-large-weight: var(--weight-regular); /* 400 */"
       },
       "eds-body-large-line-height": {
         "file": "semantic.css",
-        "startLine": 27,
-        "endLine": 27,
+        "startLine": 32,
+        "endLine": 32,
         "snippet": "  --eds-body-large-line-height: var(--line-height-body-large); /* 26px */"
       },
       "eds-body-large-strong-size": {
         "file": "semantic.css",
-        "startLine": 30,
-        "endLine": 30,
+        "startLine": 35,
+        "endLine": 35,
         "snippet": "  --eds-body-large-strong-size: var(--size-body-large); /* 19px */"
       },
       "eds-body-large-strong-weight": {
         "file": "semantic.css",
-        "startLine": 31,
-        "endLine": 31,
+        "startLine": 36,
+        "endLine": 36,
         "snippet": "  --eds-body-large-strong-weight: var(--weight-medium); /* 500 */"
       },
       "eds-body-large-strong-line-height": {
         "file": "semantic.css",
-        "startLine": 32,
-        "endLine": 32,
+        "startLine": 37,
+        "endLine": 37,
         "snippet": "  --eds-body-large-strong-line-height: var(--line-height-body-large); /* 26px */"
       },
       "eds-body-large-heavy-size": {
         "file": "semantic.css",
-        "startLine": 35,
-        "endLine": 35,
+        "startLine": 40,
+        "endLine": 40,
         "snippet": "  --eds-body-large-heavy-size: var(--size-body-large); /* 19px */"
       },
       "eds-body-large-heavy-weight": {
         "file": "semantic.css",
-        "startLine": 36,
-        "endLine": 36,
+        "startLine": 41,
+        "endLine": 41,
         "snippet": "  --eds-body-large-heavy-weight: var(--weight-semibold); /* 600 */"
       },
       "eds-body-large-heavy-line-height": {
         "file": "semantic.css",
-        "startLine": 37,
-        "endLine": 37,
+        "startLine": 42,
+        "endLine": 42,
         "snippet": "  --eds-body-large-heavy-line-height: var(--line-height-body-large); /* 26px */"
       },
       "eds-body-medium-size": {
         "file": "semantic.css",
-        "startLine": 40,
-        "endLine": 40,
+        "startLine": 45,
+        "endLine": 45,
         "snippet": "  --eds-body-medium-size: var(--size-body-medium); /* 17px */"
       },
       "eds-body-medium-weight": {
         "file": "semantic.css",
-        "startLine": 41,
-        "endLine": 41,
+        "startLine": 46,
+        "endLine": 46,
         "snippet": "  --eds-body-medium-weight: var(--weight-regular); /* 400 */"
       },
       "eds-body-medium-line-height": {
         "file": "semantic.css",
-        "startLine": 42,
-        "endLine": 42,
+        "startLine": 47,
+        "endLine": 47,
         "snippet": "  --eds-body-medium-line-height: var(--line-height-body-medium); /* 24px */"
       },
       "eds-body-medium-strong-size": {
         "file": "semantic.css",
-        "startLine": 45,
-        "endLine": 45,
+        "startLine": 50,
+        "endLine": 50,
         "snippet": "  --eds-body-medium-strong-size: var(--size-body-medium); /* 17px */"
       },
       "eds-body-medium-strong-weight": {
         "file": "semantic.css",
-        "startLine": 46,
-        "endLine": 46,
+        "startLine": 51,
+        "endLine": 51,
         "snippet": "  --eds-body-medium-strong-weight: var(--weight-medium); /* 500 */"
       },
       "eds-body-medium-strong-line-height": {
         "file": "semantic.css",
-        "startLine": 47,
-        "endLine": 47,
+        "startLine": 52,
+        "endLine": 52,
         "snippet": "  --eds-body-medium-strong-line-height: var(--line-height-body-medium); /* 24px */"
       },
       "eds-body-medium-heavy-size": {
         "file": "semantic.css",
-        "startLine": 50,
-        "endLine": 50,
+        "startLine": 55,
+        "endLine": 55,
         "snippet": "  --eds-body-medium-heavy-size: var(--size-body-medium); /* 17px */"
       },
       "eds-body-medium-heavy-weight": {
         "file": "semantic.css",
-        "startLine": 51,
-        "endLine": 51,
+        "startLine": 56,
+        "endLine": 56,
         "snippet": "  --eds-body-medium-heavy-weight: var(--weight-semibold); /* 600 */"
       },
       "eds-body-medium-heavy-line-height": {
         "file": "semantic.css",
-        "startLine": 52,
-        "endLine": 52,
+        "startLine": 57,
+        "endLine": 57,
         "snippet": "  --eds-body-medium-heavy-line-height: var(--line-height-body-medium); /* 24px */"
       },
       "eds-body-small-size": {
         "file": "semantic.css",
-        "startLine": 55,
-        "endLine": 55,
+        "startLine": 60,
+        "endLine": 60,
         "snippet": "  --eds-body-small-size: var(--size-body-small); /* 15px */"
       },
       "eds-body-small-weight": {
         "file": "semantic.css",
-        "startLine": 56,
-        "endLine": 56,
+        "startLine": 61,
+        "endLine": 61,
         "snippet": "  --eds-body-small-weight: var(--weight-regular); /* 400 */"
       },
       "eds-body-small-line-height": {
         "file": "semantic.css",
-        "startLine": 57,
-        "endLine": 57,
+        "startLine": 62,
+        "endLine": 62,
         "snippet": "  --eds-body-small-line-height: var(--line-height-body-small); /* 20px */"
       },
       "eds-body-small-strong-size": {
         "file": "semantic.css",
-        "startLine": 60,
-        "endLine": 60,
+        "startLine": 65,
+        "endLine": 65,
         "snippet": "  --eds-body-small-strong-size: var(--size-body-small); /* 15px */"
       },
       "eds-body-small-strong-weight": {
         "file": "semantic.css",
-        "startLine": 61,
-        "endLine": 61,
+        "startLine": 66,
+        "endLine": 66,
         "snippet": "  --eds-body-small-strong-weight: var(--weight-medium); /* 500 */"
       },
       "eds-body-small-strong-line-height": {
         "file": "semantic.css",
-        "startLine": 62,
-        "endLine": 62,
+        "startLine": 67,
+        "endLine": 67,
         "snippet": "  --eds-body-small-strong-line-height: var(--line-height-body-small); /* 20px */"
       },
       "eds-body-small-heavy-size": {
         "file": "semantic.css",
-        "startLine": 65,
-        "endLine": 65,
+        "startLine": 70,
+        "endLine": 70,
         "snippet": "  --eds-body-small-heavy-size: var(--size-body-small); /* 15px */"
       },
       "eds-body-small-heavy-weight": {
         "file": "semantic.css",
-        "startLine": 66,
-        "endLine": 66,
+        "startLine": 71,
+        "endLine": 71,
         "snippet": "  --eds-body-small-heavy-weight: var(--weight-semibold); /* 600 */"
       },
       "eds-body-small-heavy-line-height": {
         "file": "semantic.css",
-        "startLine": 67,
-        "endLine": 67,
+        "startLine": 72,
+        "endLine": 72,
         "snippet": "  --eds-body-small-heavy-line-height: var(--line-height-body-small); /* 20px */"
       },
       "eds-detail-size": {
         "file": "semantic.css",
-        "startLine": 70,
-        "endLine": 70,
+        "startLine": 75,
+        "endLine": 75,
         "snippet": "  --eds-detail-size: var(--size-detail); /* 14px */"
       },
       "eds-detail-weight": {
         "file": "semantic.css",
-        "startLine": 71,
-        "endLine": 71,
+        "startLine": 76,
+        "endLine": 76,
         "snippet": "  --eds-detail-weight: var(--weight-regular); /* 400 */"
       },
       "eds-detail-line-height": {
         "file": "semantic.css",
-        "startLine": 72,
-        "endLine": 72,
+        "startLine": 77,
+        "endLine": 77,
         "snippet": "  --eds-detail-line-height: var(--line-height-detail); /* 18px */"
       },
       "eds-detail-strong-size": {
         "file": "semantic.css",
-        "startLine": 75,
-        "endLine": 75,
+        "startLine": 80,
+        "endLine": 80,
         "snippet": "  --eds-detail-strong-size: var(--size-detail); /* 14px */"
       },
       "eds-detail-strong-weight": {
         "file": "semantic.css",
-        "startLine": 76,
-        "endLine": 76,
+        "startLine": 81,
+        "endLine": 81,
         "snippet": "  --eds-detail-strong-weight: var(--weight-medium); /* 500 */"
       },
       "eds-detail-strong-line-height": {
         "file": "semantic.css",
-        "startLine": 77,
-        "endLine": 77,
+        "startLine": 82,
+        "endLine": 82,
         "snippet": "  --eds-detail-strong-line-height: var(--line-height-detail); /* 18px */"
       },
       "eds-footnote-size": {
         "file": "semantic.css",
-        "startLine": 80,
-        "endLine": 80,
+        "startLine": 85,
+        "endLine": 85,
         "snippet": "  --eds-footnote-size: var(--size-footnote); /* 13px */"
       },
       "eds-footnote-weight": {
         "file": "semantic.css",
-        "startLine": 81,
-        "endLine": 81,
+        "startLine": 86,
+        "endLine": 86,
         "snippet": "  --eds-footnote-weight: var(--weight-regular); /* 400 */"
       },
       "eds-footnote-line-height": {
         "file": "semantic.css",
-        "startLine": 82,
-        "endLine": 82,
+        "startLine": 87,
+        "endLine": 87,
         "snippet": "  --eds-footnote-line-height: var(--line-height-footnote); /* 16px */"
       },
       "eds-footnote-strong-size": {
         "file": "semantic.css",
-        "startLine": 85,
-        "endLine": 85,
+        "startLine": 90,
+        "endLine": 90,
         "snippet": "  --eds-footnote-strong-size: var(--size-footnote); /* 13px */"
       },
       "eds-footnote-strong-weight": {
         "file": "semantic.css",
-        "startLine": 86,
-        "endLine": 86,
+        "startLine": 91,
+        "endLine": 91,
         "snippet": "  --eds-footnote-strong-weight: var(--weight-medium); /* 500 */"
       },
       "eds-footnote-strong-line-height": {
         "file": "semantic.css",
-        "startLine": 87,
-        "endLine": 87,
+        "startLine": 92,
+        "endLine": 92,
         "snippet": "  --eds-footnote-strong-line-height: var(--line-height-footnote); /* 16px */"
       },
       "eds-bar-size": {
         "file": "semantic.css",
-        "startLine": 90,
-        "endLine": 90,
+        "startLine": 95,
+        "endLine": 95,
         "snippet": "  --eds-bar-size: var(--size-bar); /* 10px */"
       },
       "eds-bar-weight": {
         "file": "semantic.css",
-        "startLine": 91,
-        "endLine": 91,
+        "startLine": 96,
+        "endLine": 96,
         "snippet": "  --eds-bar-weight: var(--weight-medium); /* 500 */"
       },
       "eds-bar-line-height": {
         "file": "semantic.css",
-        "startLine": 92,
-        "endLine": 92,
+        "startLine": 97,
+        "endLine": 97,
         "snippet": "  --eds-bar-line-height: var(--line-height-bar); /* 14px */"
       },
       "eds-bar-strong-size": {
         "file": "semantic.css",
-        "startLine": 95,
-        "endLine": 95,
+        "startLine": 100,
+        "endLine": 100,
         "snippet": "  --eds-bar-strong-size: var(--size-bar); /* 10px */"
       },
       "eds-bar-strong-weight": {
         "file": "semantic.css",
-        "startLine": 96,
-        "endLine": 96,
+        "startLine": 101,
+        "endLine": 101,
         "snippet": "  --eds-bar-strong-weight: var(--weight-semibold); /* 600 */"
       },
       "eds-bar-strong-line-height": {
         "file": "semantic.css",
-        "startLine": 97,
-        "endLine": 97,
+        "startLine": 102,
+        "endLine": 102,
         "snippet": "  --eds-bar-strong-line-height: var(--line-height-bar); /* 14px */"
+      },
+      "typography-hero": {
+        "file": "semantic.css",
+        "startLine": 107,
+        "endLine": 111,
+        "snippet": ".typography-hero\nfont-size: var(--eds-hero-size); /* 40px */\nfont-weight: var(--eds-hero-weight); /* 700 */\nline-height: var(--eds-hero-line-height); /* 52px */"
       },
       "typography-display": {
         "file": "semantic.css",
-        "startLine": 102,
-        "endLine": 106,
-        "snippet": ".typography-display\nfont-size: var(--eds-display-size); /* 32px */\nfont-weight: var(--eds-display-weight); /* 700 */\nline-height: var(--eds-display-line-height); /* 40px */"
+        "startLine": 113,
+        "endLine": 117,
+        "snippet": ".typography-display\nfont-size: var(--eds-display-size); /* 34px */\nfont-weight: var(--eds-display-weight); /* 700 */\nline-height: var(--eds-display-line-height); /* 44px */"
       },
       "typography-headline": {
         "file": "semantic.css",
-        "startLine": 108,
-        "endLine": 112,
+        "startLine": 119,
+        "endLine": 123,
         "snippet": ".typography-headline\nfont-size: var(--eds-headline-size); /* 26px */\nfont-weight: var(--eds-headline-weight); /* 700 */\nline-height: var(--eds-headline-line-height); /* 32px */"
       },
       "typography-title": {
         "file": "semantic.css",
-        "startLine": 114,
-        "endLine": 118,
+        "startLine": 125,
+        "endLine": 129,
         "snippet": ".typography-title\nfont-size: var(--eds-title-size); /* 21px */\nfont-weight: var(--eds-title-weight); /* 700 */\nline-height: var(--eds-title-line-height); /* 28px */"
       },
       "typography-body-large": {
         "file": "semantic.css",
-        "startLine": 120,
-        "endLine": 124,
+        "startLine": 131,
+        "endLine": 135,
         "snippet": ".typography-body-large\nfont-size: var(--eds-body-large-size); /* 19px */\nfont-weight: var(--eds-body-large-weight); /* 400 */\nline-height: var(--eds-body-large-line-height); /* 26px */"
       },
       "typography-body-large-strong": {
         "file": "semantic.css",
-        "startLine": 126,
-        "endLine": 130,
+        "startLine": 137,
+        "endLine": 141,
         "snippet": ".typography-body-large-strong\nfont-size: var(--eds-body-large-strong-size); /* 19px */\nfont-weight: var(--eds-body-large-strong-weight); /* 500 */\nline-height: var(--eds-body-large-strong-line-height); /* 26px */"
       },
       "typography-body-large-heavy": {
         "file": "semantic.css",
-        "startLine": 132,
-        "endLine": 136,
+        "startLine": 143,
+        "endLine": 147,
         "snippet": ".typography-body-large-heavy\nfont-size: var(--eds-body-large-heavy-size); /* 19px */\nfont-weight: var(--eds-body-large-heavy-weight); /* 600 */\nline-height: var(--eds-body-large-heavy-line-height); /* 26px */"
       },
       "typography-body-medium": {
         "file": "semantic.css",
-        "startLine": 138,
-        "endLine": 142,
+        "startLine": 149,
+        "endLine": 153,
         "snippet": ".typography-body-medium\nfont-size: var(--eds-body-medium-size); /* 17px */\nfont-weight: var(--eds-body-medium-weight); /* 400 */\nline-height: var(--eds-body-medium-line-height); /* 24px */"
       },
       "typography-body-medium-strong": {
         "file": "semantic.css",
-        "startLine": 144,
-        "endLine": 148,
+        "startLine": 155,
+        "endLine": 159,
         "snippet": ".typography-body-medium-strong\nfont-size: var(--eds-body-medium-strong-size); /* 17px */\nfont-weight: var(--eds-body-medium-strong-weight); /* 500 */\nline-height: var(--eds-body-medium-strong-line-height); /* 24px */"
       },
       "typography-body-medium-heavy": {
         "file": "semantic.css",
-        "startLine": 150,
-        "endLine": 154,
+        "startLine": 161,
+        "endLine": 165,
         "snippet": ".typography-body-medium-heavy\nfont-size: var(--eds-body-medium-heavy-size); /* 17px */\nfont-weight: var(--eds-body-medium-heavy-weight); /* 600 */\nline-height: var(--eds-body-medium-heavy-line-height); /* 24px */"
       },
       "typography-body-small": {
         "file": "semantic.css",
-        "startLine": 156,
-        "endLine": 160,
+        "startLine": 167,
+        "endLine": 171,
         "snippet": ".typography-body-small\nfont-size: var(--eds-body-small-size); /* 15px */\nfont-weight: var(--eds-body-small-weight); /* 400 */\nline-height: var(--eds-body-small-line-height); /* 20px */"
       },
       "typography-body-small-strong": {
         "file": "semantic.css",
-        "startLine": 162,
-        "endLine": 166,
+        "startLine": 173,
+        "endLine": 177,
         "snippet": ".typography-body-small-strong\nfont-size: var(--eds-body-small-strong-size); /* 15px */\nfont-weight: var(--eds-body-small-strong-weight); /* 500 */\nline-height: var(--eds-body-small-strong-line-height); /* 20px */"
       },
       "typography-body-small-heavy": {
         "file": "semantic.css",
-        "startLine": 168,
-        "endLine": 172,
+        "startLine": 179,
+        "endLine": 183,
         "snippet": ".typography-body-small-heavy\nfont-size: var(--eds-body-small-heavy-size); /* 15px */\nfont-weight: var(--eds-body-small-heavy-weight); /* 600 */\nline-height: var(--eds-body-small-heavy-line-height); /* 20px */"
       },
       "typography-detail": {
         "file": "semantic.css",
-        "startLine": 174,
-        "endLine": 178,
+        "startLine": 185,
+        "endLine": 189,
         "snippet": ".typography-detail\nfont-size: var(--eds-detail-size); /* 14px */\nfont-weight: var(--eds-detail-weight); /* 400 */\nline-height: var(--eds-detail-line-height); /* 18px */"
       },
       "typography-detail-strong": {
         "file": "semantic.css",
-        "startLine": 180,
-        "endLine": 184,
+        "startLine": 191,
+        "endLine": 195,
         "snippet": ".typography-detail-strong\nfont-size: var(--eds-detail-strong-size); /* 14px */\nfont-weight: var(--eds-detail-strong-weight); /* 500 */\nline-height: var(--eds-detail-strong-line-height); /* 18px */"
       },
       "typography-footnote": {
         "file": "semantic.css",
-        "startLine": 186,
-        "endLine": 190,
+        "startLine": 197,
+        "endLine": 201,
         "snippet": ".typography-footnote\nfont-size: var(--eds-footnote-size); /* 13px */\nfont-weight: var(--eds-footnote-weight); /* 400 */\nline-height: var(--eds-footnote-line-height); /* 16px */"
       },
       "typography-footnote-strong": {
         "file": "semantic.css",
-        "startLine": 192,
-        "endLine": 196,
+        "startLine": 203,
+        "endLine": 207,
         "snippet": ".typography-footnote-strong\nfont-size: var(--eds-footnote-strong-size); /* 13px */\nfont-weight: var(--eds-footnote-strong-weight); /* 500 */\nline-height: var(--eds-footnote-strong-line-height); /* 16px */"
       },
       "typography-bar": {
         "file": "semantic.css",
-        "startLine": 198,
-        "endLine": 210,
+        "startLine": 209,
+        "endLine": 221,
         "snippet": ".typography-bar\ndisplay: inline-block;\nbox-sizing: border-box;\nfont-family: var(--eds-family-sans); /* \"EDS Text\", \"PingFang SC\", SourceHanSansSC, \"Apple Color Emoji\", \"Segoe UI Emoji\" */\nfont-size: calc(var(--eds-bar-size) * 2);\nfont-weight: var(--eds-bar-weight); /* 500 */\nline-height: calc(var(--eds-bar-line-height) * 2);\ntransform: scale(0.5);\ntransform-origin: top center;\nmargin-bottom: calc(var(--eds-bar-line-height) * -1);\n-webkit-font-smoothing: antialiased;\n-moz-osx-font-smoothing: grayscale;"
       }
     },
@@ -2011,1018 +2084,1210 @@
         "endLine": 56,
         "snippet": "  --motion-scale-float-origin: 0.5; /* 浮入起始 / 浮出终 scale · 落点为 1 */"
       },
-      "motion-ratio-menu-stretch-x": {
+      "motion-scale-amount-input-char": {
         "file": "base.css",
         "startLine": 59,
         "endLine": 59,
+        "snippet": "  --motion-scale-amount-input-char: 0.8; /* 新增字符落入起始 / 删除字符掉出终 scale · 落点为 1 */"
+      },
+      "motion-ratio-menu-stretch-x": {
+        "file": "base.css",
+        "startLine": 62,
+        "endLine": 62,
         "snippet": "  --motion-ratio-menu-stretch-x: 0.10; /* 左右拖拽加宽上限 = 面板宽 × 0.10（朝手指方向展开，对侧边缘不动） */"
       },
       "motion-ratio-menu-stretch-y": {
         "file": "base.css",
-        "startLine": 60,
-        "endLine": 60,
+        "startLine": 63,
+        "endLine": 63,
         "snippet": "  --motion-ratio-menu-stretch-y: 0.08; /* 上下拖拽变高上限 = 面板高 × 0.08 */"
       },
       "motion-ratio-menu-stretch-resistance": {
         "file": "base.css",
-        "startLine": 61,
-        "endLine": 61,
+        "startLine": 64,
+        "endLine": 64,
         "snippet": "  --motion-ratio-menu-stretch-resistance: 0.48; /* 橡皮筋阻尼系数（iOS rubber band）：略低则同位移拉伸更明显 */"
       },
       "motion-ratio-menu-stretch-inside": {
         "file": "base.css",
-        "startLine": 62,
-        "endLine": 62,
+        "startLine": 65,
+        "endLine": 65,
         "snippet": "  --motion-ratio-menu-stretch-inside: 0.02; /* 手指仍在 EgMenu 面板内：拉伸上限仅为全量 limit × 0.02（几乎不动）；越出面板边缘后 overflow 才按 1:1 驱动大幅变形 */"
       },
       "motion-ratio-menu-stretch-couple": {
         "file": "base.css",
-        "startLine": 63,
-        "endLine": 63,
+        "startLine": 66,
+        "endLine": 66,
         "snippet": "  --motion-ratio-menu-stretch-couple: 0.32; /* 主次轴联动（收缩）：主轴拉长时次轴 scale 减去 couple×(主轴相对形变)；幅度小于主轴 */"
       },
       "motion-offset-layout-deform-y": {
         "file": "base.css",
-        "startLine": 66,
-        "endLine": 66,
+        "startLine": 69,
+        "endLine": 69,
         "snippet": "  --motion-offset-layout-deform-y: var(--spacing-2-5); /* 10px · 内容 crossfade 向下 nudge */"
       },
       "motion-offset-menu-content-y": {
         "file": "base.css",
-        "startLine": 67,
-        "endLine": 67,
+        "startLine": 70,
+        "endLine": 70,
         "snippet": "  --motion-offset-menu-content-y: var(--spacing-3); /* 12px · Menu 展开时每行内容自下方上移（spring.menu-content-wave）的起始偏移 */"
       },
       "motion-offset-page-content-y": {
         "file": "base.css",
-        "startLine": 68,
-        "endLine": 68,
+        "startLine": 71,
+        "endLine": 71,
         "snippet": "  --motion-offset-page-content-y: var(--spacing-2-5); /* 10px · EgPage 内容波浪每行自下方上移（spring.page-content-wave）的起始偏移 · 较 Menu 幅度更小 */"
       },
       "motion-offset-sheets-inset": {
         "file": "base.css",
-        "startLine": 69,
-        "endLine": 69,
+        "startLine": 72,
+        "endLine": 72,
         "snippet": "  --motion-offset-sheets-inset: var(--spacing-2); /* 8px · Sheets 悬浮档 Sheet 与屏幕左右 / 底边间隙；升至全高档时收为 0 */"
       },
       "motion-offset-sheets-top": {
         "file": "base.css",
-        "startLine": 70,
-        "endLine": 70,
+        "startLine": 73,
+        "endLine": 73,
         "snippet": "  --motion-offset-sheets-top: var(--spacing-0); /* Sheets 大尺寸（large）档顶边与设备系统条（状态栏 / 刘海 · safe area top）间距 · spacing-0（紧贴系统条底） */"
+      },
+      "motion-offset-amount-input-char-y": {
+        "file": "base.css",
+        "startLine": 74,
+        "endLine": 74,
+        "snippet": "  --motion-offset-amount-input-char-y: var(--spacing-4); /* 16px · 金额输入新增字符自上方落入 / 删除字符向下掉出的纵向偏移 */"
+      },
+      "motion-offset-amount-input-shake": {
+        "file": "base.css",
+        "startLine": 75,
+        "endLine": 75,
+        "snippet": "  --motion-offset-amount-input-shake: var(--spacing-2); /* 8px · 金额输入超出位数时整体左右晃动的首摆幅度（spring.amount-input-shake 初速度 = 幅度 × 固有频率） */"
       },
       "motion-radius-sheets-floating": {
         "file": "base.css",
-        "startLine": 73,
-        "endLine": 73,
+        "startLine": 78,
+        "endLine": 78,
         "snippet": "  --motion-radius-sheets-floating: var(--radius-2xl); /* 悬浮档四角圆角 */"
       },
       "motion-radius-sheets-attached": {
         "file": "base.css",
-        "startLine": 74,
-        "endLine": 74,
+        "startLine": 79,
+        "endLine": 79,
         "snippet": "  --motion-radius-sheets-attached: var(--radius-2xl); /* 全高贴边档顶角圆角（底角 0） */"
+      },
+      "motion-scale-sheets-page-advance": {
+        "file": "base.css",
+        "startLine": 82,
+        "endLine": 82,
+        "snippet": "  --motion-scale-sheets-page-advance: 1.06; /* 上级 Sheet 内容让位放大终点 / 重新显示放大起点 · 以卡片底边中点缩放 · 落点为 1 */"
+      },
+      "motion-scale-sheets-page-recede": {
+        "file": "base.css",
+        "startLine": 83,
+        "endLine": 83,
+        "snippet": "  --motion-scale-sheets-page-recede: 0.92; /* 下级 Sheet 内容显示缩小起点 / 收起缩小终点 · 以卡片底边中点缩放 · 落点为 1 */"
       },
       "motion-opacity-sheets-dim-floating": {
         "file": "base.css",
-        "startLine": 77,
-        "endLine": 77,
+        "startLine": 86,
+        "endLine": 86,
         "snippet": "  --motion-opacity-sheets-dim-floating: 0.4; /* 悬浮档遮罩强度（× material-same-black）；全高档为 1 */"
       },
       "motion-ratio-page-parallax": {
         "file": "base.css",
-        "startLine": 80,
-        "endLine": 80,
+        "startLine": 89,
+        "endLine": 89,
         "snippet": "  --motion-ratio-page-parallax: 0.3; /* 推入时下层页视差位移 = 容器宽 × 0.3（向左）；返回时下层页整屏同速推回 */"
       },
       "motion-opacity-page-dim": {
         "file": "base.css",
-        "startLine": 81,
-        "endLine": 81,
+        "startLine": 90,
+        "endLine": 90,
         "snippet": "  --motion-opacity-page-dim: 0.2; /* 被覆盖页压暗强度（× material-same-black ≈ 10% 黑） */"
       },
       "motion-ratio-page-shot-close-launch": {
         "file": "base.css",
-        "startLine": 84,
-        "endLine": 84,
+        "startLine": 93,
+        "endLine": 93,
         "snippet": "  --motion-ratio-page-shot-close-launch: 12; /* 收回起步速度（progress / s · 1 = 整页→触发元素全程）— 离场先快后慢：起步即峰值、临界阻尼平稳减速落位；跟手松手更快时取跟手速度 */"
       },
       "motion-opacity-page-shot-dim": {
         "file": "base.css",
-        "startLine": 85,
-        "endLine": 85,
+        "startLine": 94,
+        "endLine": 94,
         "snippet": "  --motion-opacity-page-shot-dim: 0.8; /* 弹层整页展开后背后页面压暗强度（× material-same-black ≈ 40% 黑 · App Store 实测） */"
       },
       "motion-scale-page-shot-dismiss": {
         "file": "base.css",
-        "startLine": 86,
-        "endLine": 86,
+        "startLine": 95,
+        "endLine": 95,
         "snippet": "  --motion-scale-page-shot-dismiss: 0.82; /* 下拉 / 根页侧滑收起跟手最小缩放（拖满阈值时） */"
       },
       "motion-radius-page-shot": {
         "file": "base.css",
-        "startLine": 87,
-        "endLine": 87,
+        "startLine": 96,
+        "endLine": 96,
         "snippet": "  --motion-radius-page-shot: var(--radius-2xl); /* 跟手时整页圆角（静止整页为 0；收起终点用触发元素圆角） */"
       },
       "motion-ratio-page-shot-morph": {
         "file": "base.css",
-        "startLine": 88,
-        "endLine": 88,
+        "startLine": 97,
+        "endLine": 97,
         "snippet": "  --motion-ratio-page-shot-morph: 0.3; /* 外壳与触发元素 morph 交叉淡化进度窗（progress / morph 前缘锚定触发元素外观） */"
       },
       "motion-ratio-page-shot-body-in-start": {
         "file": "base.css",
-        "startLine": 89,
-        "endLine": 89,
+        "startLine": 98,
+        "endLine": 98,
         "snippet": "  --motion-ratio-page-shot-body-in-start: 0.55; /* 展开 · 正文淡入起始 progress（低于此前仅壳 / 卡片区） */"
       },
       "motion-ratio-page-shot-body-in-span": {
         "file": "base.css",
-        "startLine": 90,
-        "endLine": 90,
+        "startLine": 99,
+        "endLine": 99,
         "snippet": "  --motion-ratio-page-shot-body-in-span: 0.45; /* 展开 · 正文淡入 progress 跨度（至 1 落满） */"
       },
       "motion-ratio-page-shot-land": {
         "file": "base.css",
-        "startLine": 91,
-        "endLine": 91,
+        "startLine": 100,
+        "endLine": 100,
         "snippet": "  --motion-ratio-page-shot-land: 0.5; /* 收回落位 spring 欠冲时触发元素外观微缩系数（progress < 0） */"
       },
       "motion-ratio-page-shot-drag-range": {
         "file": "base.css",
-        "startLine": 92,
-        "endLine": 92,
+        "startLine": 101,
+        "endLine": 101,
         "snippet": "  --motion-ratio-page-shot-drag-range: 0.35; /* 下拉跟手满量 = 屏高 × 此比（drag 0→1） */"
       },
       "motion-ratio-page-shot-dismiss-drag-distance": {
         "file": "base.css",
-        "startLine": 93,
-        "endLine": 93,
+        "startLine": 102,
+        "endLine": 102,
         "snippet": "  --motion-ratio-page-shot-dismiss-drag-distance: 0.15; /* 下拉松手关页阈值 = 屏高 × 此比（纯位移，无 Fling 速度关页） */"
       },
       "motion-ratio-page-shot-scroll-retreat-power": {
         "file": "base.css",
-        "startLine": 94,
-        "endLine": 94,
+        "startLine": 103,
+        "endLine": 103,
         "snippet": "  --motion-ratio-page-shot-scroll-retreat-power: 1.22; /* 收回时滚动回顶 vs close progress：targetY = fromY × (progress/start)^power；>1 内容略领先缩卡（App Store 式从上往下收进触发卡片） */"
       },
       "motion-spring-press-response": {
         "file": "base.css",
-        "startLine": 97,
-        "endLine": 97,
+        "startLine": 106,
+        "endLine": 106,
         "snippet": "  --motion-spring-press-response: 0.26;"
       },
       "motion-spring-press-damping-fraction": {
         "file": "base.css",
-        "startLine": 98,
-        "endLine": 98,
+        "startLine": 107,
+        "endLine": 107,
         "snippet": "  --motion-spring-press-damping-fraction: 0.88;"
       },
       "motion-spring-press-blend-duration": {
         "file": "base.css",
-        "startLine": 99,
-        "endLine": 99,
+        "startLine": 108,
+        "endLine": 108,
         "snippet": "  --motion-spring-press-blend-duration: 0.1s;"
       },
       "motion-spring-press-damping": {
         "file": "base.css",
-        "startLine": 100,
-        "endLine": 100,
+        "startLine": 109,
+        "endLine": 109,
         "snippet": "  --motion-spring-press-damping: 54;"
       },
       "motion-spring-press-stiffness": {
         "file": "base.css",
-        "startLine": 101,
-        "endLine": 101,
+        "startLine": 110,
+        "endLine": 110,
         "snippet": "  --motion-spring-press-stiffness: 760;"
       },
       "motion-spring-press-mass": {
         "file": "base.css",
-        "startLine": 102,
-        "endLine": 102,
+        "startLine": 111,
+        "endLine": 111,
         "snippet": "  --motion-spring-press-mass: 1;"
       },
       "ios-spring-press": {
         "file": "base.css",
-        "startLine": 103,
-        "endLine": 103,
+        "startLine": 112,
+        "endLine": 112,
         "snippet": "  --ios-spring-press: damping:54,stiffness:760,mass:1;"
       },
       "motion-spring-press-release-response": {
         "file": "base.css",
-        "startLine": 104,
-        "endLine": 104,
+        "startLine": 113,
+        "endLine": 113,
         "snippet": "  --motion-spring-press-release-response: 0.32;"
       },
       "motion-spring-press-release-damping-fraction": {
         "file": "base.css",
-        "startLine": 105,
-        "endLine": 105,
+        "startLine": 114,
+        "endLine": 114,
         "snippet": "  --motion-spring-press-release-damping-fraction: 0.64;"
       },
       "motion-spring-press-release-blend-duration": {
         "file": "base.css",
-        "startLine": 106,
-        "endLine": 106,
+        "startLine": 115,
+        "endLine": 115,
         "snippet": "  --motion-spring-press-release-blend-duration: 0.1s;"
       },
       "motion-spring-press-release-damping": {
         "file": "base.css",
-        "startLine": 107,
-        "endLine": 107,
+        "startLine": 116,
+        "endLine": 116,
         "snippet": "  --motion-spring-press-release-damping: 20;"
       },
       "motion-spring-press-release-stiffness": {
         "file": "base.css",
-        "startLine": 108,
-        "endLine": 108,
+        "startLine": 117,
+        "endLine": 117,
         "snippet": "  --motion-spring-press-release-stiffness: 620;"
       },
       "motion-spring-press-release-mass": {
         "file": "base.css",
-        "startLine": 109,
-        "endLine": 109,
+        "startLine": 118,
+        "endLine": 118,
         "snippet": "  --motion-spring-press-release-mass: 1;"
       },
       "ios-spring-press-release": {
         "file": "base.css",
-        "startLine": 110,
-        "endLine": 110,
+        "startLine": 119,
+        "endLine": 119,
         "snippet": "  --ios-spring-press-release: damping:20,stiffness:620,mass:1;"
       },
       "motion-spring-control-response": {
         "file": "base.css",
-        "startLine": 111,
-        "endLine": 111,
+        "startLine": 120,
+        "endLine": 120,
         "snippet": "  --motion-spring-control-response: 0.28;"
       },
       "motion-spring-control-damping-fraction": {
         "file": "base.css",
-        "startLine": 112,
-        "endLine": 112,
+        "startLine": 121,
+        "endLine": 121,
         "snippet": "  --motion-spring-control-damping-fraction: 0.82;"
       },
       "motion-spring-control-blend-duration": {
         "file": "base.css",
-        "startLine": 113,
-        "endLine": 113,
+        "startLine": 122,
+        "endLine": 122,
         "snippet": "  --motion-spring-control-blend-duration: 0.1s;"
       },
       "motion-spring-control-damping": {
         "file": "base.css",
-        "startLine": 114,
-        "endLine": 114,
+        "startLine": 123,
+        "endLine": 123,
         "snippet": "  --motion-spring-control-damping: 37;"
       },
       "motion-spring-control-stiffness": {
         "file": "base.css",
-        "startLine": 115,
-        "endLine": 115,
+        "startLine": 124,
+        "endLine": 124,
         "snippet": "  --motion-spring-control-stiffness: 503;"
       },
       "motion-spring-control-mass": {
         "file": "base.css",
-        "startLine": 116,
-        "endLine": 116,
+        "startLine": 125,
+        "endLine": 125,
         "snippet": "  --motion-spring-control-mass: 1;"
       },
       "ios-spring-control": {
         "file": "base.css",
-        "startLine": 117,
-        "endLine": 117,
+        "startLine": 126,
+        "endLine": 126,
         "snippet": "  --ios-spring-control: damping:37,stiffness:503,mass:1;"
       },
       "motion-spring-slide-commit-response": {
         "file": "base.css",
-        "startLine": 118,
-        "endLine": 118,
+        "startLine": 127,
+        "endLine": 127,
         "snippet": "  --motion-spring-slide-commit-response: 0.3;"
       },
       "motion-spring-slide-commit-damping-fraction": {
         "file": "base.css",
-        "startLine": 119,
-        "endLine": 119,
+        "startLine": 128,
+        "endLine": 128,
         "snippet": "  --motion-spring-slide-commit-damping-fraction: 0.81;"
       },
       "motion-spring-slide-commit-blend-duration": {
         "file": "base.css",
-        "startLine": 120,
-        "endLine": 120,
+        "startLine": 129,
+        "endLine": 129,
         "snippet": "  --motion-spring-slide-commit-blend-duration: 0.1s;"
       },
       "motion-spring-slide-commit-damping": {
         "file": "base.css",
-        "startLine": 121,
-        "endLine": 121,
+        "startLine": 130,
+        "endLine": 130,
         "snippet": "  --motion-spring-slide-commit-damping: 34;"
       },
       "motion-spring-slide-commit-stiffness": {
         "file": "base.css",
-        "startLine": 122,
-        "endLine": 122,
+        "startLine": 131,
+        "endLine": 131,
         "snippet": "  --motion-spring-slide-commit-stiffness: 440;"
       },
       "motion-spring-slide-commit-mass": {
         "file": "base.css",
-        "startLine": 123,
-        "endLine": 123,
+        "startLine": 132,
+        "endLine": 132,
         "snippet": "  --motion-spring-slide-commit-mass: 1;"
       },
       "ios-spring-slide-commit": {
         "file": "base.css",
-        "startLine": 124,
-        "endLine": 124,
+        "startLine": 133,
+        "endLine": 133,
         "snippet": "  --ios-spring-slide-commit: damping:34,stiffness:440,mass:1;"
       },
       "motion-spring-drag-response": {
         "file": "base.css",
-        "startLine": 125,
-        "endLine": 125,
+        "startLine": 134,
+        "endLine": 134,
         "snippet": "  --motion-spring-drag-response: 0.32;"
       },
       "motion-spring-drag-damping-fraction": {
         "file": "base.css",
-        "startLine": 126,
-        "endLine": 126,
+        "startLine": 135,
+        "endLine": 135,
         "snippet": "  --motion-spring-drag-damping-fraction: 0.82;"
       },
       "motion-spring-drag-blend-duration": {
         "file": "base.css",
-        "startLine": 127,
-        "endLine": 127,
+        "startLine": 136,
+        "endLine": 136,
         "snippet": "  --motion-spring-drag-blend-duration: 0.1s;"
       },
       "motion-spring-drag-damping": {
         "file": "base.css",
-        "startLine": 128,
-        "endLine": 128,
+        "startLine": 137,
+        "endLine": 137,
         "snippet": "  --motion-spring-drag-damping: 32;"
       },
       "motion-spring-drag-stiffness": {
         "file": "base.css",
-        "startLine": 129,
-        "endLine": 129,
+        "startLine": 138,
+        "endLine": 138,
         "snippet": "  --motion-spring-drag-stiffness: 385;"
       },
       "motion-spring-drag-mass": {
         "file": "base.css",
-        "startLine": 130,
-        "endLine": 130,
+        "startLine": 139,
+        "endLine": 139,
         "snippet": "  --motion-spring-drag-mass: 1;"
       },
       "ios-spring-drag": {
         "file": "base.css",
-        "startLine": 131,
-        "endLine": 131,
+        "startLine": 140,
+        "endLine": 140,
         "snippet": "  --ios-spring-drag: damping:32,stiffness:385,mass:1;"
       },
       "motion-spring-offset-response": {
         "file": "base.css",
-        "startLine": 132,
-        "endLine": 132,
+        "startLine": 141,
+        "endLine": 141,
         "snippet": "  --motion-spring-offset-response: 0.36;"
       },
       "motion-spring-offset-damping-fraction": {
         "file": "base.css",
-        "startLine": 133,
-        "endLine": 133,
+        "startLine": 142,
+        "endLine": 142,
         "snippet": "  --motion-spring-offset-damping-fraction: 0.74;"
       },
       "motion-spring-offset-blend-duration": {
         "file": "base.css",
-        "startLine": 134,
-        "endLine": 134,
+        "startLine": 143,
+        "endLine": 143,
         "snippet": "  --motion-spring-offset-blend-duration: 0.12s;"
       },
       "motion-spring-offset-damping": {
         "file": "base.css",
-        "startLine": 135,
-        "endLine": 135,
+        "startLine": 144,
+        "endLine": 144,
         "snippet": "  --motion-spring-offset-damping: 26;"
       },
       "motion-spring-offset-stiffness": {
         "file": "base.css",
-        "startLine": 136,
-        "endLine": 136,
+        "startLine": 145,
+        "endLine": 145,
         "snippet": "  --motion-spring-offset-stiffness: 305;"
       },
       "motion-spring-offset-mass": {
         "file": "base.css",
-        "startLine": 137,
-        "endLine": 137,
+        "startLine": 146,
+        "endLine": 146,
         "snippet": "  --motion-spring-offset-mass: 1;"
       },
       "ios-spring-offset": {
         "file": "base.css",
-        "startLine": 138,
-        "endLine": 138,
+        "startLine": 147,
+        "endLine": 147,
         "snippet": "  --ios-spring-offset: damping:26,stiffness:305,mass:1;"
       },
       "motion-spring-float-response": {
         "file": "base.css",
-        "startLine": 139,
-        "endLine": 139,
+        "startLine": 148,
+        "endLine": 148,
         "snippet": "  --motion-spring-float-response: 0.38;"
       },
       "motion-spring-float-damping-fraction": {
         "file": "base.css",
-        "startLine": 140,
-        "endLine": 140,
+        "startLine": 149,
+        "endLine": 149,
         "snippet": "  --motion-spring-float-damping-fraction: 0.62;"
       },
       "motion-spring-float-blend-duration": {
         "file": "base.css",
-        "startLine": 141,
-        "endLine": 141,
+        "startLine": 150,
+        "endLine": 150,
         "snippet": "  --motion-spring-float-blend-duration: 0.14s;"
       },
       "motion-spring-float-damping": {
         "file": "base.css",
-        "startLine": 142,
-        "endLine": 142,
+        "startLine": 151,
+        "endLine": 151,
         "snippet": "  --motion-spring-float-damping: 18;"
       },
       "motion-spring-float-stiffness": {
         "file": "base.css",
-        "startLine": 143,
-        "endLine": 143,
+        "startLine": 152,
+        "endLine": 152,
         "snippet": "  --motion-spring-float-stiffness: 265;"
       },
       "motion-spring-float-mass": {
         "file": "base.css",
-        "startLine": 144,
-        "endLine": 144,
+        "startLine": 153,
+        "endLine": 153,
         "snippet": "  --motion-spring-float-mass: 1;"
       },
       "ios-spring-float": {
         "file": "base.css",
-        "startLine": 145,
-        "endLine": 145,
+        "startLine": 154,
+        "endLine": 154,
         "snippet": "  --ios-spring-float: damping:18,stiffness:265,mass:1;"
+      },
+      "motion-spring-amount-input-response": {
+        "file": "base.css",
+        "startLine": 155,
+        "endLine": 155,
+        "snippet": "  --motion-spring-amount-input-response: 0.24;"
+      },
+      "motion-spring-amount-input-damping-fraction": {
+        "file": "base.css",
+        "startLine": 156,
+        "endLine": 156,
+        "snippet": "  --motion-spring-amount-input-damping-fraction: 0.92;"
+      },
+      "motion-spring-amount-input-blend-duration": {
+        "file": "base.css",
+        "startLine": 157,
+        "endLine": 157,
+        "snippet": "  --motion-spring-amount-input-blend-duration: 0.08s;"
+      },
+      "motion-spring-amount-input-damping": {
+        "file": "base.css",
+        "startLine": 158,
+        "endLine": 158,
+        "snippet": "  --motion-spring-amount-input-damping: 48;"
+      },
+      "motion-spring-amount-input-stiffness": {
+        "file": "base.css",
+        "startLine": 159,
+        "endLine": 159,
+        "snippet": "  --motion-spring-amount-input-stiffness: 685;"
+      },
+      "motion-spring-amount-input-mass": {
+        "file": "base.css",
+        "startLine": 160,
+        "endLine": 160,
+        "snippet": "  --motion-spring-amount-input-mass: 1;"
+      },
+      "ios-spring-amount-input": {
+        "file": "base.css",
+        "startLine": 161,
+        "endLine": 161,
+        "snippet": "  --ios-spring-amount-input: damping:48,stiffness:685,mass:1;"
+      },
+      "motion-spring-amount-input-shake-response": {
+        "file": "base.css",
+        "startLine": 162,
+        "endLine": 162,
+        "snippet": "  --motion-spring-amount-input-shake-response: 0.1;"
+      },
+      "motion-spring-amount-input-shake-damping-fraction": {
+        "file": "base.css",
+        "startLine": 163,
+        "endLine": 163,
+        "snippet": "  --motion-spring-amount-input-shake-damping-fraction: 0.15;"
+      },
+      "motion-spring-amount-input-shake-blend-duration": {
+        "file": "base.css",
+        "startLine": 164,
+        "endLine": 164,
+        "snippet": "  --motion-spring-amount-input-shake-blend-duration: 0s;"
+      },
+      "motion-spring-amount-input-shake-damping": {
+        "file": "base.css",
+        "startLine": 165,
+        "endLine": 165,
+        "snippet": "  --motion-spring-amount-input-shake-damping: 19;"
+      },
+      "motion-spring-amount-input-shake-stiffness": {
+        "file": "base.css",
+        "startLine": 166,
+        "endLine": 166,
+        "snippet": "  --motion-spring-amount-input-shake-stiffness: 3948;"
+      },
+      "motion-spring-amount-input-shake-mass": {
+        "file": "base.css",
+        "startLine": 167,
+        "endLine": 167,
+        "snippet": "  --motion-spring-amount-input-shake-mass: 1;"
+      },
+      "ios-spring-amount-input-shake": {
+        "file": "base.css",
+        "startLine": 168,
+        "endLine": 168,
+        "snippet": "  --ios-spring-amount-input-shake: damping:19,stiffness:3948,mass:1;"
       },
       "motion-spring-menu-in-response": {
         "file": "base.css",
-        "startLine": 146,
-        "endLine": 146,
+        "startLine": 169,
+        "endLine": 169,
         "snippet": "  --motion-spring-menu-in-response: 0.36;"
       },
       "motion-spring-menu-in-damping-fraction": {
         "file": "base.css",
-        "startLine": 147,
-        "endLine": 147,
+        "startLine": 170,
+        "endLine": 170,
         "snippet": "  --motion-spring-menu-in-damping-fraction: 0.74;"
       },
       "motion-spring-menu-in-blend-duration": {
         "file": "base.css",
-        "startLine": 148,
-        "endLine": 148,
+        "startLine": 171,
+        "endLine": 171,
         "snippet": "  --motion-spring-menu-in-blend-duration: 0.12s;"
       },
       "motion-spring-menu-in-damping": {
         "file": "base.css",
-        "startLine": 149,
-        "endLine": 149,
+        "startLine": 172,
+        "endLine": 172,
         "snippet": "  --motion-spring-menu-in-damping: 26;"
       },
       "motion-spring-menu-in-stiffness": {
         "file": "base.css",
-        "startLine": 150,
-        "endLine": 150,
+        "startLine": 173,
+        "endLine": 173,
         "snippet": "  --motion-spring-menu-in-stiffness: 305;"
       },
       "motion-spring-menu-in-mass": {
         "file": "base.css",
-        "startLine": 151,
-        "endLine": 151,
+        "startLine": 174,
+        "endLine": 174,
         "snippet": "  --motion-spring-menu-in-mass: 1;"
       },
       "ios-spring-menu-in": {
         "file": "base.css",
-        "startLine": 152,
-        "endLine": 152,
+        "startLine": 175,
+        "endLine": 175,
         "snippet": "  --ios-spring-menu-in: damping:26,stiffness:305,mass:1;"
       },
       "motion-spring-menu-out-response": {
         "file": "base.css",
-        "startLine": 153,
-        "endLine": 153,
+        "startLine": 176,
+        "endLine": 176,
         "snippet": "  --motion-spring-menu-out-response: 0.31;"
       },
       "motion-spring-menu-out-damping-fraction": {
         "file": "base.css",
-        "startLine": 154,
-        "endLine": 154,
+        "startLine": 177,
+        "endLine": 177,
         "snippet": "  --motion-spring-menu-out-damping-fraction: 0.8;"
       },
       "motion-spring-menu-out-blend-duration": {
         "file": "base.css",
-        "startLine": 155,
-        "endLine": 155,
+        "startLine": 178,
+        "endLine": 178,
         "snippet": "  --motion-spring-menu-out-blend-duration: 0.1s;"
       },
       "motion-spring-menu-out-damping": {
         "file": "base.css",
-        "startLine": 156,
-        "endLine": 156,
+        "startLine": 179,
+        "endLine": 179,
         "snippet": "  --motion-spring-menu-out-damping: 33;"
       },
       "motion-spring-menu-out-stiffness": {
         "file": "base.css",
-        "startLine": 157,
-        "endLine": 157,
+        "startLine": 180,
+        "endLine": 180,
         "snippet": "  --motion-spring-menu-out-stiffness: 420;"
       },
       "motion-spring-menu-out-mass": {
         "file": "base.css",
-        "startLine": 158,
-        "endLine": 158,
+        "startLine": 181,
+        "endLine": 181,
         "snippet": "  --motion-spring-menu-out-mass: 1;"
       },
       "ios-spring-menu-out": {
         "file": "base.css",
-        "startLine": 159,
-        "endLine": 159,
+        "startLine": 182,
+        "endLine": 182,
         "snippet": "  --ios-spring-menu-out: damping:33,stiffness:420,mass:1;"
       },
       "motion-spring-menu-stretch-release-response": {
         "file": "base.css",
-        "startLine": 160,
-        "endLine": 160,
+        "startLine": 183,
+        "endLine": 183,
         "snippet": "  --motion-spring-menu-stretch-release-response: 0.38;"
       },
       "motion-spring-menu-stretch-release-damping-fraction": {
         "file": "base.css",
-        "startLine": 161,
-        "endLine": 161,
+        "startLine": 184,
+        "endLine": 184,
         "snippet": "  --motion-spring-menu-stretch-release-damping-fraction: 0.42;"
       },
       "motion-spring-menu-stretch-release-blend-duration": {
         "file": "base.css",
-        "startLine": 162,
-        "endLine": 162,
+        "startLine": 185,
+        "endLine": 185,
         "snippet": "  --motion-spring-menu-stretch-release-blend-duration: 0.1s;"
       },
       "motion-spring-menu-stretch-release-damping": {
         "file": "base.css",
-        "startLine": 163,
-        "endLine": 163,
+        "startLine": 186,
+        "endLine": 186,
         "snippet": "  --motion-spring-menu-stretch-release-damping: 11;"
       },
       "motion-spring-menu-stretch-release-stiffness": {
         "file": "base.css",
-        "startLine": 164,
-        "endLine": 164,
+        "startLine": 187,
+        "endLine": 187,
         "snippet": "  --motion-spring-menu-stretch-release-stiffness: 292;"
       },
       "motion-spring-menu-stretch-release-mass": {
         "file": "base.css",
-        "startLine": 165,
-        "endLine": 165,
+        "startLine": 188,
+        "endLine": 188,
         "snippet": "  --motion-spring-menu-stretch-release-mass: 1;"
       },
       "ios-spring-menu-stretch-release": {
         "file": "base.css",
-        "startLine": 166,
-        "endLine": 166,
+        "startLine": 189,
+        "endLine": 189,
         "snippet": "  --ios-spring-menu-stretch-release: damping:11,stiffness:292,mass:1;"
       },
       "motion-spring-menu-content-wave-response": {
         "file": "base.css",
-        "startLine": 167,
-        "endLine": 167,
+        "startLine": 190,
+        "endLine": 190,
         "snippet": "  --motion-spring-menu-content-wave-response: 0.32;"
       },
       "motion-spring-menu-content-wave-damping-fraction": {
         "file": "base.css",
-        "startLine": 168,
-        "endLine": 168,
+        "startLine": 191,
+        "endLine": 191,
         "snippet": "  --motion-spring-menu-content-wave-damping-fraction: 0.5;"
       },
       "motion-spring-menu-content-wave-blend-duration": {
         "file": "base.css",
-        "startLine": 169,
-        "endLine": 169,
+        "startLine": 192,
+        "endLine": 192,
         "snippet": "  --motion-spring-menu-content-wave-blend-duration: 0.1s;"
       },
       "motion-spring-menu-content-wave-damping": {
         "file": "base.css",
-        "startLine": 170,
-        "endLine": 170,
+        "startLine": 193,
+        "endLine": 193,
         "snippet": "  --motion-spring-menu-content-wave-damping: 20;"
       },
       "motion-spring-menu-content-wave-stiffness": {
         "file": "base.css",
-        "startLine": 171,
-        "endLine": 171,
+        "startLine": 194,
+        "endLine": 194,
         "snippet": "  --motion-spring-menu-content-wave-stiffness: 385;"
       },
       "motion-spring-menu-content-wave-mass": {
         "file": "base.css",
-        "startLine": 172,
-        "endLine": 172,
+        "startLine": 195,
+        "endLine": 195,
         "snippet": "  --motion-spring-menu-content-wave-mass: 1;"
       },
       "ios-spring-menu-content-wave": {
         "file": "base.css",
-        "startLine": 173,
-        "endLine": 173,
+        "startLine": 196,
+        "endLine": 196,
         "snippet": "  --ios-spring-menu-content-wave: damping:20,stiffness:385,mass:1;"
       },
       "motion-spring-page-content-wave-response": {
         "file": "base.css",
-        "startLine": 174,
-        "endLine": 174,
+        "startLine": 197,
+        "endLine": 197,
         "snippet": "  --motion-spring-page-content-wave-response: 0.34;"
       },
       "motion-spring-page-content-wave-damping-fraction": {
         "file": "base.css",
-        "startLine": 175,
-        "endLine": 175,
+        "startLine": 198,
+        "endLine": 198,
         "snippet": "  --motion-spring-page-content-wave-damping-fraction: 0.6;"
       },
       "motion-spring-page-content-wave-blend-duration": {
         "file": "base.css",
-        "startLine": 176,
-        "endLine": 176,
+        "startLine": 199,
+        "endLine": 199,
         "snippet": "  --motion-spring-page-content-wave-blend-duration: 0.1s;"
       },
       "motion-spring-page-content-wave-damping": {
         "file": "base.css",
-        "startLine": 177,
-        "endLine": 177,
+        "startLine": 200,
+        "endLine": 200,
         "snippet": "  --motion-spring-page-content-wave-damping: 22;"
       },
       "motion-spring-page-content-wave-stiffness": {
         "file": "base.css",
-        "startLine": 178,
-        "endLine": 178,
+        "startLine": 201,
+        "endLine": 201,
         "snippet": "  --motion-spring-page-content-wave-stiffness: 342;"
       },
       "motion-spring-page-content-wave-mass": {
         "file": "base.css",
-        "startLine": 179,
-        "endLine": 179,
+        "startLine": 202,
+        "endLine": 202,
         "snippet": "  --motion-spring-page-content-wave-mass: 1;"
       },
       "ios-spring-page-content-wave": {
         "file": "base.css",
-        "startLine": 180,
-        "endLine": 180,
+        "startLine": 203,
+        "endLine": 203,
         "snippet": "  --ios-spring-page-content-wave: damping:22,stiffness:342,mass:1;"
       },
       "motion-spring-sheets-present-response": {
         "file": "base.css",
-        "startLine": 181,
-        "endLine": 181,
+        "startLine": 204,
+        "endLine": 204,
         "snippet": "  --motion-spring-sheets-present-response: 0.42;"
       },
       "motion-spring-sheets-present-damping-fraction": {
         "file": "base.css",
-        "startLine": 182,
-        "endLine": 182,
+        "startLine": 205,
+        "endLine": 205,
         "snippet": "  --motion-spring-sheets-present-damping-fraction: 0.82;"
       },
       "motion-spring-sheets-present-blend-duration": {
         "file": "base.css",
-        "startLine": 183,
-        "endLine": 183,
+        "startLine": 206,
+        "endLine": 206,
         "snippet": "  --motion-spring-sheets-present-blend-duration: 0.12s;"
       },
       "motion-spring-sheets-present-damping": {
         "file": "base.css",
-        "startLine": 184,
-        "endLine": 184,
+        "startLine": 207,
+        "endLine": 207,
         "snippet": "  --motion-spring-sheets-present-damping: 25;"
       },
       "motion-spring-sheets-present-stiffness": {
         "file": "base.css",
-        "startLine": 185,
-        "endLine": 185,
+        "startLine": 208,
+        "endLine": 208,
         "snippet": "  --motion-spring-sheets-present-stiffness: 224;"
       },
       "motion-spring-sheets-present-mass": {
         "file": "base.css",
-        "startLine": 186,
-        "endLine": 186,
+        "startLine": 209,
+        "endLine": 209,
         "snippet": "  --motion-spring-sheets-present-mass: 1;"
       },
       "ios-spring-sheets-present": {
         "file": "base.css",
-        "startLine": 187,
-        "endLine": 187,
+        "startLine": 210,
+        "endLine": 210,
         "snippet": "  --ios-spring-sheets-present: damping:25,stiffness:224,mass:1;"
       },
       "motion-spring-sheets-detent-response": {
         "file": "base.css",
-        "startLine": 188,
-        "endLine": 188,
+        "startLine": 211,
+        "endLine": 211,
         "snippet": "  --motion-spring-sheets-detent-response: 0.36;"
       },
       "motion-spring-sheets-detent-damping-fraction": {
         "file": "base.css",
-        "startLine": 189,
-        "endLine": 189,
+        "startLine": 212,
+        "endLine": 212,
         "snippet": "  --motion-spring-sheets-detent-damping-fraction: 0.72;"
       },
       "motion-spring-sheets-detent-blend-duration": {
         "file": "base.css",
-        "startLine": 190,
-        "endLine": 190,
+        "startLine": 213,
+        "endLine": 213,
         "snippet": "  --motion-spring-sheets-detent-blend-duration: 0.1s;"
       },
       "motion-spring-sheets-detent-damping": {
         "file": "base.css",
-        "startLine": 191,
-        "endLine": 191,
+        "startLine": 214,
+        "endLine": 214,
         "snippet": "  --motion-spring-sheets-detent-damping: 25;"
       },
       "motion-spring-sheets-detent-stiffness": {
         "file": "base.css",
-        "startLine": 192,
-        "endLine": 192,
+        "startLine": 215,
+        "endLine": 215,
         "snippet": "  --motion-spring-sheets-detent-stiffness: 305;"
       },
       "motion-spring-sheets-detent-mass": {
         "file": "base.css",
-        "startLine": 193,
-        "endLine": 193,
+        "startLine": 216,
+        "endLine": 216,
         "snippet": "  --motion-spring-sheets-detent-mass: 1;"
       },
       "ios-spring-sheets-detent": {
         "file": "base.css",
-        "startLine": 194,
-        "endLine": 194,
+        "startLine": 217,
+        "endLine": 217,
         "snippet": "  --ios-spring-sheets-detent: damping:25,stiffness:305,mass:1;"
+      },
+      "motion-spring-sheets-page-response": {
+        "file": "base.css",
+        "startLine": 218,
+        "endLine": 218,
+        "snippet": "  --motion-spring-sheets-page-response: 0.21;"
+      },
+      "motion-spring-sheets-page-damping-fraction": {
+        "file": "base.css",
+        "startLine": 219,
+        "endLine": 219,
+        "snippet": "  --motion-spring-sheets-page-damping-fraction: 1;"
+      },
+      "motion-spring-sheets-page-blend-duration": {
+        "file": "base.css",
+        "startLine": 220,
+        "endLine": 220,
+        "snippet": "  --motion-spring-sheets-page-blend-duration: 0.1s;"
+      },
+      "motion-spring-sheets-page-damping": {
+        "file": "base.css",
+        "startLine": 221,
+        "endLine": 221,
+        "snippet": "  --motion-spring-sheets-page-damping: 60;"
+      },
+      "motion-spring-sheets-page-stiffness": {
+        "file": "base.css",
+        "startLine": 222,
+        "endLine": 222,
+        "snippet": "  --motion-spring-sheets-page-stiffness: 895;"
+      },
+      "motion-spring-sheets-page-mass": {
+        "file": "base.css",
+        "startLine": 223,
+        "endLine": 223,
+        "snippet": "  --motion-spring-sheets-page-mass: 1;"
+      },
+      "ios-spring-sheets-page": {
+        "file": "base.css",
+        "startLine": 224,
+        "endLine": 224,
+        "snippet": "  --ios-spring-sheets-page: damping:60,stiffness:895,mass:1;"
       },
       "motion-spring-page-push-response": {
         "file": "base.css",
-        "startLine": 195,
-        "endLine": 195,
+        "startLine": 225,
+        "endLine": 225,
         "snippet": "  --motion-spring-page-push-response: 0.4;"
       },
       "motion-spring-page-push-damping-fraction": {
         "file": "base.css",
-        "startLine": 196,
-        "endLine": 196,
+        "startLine": 226,
+        "endLine": 226,
         "snippet": "  --motion-spring-page-push-damping-fraction: 0.8;"
       },
       "motion-spring-page-push-blend-duration": {
         "file": "base.css",
-        "startLine": 197,
-        "endLine": 197,
+        "startLine": 227,
+        "endLine": 227,
         "snippet": "  --motion-spring-page-push-blend-duration: 0.12s;"
       },
       "motion-spring-page-push-damping": {
         "file": "base.css",
-        "startLine": 198,
-        "endLine": 198,
+        "startLine": 228,
+        "endLine": 228,
         "snippet": "  --motion-spring-page-push-damping: 25;"
       },
       "motion-spring-page-push-stiffness": {
         "file": "base.css",
-        "startLine": 199,
-        "endLine": 199,
+        "startLine": 229,
+        "endLine": 229,
         "snippet": "  --motion-spring-page-push-stiffness: 246;"
       },
       "motion-spring-page-push-mass": {
         "file": "base.css",
-        "startLine": 200,
-        "endLine": 200,
+        "startLine": 230,
+        "endLine": 230,
         "snippet": "  --motion-spring-page-push-mass: 1;"
       },
       "ios-spring-page-push": {
         "file": "base.css",
-        "startLine": 201,
-        "endLine": 201,
+        "startLine": 231,
+        "endLine": 231,
         "snippet": "  --ios-spring-page-push: damping:25,stiffness:246,mass:1;"
       },
       "motion-spring-page-pop-response": {
         "file": "base.css",
-        "startLine": 202,
-        "endLine": 202,
+        "startLine": 232,
+        "endLine": 232,
         "snippet": "  --motion-spring-page-pop-response: 0.38;"
       },
       "motion-spring-page-pop-damping-fraction": {
         "file": "base.css",
-        "startLine": 203,
-        "endLine": 203,
+        "startLine": 233,
+        "endLine": 233,
         "snippet": "  --motion-spring-page-pop-damping-fraction: 0.76;"
       },
       "motion-spring-page-pop-blend-duration": {
         "file": "base.css",
-        "startLine": 204,
-        "endLine": 204,
+        "startLine": 234,
+        "endLine": 234,
         "snippet": "  --motion-spring-page-pop-blend-duration: 0.1s;"
       },
       "motion-spring-page-pop-damping": {
         "file": "base.css",
-        "startLine": 205,
-        "endLine": 205,
+        "startLine": 235,
+        "endLine": 235,
         "snippet": "  --motion-spring-page-pop-damping: 25;"
       },
       "motion-spring-page-pop-stiffness": {
         "file": "base.css",
-        "startLine": 206,
-        "endLine": 206,
+        "startLine": 236,
+        "endLine": 236,
         "snippet": "  --motion-spring-page-pop-stiffness: 273;"
       },
       "motion-spring-page-pop-mass": {
         "file": "base.css",
-        "startLine": 207,
-        "endLine": 207,
+        "startLine": 237,
+        "endLine": 237,
         "snippet": "  --motion-spring-page-pop-mass: 1;"
       },
       "ios-spring-page-pop": {
         "file": "base.css",
-        "startLine": 208,
-        "endLine": 208,
+        "startLine": 238,
+        "endLine": 238,
         "snippet": "  --ios-spring-page-pop: damping:25,stiffness:273,mass:1;"
       },
       "motion-spring-page-shot-open-response": {
         "file": "base.css",
-        "startLine": 209,
-        "endLine": 209,
+        "startLine": 239,
+        "endLine": 239,
         "snippet": "  --motion-spring-page-shot-open-response: 0.44;"
       },
       "motion-spring-page-shot-open-damping-fraction": {
         "file": "base.css",
-        "startLine": 210,
-        "endLine": 210,
+        "startLine": 240,
+        "endLine": 240,
         "snippet": "  --motion-spring-page-shot-open-damping-fraction: 0.78;"
       },
       "motion-spring-page-shot-open-blend-duration": {
         "file": "base.css",
-        "startLine": 211,
-        "endLine": 211,
+        "startLine": 241,
+        "endLine": 241,
         "snippet": "  --motion-spring-page-shot-open-blend-duration: 0.12s;"
       },
       "motion-spring-page-shot-open-damping": {
         "file": "base.css",
-        "startLine": 212,
-        "endLine": 212,
+        "startLine": 242,
+        "endLine": 242,
         "snippet": "  --motion-spring-page-shot-open-damping: 22;"
       },
       "motion-spring-page-shot-open-stiffness": {
         "file": "base.css",
-        "startLine": 213,
-        "endLine": 213,
+        "startLine": 243,
+        "endLine": 243,
         "snippet": "  --motion-spring-page-shot-open-stiffness: 204;"
       },
       "motion-spring-page-shot-open-mass": {
         "file": "base.css",
-        "startLine": 214,
-        "endLine": 214,
+        "startLine": 244,
+        "endLine": 244,
         "snippet": "  --motion-spring-page-shot-open-mass: 1;"
       },
       "ios-spring-page-shot-open": {
         "file": "base.css",
-        "startLine": 215,
-        "endLine": 215,
+        "startLine": 245,
+        "endLine": 245,
         "snippet": "  --ios-spring-page-shot-open: damping:22,stiffness:204,mass:1;"
       },
       "motion-spring-page-shot-close-response": {
         "file": "base.css",
-        "startLine": 216,
-        "endLine": 216,
+        "startLine": 246,
+        "endLine": 246,
         "snippet": "  --motion-spring-page-shot-close-response: 0.34;"
       },
       "motion-spring-page-shot-close-damping-fraction": {
         "file": "base.css",
-        "startLine": 217,
-        "endLine": 217,
+        "startLine": 247,
+        "endLine": 247,
         "snippet": "  --motion-spring-page-shot-close-damping-fraction: 1;"
       },
       "motion-spring-page-shot-close-blend-duration": {
         "file": "base.css",
-        "startLine": 218,
-        "endLine": 218,
+        "startLine": 248,
+        "endLine": 248,
         "snippet": "  --motion-spring-page-shot-close-blend-duration: 0.1s;"
       },
       "motion-spring-page-shot-close-damping": {
         "file": "base.css",
-        "startLine": 219,
-        "endLine": 219,
+        "startLine": 249,
+        "endLine": 249,
         "snippet": "  --motion-spring-page-shot-close-damping: 37;"
       },
       "motion-spring-page-shot-close-stiffness": {
         "file": "base.css",
-        "startLine": 220,
-        "endLine": 220,
+        "startLine": 250,
+        "endLine": 250,
         "snippet": "  --motion-spring-page-shot-close-stiffness: 342;"
       },
       "motion-spring-page-shot-close-mass": {
         "file": "base.css",
-        "startLine": 221,
-        "endLine": 221,
+        "startLine": 251,
+        "endLine": 251,
         "snippet": "  --motion-spring-page-shot-close-mass: 1;"
       },
       "ios-spring-page-shot-close": {
         "file": "base.css",
-        "startLine": 222,
-        "endLine": 222,
+        "startLine": 252,
+        "endLine": 252,
         "snippet": "  --ios-spring-page-shot-close: damping:37,stiffness:342,mass:1;"
       },
       "motion-haptic-selection": {
         "file": "base.css",
-        "startLine": 225,
-        "endLine": 225,
+        "startLine": 255,
+        "endLine": 255,
         "snippet": "  --motion-haptic-selection: \"selection\";"
       },
       "motion-haptic-light": {
         "file": "base.css",
-        "startLine": 226,
-        "endLine": 226,
+        "startLine": 256,
+        "endLine": 256,
         "snippet": "  --motion-haptic-light: \"light\";"
       },
       "ios-layout-deform-content-opacity": {
         "file": "base.css",
-        "startLine": 229,
-        "endLine": 229,
+        "startLine": 259,
+        "endLine": 259,
         "snippet": "  --ios-layout-deform-content-opacity: duration:85,easing:cubic-bezier(0.42,0,0.58,1);"
       },
       "ios-layout-deform-content-transform": {
         "file": "base.css",
-        "startLine": 230,
-        "endLine": 230,
+        "startLine": 260,
+        "endLine": 260,
         "snippet": "  --ios-layout-deform-content-transform: duration:180,easing:cubic-bezier(0.22,1,0.36,1);"
       },
       "ios-layout-deform-content-swap": {
         "file": "base.css",
-        "startLine": 231,
-        "endLine": 231,
+        "startLine": 261,
+        "endLine": 261,
         "snippet": "  --ios-layout-deform-content-swap: duration:85,easing:cubic-bezier(0.42,0,0.58,1);"
       },
       "ios-fade-opacity": {
         "file": "base.css",
-        "startLine": 232,
-        "endLine": 232,
+        "startLine": 262,
+        "endLine": 262,
         "snippet": "  --ios-fade-opacity: duration:180,easing:cubic-bezier(0.42,0,0.58,1);"
       },
       "ios-fade-swap": {
         "file": "base.css",
-        "startLine": 233,
-        "endLine": 233,
+        "startLine": 263,
+        "endLine": 263,
         "snippet": "  --ios-fade-swap: duration:85,easing:cubic-bezier(0.42,0,0.58,1);"
       },
       "ios-deform-transform": {
         "file": "base.css",
-        "startLine": 234,
-        "endLine": 234,
+        "startLine": 264,
+        "endLine": 264,
         "snippet": "  --ios-deform-transform: duration:250,easing:cubic-bezier(0.42,0,0.58,1);"
       },
       "ios-deform-opacity": {
         "file": "base.css",
-        "startLine": 235,
-        "endLine": 235,
+        "startLine": 265,
+        "endLine": 265,
         "snippet": "  --ios-deform-opacity: duration:180,easing:cubic-bezier(0.42,0,0.58,1);"
       },
       "ios-offset-transform": {
         "file": "base.css",
-        "startLine": 236,
-        "endLine": 236,
+        "startLine": 266,
+        "endLine": 266,
         "snippet": "  --ios-offset-transform: duration:250,easing:cubic-bezier(0.42,0,0.58,1);"
       },
       "ios-offset-opacity": {
         "file": "base.css",
-        "startLine": 237,
-        "endLine": 237,
+        "startLine": 267,
+        "endLine": 267,
         "snippet": "  --ios-offset-opacity: duration:180,easing:cubic-bezier(0.42,0,0.58,1);"
+      },
+      "ios-amount-input-opacity": {
+        "file": "base.css",
+        "startLine": 268,
+        "endLine": 268,
+        "snippet": "  --ios-amount-input-opacity: duration:120,easing:cubic-bezier(0.25,0.1,0.25,1);"
       },
       "ios-menu-content-in": {
         "file": "base.css",
-        "startLine": 238,
-        "endLine": 238,
+        "startLine": 269,
+        "endLine": 269,
         "snippet": "  --ios-menu-content-in: duration:120,easing:cubic-bezier(0.25,0.1,0.25,1);"
       },
       "ios-menu-content-in-stagger": {
         "file": "base.css",
-        "startLine": 239,
-        "endLine": 239,
+        "startLine": 270,
+        "endLine": 270,
         "snippet": "  --ios-menu-content-in-stagger: duration:30,easing:cubic-bezier(0,0,1,1);"
+      },
+      "ios-sheets-page-forward-out": {
+        "file": "base.css",
+        "startLine": 271,
+        "endLine": 271,
+        "snippet": "  --ios-sheets-page-forward-out: duration:50,easing:cubic-bezier(0.5,1,0.89,1);"
+      },
+      "ios-sheets-page-forward-in": {
+        "file": "base.css",
+        "startLine": 272,
+        "endLine": 272,
+        "snippet": "  --ios-sheets-page-forward-in: duration:100,easing:cubic-bezier(0.5,1,0.89,1);"
+      },
+      "ios-sheets-page-back-out": {
+        "file": "base.css",
+        "startLine": 273,
+        "endLine": 273,
+        "snippet": "  --ios-sheets-page-back-out: duration:90,easing:cubic-bezier(0,0,1,1);"
+      },
+      "ios-sheets-page-back-in": {
+        "file": "base.css",
+        "startLine": 274,
+        "endLine": 274,
+        "snippet": "  --ios-sheets-page-back-in: duration:70,easing:cubic-bezier(0.5,1,0.89,1);"
+      },
+      "ios-sheets-page-back-in-delay": {
+        "file": "base.css",
+        "startLine": 275,
+        "endLine": 275,
+        "snippet": "  --ios-sheets-page-back-in-delay: duration:15,easing:cubic-bezier(0,0,1,1);"
       },
       "ios-sheets-dismiss": {
         "file": "base.css",
-        "startLine": 240,
-        "endLine": 240,
+        "startLine": 276,
+        "endLine": 276,
         "snippet": "  --ios-sheets-dismiss: duration:800,easing:cubic-bezier(0.32,0.72,0,1);"
       },
       "motion-interaction-velocity-aware": {
         "file": "base.css",
-        "startLine": 243,
-        "endLine": 243,
+        "startLine": 279,
+        "endLine": 279,
         "snippet": "  --motion-interaction-velocity-aware: 1;"
       },
       "motion-interaction-interruptible": {
         "file": "base.css",
-        "startLine": 244,
-        "endLine": 244,
+        "startLine": 280,
+        "endLine": 280,
         "snippet": "  --motion-interaction-interruptible: 1;"
       },
       "motion-interaction-preserve-velocity": {
         "file": "base.css",
-        "startLine": 245,
-        "endLine": 245,
+        "startLine": 281,
+        "endLine": 281,
         "snippet": "  --motion-interaction-preserve-velocity: 1;"
       },
       "motion-duration-micro": {
@@ -3277,34 +3542,40 @@
         "endLine": 120,
         "snippet": ".motion-deform\ntransition: var(--motion-recipe-deform);"
       },
+      "motion-amount-input": {
+        "file": "semantic.css",
+        "startLine": 132,
+        "endLine": 136,
+        "snippet": ".motion-amount-input\ntransition: var(--motion-recipe-amount-input);\ntransform: translateY(0) scale(1);\nopacity: var(--motion-opacity-visible);"
+      },
       "motion-offset": {
         "file": "semantic.css",
-        "startLine": 129,
-        "endLine": 132,
+        "startLine": 158,
+        "endLine": 161,
         "snippet": ".motion-offset\ntransition: var(--motion-recipe-offset);\nopacity: var(--motion-opacity-visible);"
       },
       "motion-menu": {
         "file": "semantic.css",
-        "startLine": 145,
-        "endLine": 149,
+        "startLine": 174,
+        "endLine": 178,
         "snippet": ".motion-menu\ntransition: var(--motion-recipe-menu);\ntransform: scale(1);\nopacity: var(--motion-opacity-visible);"
       },
       "motion-sheets": {
         "file": "semantic.css",
-        "startLine": 167,
-        "endLine": 174,
+        "startLine": 197,
+        "endLine": 204,
         "snippet": ".motion-sheets\ntransition: var(--motion-recipe-sheets);\ntransform: translateY(0);\nleft: var(--motion-offset-sheets-inset);\nright: var(--motion-offset-sheets-inset);\nbottom: var(--motion-offset-sheets-inset);\nborder-radius: var(--motion-radius-sheets-floating);"
       },
       "motion-page": {
         "file": "semantic.css",
-        "startLine": 201,
-        "endLine": 204,
+        "startLine": 231,
+        "endLine": 234,
         "snippet": ".motion-page\ntransition: var(--motion-recipe-page);\ntransform: translateX(0);"
       },
       "motion-page-shot": {
         "file": "semantic.css",
-        "startLine": 229,
-        "endLine": 233,
+        "startLine": 259,
+        "endLine": 263,
         "snippet": ".motion-page-shot\ntransition: var(--motion-recipe-page-shot);\ntransform: none;\nborder-radius: 0;"
       },
       "motion-none": {
@@ -3323,6 +3594,16 @@
   },
   "classes": {
     "typography": {
+      "typography-hero": [
+        {
+          "selector": ".typography-hero",
+          "lines": [
+            "font-size: var(--eds-hero-size);",
+            "font-weight: var(--eds-hero-weight);",
+            "line-height: var(--eds-hero-line-height);"
+          ]
+        }
+      ],
       "typography-display": [
         {
           "selector": ".typography-display",
@@ -3508,8 +3789,10 @@
           "selector": "[data-theme=\"light\"] .glass-button-box",
           "lines": [
             "border-radius: var(--radius-xl);",
-            "background: var(--glass-button-face);",
-            "box-shadow: 1.25px 0 0 -0.75px var(--glass-edge), -1.25px 0 0 -0.75px var(--glass-edge), 0 -0.1px 0 0.4px var(--glass-stroke), 0 8px 15px 0 var(--glass-button-shadow);"
+            "background: var(--glass-face-button);",
+            "box-shadow: 0.75px 0 0 -0.25px var(--glass-edge), -0.75px 0 0 -0.25px var(--glass-edge), 0 -0.1px 0 0.4px var(--glass-stroke), 0 -0.5px 0 0 var(--glass-stroke-top), 0.4px 0 0.4px 0 var(--glass-edge-line) inset, -0.4px 0 0.4px 0 var(--glass-edge-line) inset, 0 0 0 var(--stroke-xs) var(--glass-rim) inset, 0 0.5px 0.7px 0 var(--glass-highlight-top) inset, 0 -0.5px 0.6px 0 var(--glass-highlight-bottom) inset, 0 1.5px 0 -0.5px var(--glass-specular) inset, 0 -1.5px 0 -0.5px var(--glass-specular-bottom) inset, 0 5px 8px -2.5px var(--glass-glow-top) inset, 0 -4px 6px -2.5px var(--glass-glow-bottom) inset, 0 10px 12px -4px var(--glass-shade) inset, 0 -10px 10px -4px var(--glass-shade-bottom) inset, 0 12px 24px 0 var(--glass-float), 0 1px 2px 0 var(--glass-lift-contact), 0 8px 16px 0 var(--glass-lift-ambient);",
+            "backdrop-filter: var(--eds-blur-glass);",
+            "-webkit-backdrop-filter: var(--eds-blur-glass);"
           ]
         }
       ],
@@ -3518,9 +3801,9 @@
           "selector": "[data-theme=\"light\"] .glass-sheets-box",
           "lines": [
             "border-radius: var(--radius-2xl);",
-            "border: var(--stroke-xs) solid var(--material-base-secondary);",
             "background: var(--box-flotation);",
-            "box-shadow: var(--eds-shadow-box-shallow);"
+            "border: var(--stroke-xs) solid var(--stroke-same-black-shallow);",
+            "box-shadow: 0 10px 12px -4px var(--glass-shade) inset, 0 -10px 10px -4px var(--glass-shade-bottom) inset, 0 12px 24px 0 var(--glass-float), var(--eds-shadow-box-shallow);"
           ]
         }
       ],
@@ -3529,9 +3812,8 @@
           "selector": "[data-theme=\"light\"] .glass-menu-box",
           "lines": [
             "border-radius: var(--radius-xl);",
-            "border: var(--stroke-xs) solid var(--stroke-base-quaternary);",
-            "background: linear-gradient(0deg, var(--effect-overlay-subtle) 0%, var(--effect-overlay-shallow) 100%), var(--effect-box);",
-            "box-shadow: var(--eds-shadow-box-shallow);",
+            "background: linear-gradient(0deg, var(--glass-face-subtle) 0%, var(--glass-face-shallow) 100%);",
+            "box-shadow: 0.75px 0 0 -0.25px var(--glass-edge), -0.75px 0 0 -0.25px var(--glass-edge), 0 0 0 var(--stroke-sm) var(--glass-stroke), 0 -0.5px 0 0 var(--glass-stroke-top), 0.4px 0 0.4px 0 var(--glass-edge-line) inset, -0.4px 0 0.4px 0 var(--glass-edge-line) inset, 0 0 0 var(--stroke-xs) var(--glass-rim) inset, 0 0.5px 0.7px 0 var(--glass-highlight-top) inset, 0 -0.5px 0.6px 0 var(--glass-highlight-bottom) inset, 0 1.5px 0 -0.5px var(--glass-specular) inset, 0 -1.5px 0 -0.5px var(--glass-specular-bottom) inset, 0 5px 8px -2.5px var(--glass-glow-top) inset, 0 -4px 6px -2.5px var(--glass-glow-bottom) inset, 0 10px 12px -4px var(--glass-shade) inset, 0 -10px 10px -4px var(--glass-shade-bottom) inset, 0 12px 24px 0 var(--glass-float), var(--eds-shadow-box-shallow);",
             "backdrop-filter: var(--eds-blur-glass);",
             "-webkit-backdrop-filter: var(--eds-blur-glass);"
           ]
@@ -3542,8 +3824,8 @@
           "selector": "[data-theme=\"light\"] .glass-tabbar-box",
           "lines": [
             "border-radius: var(--radius-xl);",
-            "background: linear-gradient(0deg, var(--effect-overlay-subtle) 0%, var(--effect-overlay-shallow) 100%), var(--effect-box);",
-            "box-shadow: 1.25px 0 0 -0.75px var(--glass-edge), -1.25px 0 0 -0.75px var(--glass-edge), 0 0 0 var(--stroke-sm) var(--glass-stroke), 0 -0.5px 0 0 var(--glass-highlight) inset, var(--eds-shadow-box-deep);",
+            "background: linear-gradient(0deg, var(--glass-face-subtle) 0%, var(--glass-face-shallow) 100%);",
+            "box-shadow: 0.75px 0 0 -0.25px var(--glass-edge), -0.75px 0 0 -0.25px var(--glass-edge), 0 0 0 var(--stroke-sm) var(--glass-stroke), 0 -0.5px 0 0 var(--glass-stroke-top), 0.4px 0 0.4px 0 var(--glass-edge-line) inset, -0.4px 0 0.4px 0 var(--glass-edge-line) inset, 0 0 0 var(--stroke-xs) var(--glass-rim) inset, 0 0.5px 0.7px 0 var(--glass-highlight-top) inset, 0 -0.5px 0.6px 0 var(--glass-highlight-bottom) inset, 0 1.5px 0 -0.5px var(--glass-specular) inset, 0 -1.5px 0 -0.5px var(--glass-specular-bottom) inset, 0 5px 8px -2.5px var(--glass-glow-top) inset, 0 -4px 6px -2.5px var(--glass-glow-bottom) inset, 0 10px 12px -4px var(--glass-shade) inset, 0 -10px 10px -4px var(--glass-shade-bottom) inset, 0 12px 24px 0 var(--glass-float), var(--eds-shadow-box-deep);",
             "backdrop-filter: var(--eds-blur-glass);",
             "-webkit-backdrop-filter: var(--eds-blur-glass);"
           ]
@@ -3676,6 +3958,31 @@
           "selector": ".motion-deform",
           "lines": [
             "transition: var(--motion-recipe-deform);"
+          ]
+        }
+      ],
+      "motion-amount-input": [
+        {
+          "selector": ".motion-amount-input",
+          "lines": [
+            "transition: var(--motion-recipe-amount-input);",
+            "transform: translateY(0) scale(1);",
+            "opacity: var(--motion-opacity-visible);"
+          ]
+        },
+        {
+          "selector": ".motion-amount-input.is-entering",
+          "lines": [
+            "transition: none;",
+            "transform: translateY(calc(-1 * var(--motion-offset-amount-input-char-y))) scale(var(--motion-scale-amount-input-char));",
+            "opacity: var(--motion-opacity-hidden);"
+          ]
+        },
+        {
+          "selector": ".motion-amount-input.is-exiting",
+          "lines": [
+            "transform: translateY(var(--motion-offset-amount-input-char-y)) scale(var(--motion-scale-amount-input-char));",
+            "opacity: var(--motion-opacity-hidden);"
           ]
         }
       ],

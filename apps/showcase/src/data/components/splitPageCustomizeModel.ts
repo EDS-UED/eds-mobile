@@ -10,6 +10,7 @@ import type {
   EgSplitPagePosture,
   EgSplitPageSplitAxes,
 } from '@eds/mobile-components';
+import { EG_SPLIT_PAGE_AUXILIARY_CUSTOM_PERCENT } from '@eds/mobile-components';
 
 import type { DocCustomizeControl } from './types';
 
@@ -42,6 +43,7 @@ export const splitPageCustomizeDefaults: Record<string, unknown> = {
   overlayHeightRatio: '0.5',
   layout: 'automatic',
   auxiliaryWidth: 'standard',
+  auxiliaryWidthPercent: String(EG_SPLIT_PAGE_AUXILIARY_CUSTOM_PERCENT),
   requireLandscape: true,
   expandedMinWidth: '840',
   background: 'box-page',
@@ -50,20 +52,24 @@ export const splitPageCustomizeDefaults: Record<string, unknown> = {
   showDivider: false,
   centerGap: '0',
   auxiliaryNavBar: 'pinned',
-  primaryNavBar: 'pinned',
+  primaryNavBar: 'auto',
   navTitleAlign: 'leading',
   auxiliaryNavTitleSize: 'title',
   primaryNavTitleSize: 'display',
   navActionPlacement: 'toolbar',
 };
 
-/** 演示顶栏 — `scroll` 不常驻（随页面滚动）· `pinned` 常驻（滚动时置顶）· `hidden` 隐藏。 */
-export type SplitPageDemoNavBarMode = 'scroll' | 'pinned' | 'hidden';
-const NAV_BAR_MODES: SplitPageDemoNavBarMode[] = ['scroll', 'pinned', 'hidden'];
+/** 演示顶栏 — `auto` 不传 `pinned`（组件默认）· `scroll` 不常驻 · `pinned` 常驻 · `hidden` 隐藏。 */
+export type SplitPageDemoNavBarMode = 'auto' | 'scroll' | 'pinned' | 'hidden';
+const NAV_BAR_MODES: SplitPageDemoNavBarMode[] = ['auto', 'scroll', 'pinned', 'hidden'];
 const NAV_BAR_MODE_OPTIONS = [
   { value: 'scroll', label: '开启不常驻（随页面滚动）' },
   { value: 'pinned', label: '开启并常驻（滚动时置顶）' },
   { value: 'hidden', label: '隐藏' },
+];
+const PRIMARY_NAV_BAR_MODE_OPTIONS = [
+  { value: 'auto', label: '跟随布局（单列常驻 · 分栏 / 叠放不常驻）' },
+  ...NAV_BAR_MODE_OPTIONS,
 ];
 const TITLE_SIZE_OPTIONS = [
   { value: 'title', label: 'Title 21' },
@@ -190,7 +196,15 @@ export const splitPageCustomizeControls: DocCustomizeControl[] = [
     options: [
       { value: 'standard', label: '标准（240–440 · ≤ 36%）' },
       { value: 'half', label: '50% 平分' },
+      { value: 'custom', label: '自定义（百分比）' },
     ],
+  },
+  {
+    kind: 'text',
+    key: 'auxiliaryWidthPercent',
+    label: '辅视图占比（%）',
+    placeholder: String(EG_SPLIT_PAGE_AUXILIARY_CUSTOM_PERCENT),
+    visibleWhen: (state) => state.auxiliaryWidth === 'custom',
   },
   { kind: 'heading', key: 'splitBackgroundHeading', label: '背景' },
   {
@@ -221,7 +235,7 @@ export const splitPageCustomizeControls: DocCustomizeControl[] = [
     kind: 'select',
     key: 'primaryNavBar',
     label: '主视图顶栏',
-    options: NAV_BAR_MODE_OPTIONS,
+    options: PRIMARY_NAV_BAR_MODE_OPTIONS,
   },
   {
     kind: 'select',
@@ -296,6 +310,7 @@ const SPLIT_PAGE_DEMO_KEYS = [
   'overlayHeightRatio',
   'layout',
   'auxiliaryWidth',
+  'auxiliaryWidthPercent',
   'requireLandscape',
   'expandedMinWidth',
   'background',
@@ -323,7 +338,7 @@ function pick<T extends string>(value: unknown, options: T[], fallback: T): T {
 export function splitPageDemoNavBarsOf(state: Record<string, unknown>) {
   return {
     auxiliaryNavBar: pick(state.auxiliaryNavBar, NAV_BAR_MODES, 'pinned'),
-    primaryNavBar: pick(state.primaryNavBar, NAV_BAR_MODES, 'pinned'),
+    primaryNavBar: pick(state.primaryNavBar, NAV_BAR_MODES, 'auto'),
     titleAlign: pick(state.navTitleAlign, TITLE_ALIGNS, 'leading'),
     auxiliaryTitleSize: pick(state.auxiliaryNavTitleSize, TITLE_SIZES, 'title'),
     primaryTitleSize: pick(state.primaryNavTitleSize, TITLE_SIZES, 'display'),
@@ -358,7 +373,13 @@ export function parseSplitPageDemoParams(params: Record<string, string | string[
 export function splitPagePropsFromCustomize(props: Record<string, unknown>) {
   const layout: EgSplitPageLayout =
     props.layout === 'split' || props.layout === 'single' ? props.layout : 'automatic';
-  const auxiliaryWidth: EgSplitPageAuxiliaryWidth = props.auxiliaryWidth === 'half' ? 'half' : 'standard';
+  const auxiliaryWidth: EgSplitPageAuxiliaryWidth =
+    props.auxiliaryWidth === 'half' || props.auxiliaryWidth === 'custom' ? props.auxiliaryWidth : 'standard';
+  const percent = Number(props.auxiliaryWidthPercent);
+  const auxiliaryWidthPercent =
+    Number.isFinite(percent) && String(props.auxiliaryWidthPercent ?? '').trim() !== ''
+      ? Math.min(Math.max(percent, 0), 100)
+      : EG_SPLIT_PAGE_AUXILIARY_CUSTOM_PERCENT;
   const arrangement: EgSplitPageArrangement = props.arrangement === 'overlay' ? 'overlay' : 'split';
   const posture: EgSplitPagePosture = props.posture === 'halfOpened' ? 'halfOpened' : 'flat';
   const splitAxes: EgSplitPageSplitAxes =
@@ -373,6 +394,7 @@ export function splitPagePropsFromCustomize(props: Record<string, unknown>) {
     overlayHeightRatio: Number(props.overlayHeightRatio ?? 0.5) || 0.5,
     layout,
     auxiliaryWidth,
+    auxiliaryWidthPercent,
     requireLandscape: props.requireLandscape !== false,
     expandedMinWidth: Number(props.expandedMinWidth ?? 840) || 840,
     customBackground: props.background === 'custom',

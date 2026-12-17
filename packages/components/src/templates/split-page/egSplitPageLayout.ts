@@ -50,8 +50,10 @@ export type EgSplitPageAxis = 'horizontal' | 'vertical';
 export type EgSplitPageSplitAxes = EgSplitPageAxis | 'both';
 /** 设备姿态 — `halfOpened` 半折（书本 / 立放）：两栏 50% 沿折痕分区，叠放拆为两侧。 */
 export type EgSplitPagePosture = 'flat' | 'halfOpened';
-/** `half` 50% 平分（iPhone Duo 半折叠系统默认）；`standard` 按 min / ideal / max 计算。 */
-export type EgSplitPageAuxiliaryWidth = 'half' | 'standard';
+/** `half` 50% 平分（iPhone Duo 半折叠系统默认）；`standard` 按 min / ideal / max 计算；`custom` 按 `auxiliaryWidthPercent`。 */
+export type EgSplitPageAuxiliaryWidth = 'half' | 'standard' | 'custom';
+/** custom 档默认辅视图占比（%）。 */
+export const EG_SPLIT_PAGE_AUXILIARY_CUSTOM_PERCENT = 40;
 export type EgSplitPagePane = 'auxiliary' | 'primary';
 export type EgSplitPageEdge = 'top' | 'bottom' | 'left' | 'right';
 
@@ -74,6 +76,8 @@ export type EgSplitPageLayoutInput = {
   expandedMinWidth?: number;
   requireLandscape?: boolean;
   auxiliaryWidth?: EgSplitPageAuxiliaryWidth;
+  /** custom 档 · 辅视图占可用宽（扣除贴边内距与 centerGap）百分比 0–100。 */
+  auxiliaryWidthPercent?: number;
   auxiliaryMinWidth?: number;
   auxiliaryIdealWidth?: number;
   auxiliaryMaxWidth?: number;
@@ -211,6 +215,7 @@ function resolveEgSplitPagePanes(
     expandedMinWidth = EG_SPLIT_PAGE_EXPANDED_MIN_WIDTH,
     requireLandscape = true,
     auxiliaryWidth = 'standard',
+    auxiliaryWidthPercent = EG_SPLIT_PAGE_AUXILIARY_CUSTOM_PERCENT,
     auxiliaryMinWidth,
     auxiliaryIdealWidth,
     auxiliaryMaxWidth,
@@ -276,12 +281,14 @@ function resolveEgSplitPagePanes(
     const aux = snap(
       widthMode === 'half'
         ? available / 2
-        : resolveEgSplitPageStandardAuxiliaryWidth(available, {
-            min: auxiliaryMinWidth,
-            ideal: auxiliaryIdealWidth,
-            max: auxiliaryMaxWidth,
-            maxRatio: auxiliaryMaxRatio,
-          }),
+        : widthMode === 'custom'
+          ? (available * clamp(auxiliaryWidthPercent, 0, 100)) / 100
+          : resolveEgSplitPageStandardAuxiliaryWidth(available, {
+              min: auxiliaryMinWidth,
+              ideal: auxiliaryIdealWidth,
+              max: auxiliaryMaxWidth,
+              maxRatio: auxiliaryMaxRatio,
+            }),
     );
     return { lead, trail, aux, primary: snap(available - aux) };
   };

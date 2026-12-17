@@ -55,8 +55,12 @@
       "displayP3": [1, 1, 1]
     },
     "eds-overlay": {
-      "hex": "#ffffff",
-      "displayP3": [1, 1, 1]
+      "hex": "#fcfcfc",
+      "displayP3": [0.9882, 0.9882, 0.9882]
+    },
+    "eds-glass-face": {
+      "hex": "#fcfcfc",
+      "displayP3": [0.9882, 0.9882, 0.9882]
     }
   },
   "dark": {
@@ -113,8 +117,12 @@
       "displayP3": [0.1098, 0.1137, 0.1216]
     },
     "eds-overlay": {
-      "hex": "#000000",
-      "displayP3": [0, 0, 0]
+      "hex": "#151515",
+      "displayP3": [0.0824, 0.0824, 0.0824]
+    },
+    "eds-glass-face": {
+      "hex": "#919191",
+      "displayP3": [0.5686, 0.5686, 0.5686]
     }
   }
 }

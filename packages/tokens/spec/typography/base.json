@@ -5,7 +5,8 @@
     {
       "comment": "字号（Font Size）",
       "tokens": {
-        "size-display": "32px",
+        "size-hero": "40px",
+        "size-display": "34px",
         "size-headline": "26px",
         "size-title": "21px",
         "size-body-large": "19px",
@@ -20,7 +21,8 @@
     {
       "comment": "行高（Line Height）",
       "tokens": {
-        "line-height-display": "40px",
+        "line-height-hero": "52px",
+        "line-height-display": "44px",
         "line-height-headline": "32px",
         "line-height-title": "28px",
         "line-height-body-large": "26px",

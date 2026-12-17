@@ -289,6 +289,7 @@ export type { FloatBallDemoDirection } from './FloatBallDemo.js';
 export { DeformDemo } from './DeformDemo.js';
 export type { DeformDemoKind } from './DeformDemo.js';
 export { OffsetSearchDemo } from './OffsetSearchDemo.js';
+export { AmountInputDemo } from './AmountInputDemo.js';
 export { PageShotDemo } from './PageShotDemo.js';
 export { PageStackDemoPage } from './PageStack.js';
 export { EgEdsAnimaOverlayModal } from '../shared/motion/overlayModal.js';

@@ -8,6 +8,10 @@ const EG_MENU_ICON_TO_SF: Record<string, string> = {
   'eds-recycle': 'trash',
   'eds-text-search': 'envelope.badge',
   'eds-editor': 'doc.text',
+  'eds-clear': 'trash',
+  'eds-star': 'star.fill',
+  'eds-sign-hashtag': 'number',
+  'eds-coffee': 'cup.and.saucer.fill',
 };
 
 function mapItemToAction(item: EgMenuItem, selectedId: string | undefined): NativeMenuAction {

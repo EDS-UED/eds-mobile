@@ -269,9 +269,9 @@ effect/themes/{theme}/base.css      --eds-shadow-* / --eds-glass-*（引用 --ed
 
 | 分组 | 变量 | 值 |
 |------|------|-----|
-| 字号 | `--size-display` … `--size-bar` | `32, 26, 21, 19, 17, 15, 14, 13, 10, 12` px |
-| 行高 | `--line-height-display` … | `40, 32, 28, 26, 24, 20, 18, 16, 14, 12` px |
-| 字重 | `--weight-regular/medium/semibold/bold` | `400 / 500 / 600 / 700` |
+| 字号 | `--size-display` … `--size-bar` | `34, 26, 21, 19, 17, 15, 14, 13, 10, 12` px |
+| 行高 | `--line-height-display` … | `44, 32, 28, 26, 24, 20, 18, 16, 14, 12` px |
+| 字重 | `--weight-regular/medium/semibold` | `400 / 500 / 600` |
 | 字体栈 | `--eds-family-sans` | `"EDS Text", "PingFang SC", SourceHanSansSC, …` |
 | | `--eds-family-mono` | `"IBM Plex Mono", ui-monospace, monospace` |
 
@@ -291,9 +291,9 @@ effect/themes/{theme}/base.css      --eds-shadow-* / --eds-glass-*（引用 --ed
 
 | 角色 | size | weight | line-height |
 |------|------|--------|-------------|
-| display | 32 | bold(700) | 40 |
-| headline | 26 | bold | 32 |
-| title | 21 | bold(700) | 28 |
+| display | 34 | semibold(600) | 44 |
+| headline | 26 | semibold(600) | 32 |
+| title | 21 | semibold(600) | 28 |
 | body-large | 19 | regular | 26 |
 | body-large-strong | 19 | medium(500) | 26 |
 | body-large-heavy | 19 | semibold(600) | 26 |
@@ -411,6 +411,7 @@ RN：`@eds/mobile-tokens/fonts-native` + `expo-font`；Web：`@eds/mobile-tokens
 | `--eds-decor` | `#044020` | display-p3 由 build 生成 |
 | `--eds-face` | `#ffffff` | `1 1 1` |
 | `--eds-flotation` | `#ffffff` | `1 1 1` |
+| `--eds-overlay` | `#fcfcfc` | `0.9882 0.9882 0.9882` |
 | `--eds-match` | `#003a6d` | `0 0.2275 0.4275` |
 | `--eds-page` | `#ffffff` | `1 1 1` |
 | `--eds-page-card` | `#f7f7f7` | `0.9686 0.9686 0.9686` |
@@ -429,6 +430,7 @@ RN：`@eds/mobile-tokens/fonts-native` + `expo-font`；Web：`@eds/mobile-tokens
 | `--eds-decor` | `#ffffff` | |
 | `--eds-face` | `#000000` | |
 | `--eds-flotation` | `#1c1d1f` | |
+| `--eds-overlay` | `#1c1c1c` | |
 | `--eds-match` | `#004178` | |
 | `--eds-page` | `#000000` | |
 | `--eds-page-card` | `#000000` | |
@@ -451,7 +453,8 @@ RN：`@eds/mobile-tokens/fonts-native` + `expo-font`；Web：`@eds/mobile-tokens
 |------|-----|
 | `--stroke-hide` | `#00000000` |
 | `--stroke-divider-deep` | light 10% · dark 10% base |
-| `--stroke-divider-shallow` | light 8% · dark 10% base |
+| `--stroke-divider-shallow` | light 8% · dark 8% base |
+| `--stroke-divider-subtle` | light 6% · dark 6% base |
 | `--stroke-base-primary` | `#000000` |
 | `--stroke-base-secondary` | `#00000099` |
 | `--stroke-base-tertiary` | `#00000066` |
@@ -659,7 +662,7 @@ Mobile 语义层：`--tag-mobileColor-*` = `color(var(--eds-tag-mobileColor-*) /
 
 | Class | 组合要点 |
 |-------|----------|
-| `.glass-button-box` | `glass-button-face` + outer ring `glass-stroke` + side `glass-edge` + drop shadow |
+| `.glass-button-box` | `effect-overlay-deep` fill + outer ring `glass-stroke` + side `glass-edge` + drop shadow |
 | `.glass-menu-box` | overlay subtle→shallow + shallow shadow |
 | `.glass-tabbar-box` | overlay subtle→shallow + ring `glass-stroke` + side `glass-edge` + deep shadow |
 | `.glass-tabbar-bg` | overlay subtle→deep（70%） |

@@ -36,7 +36,7 @@ function LabeledStackCard({ node }: { node: LiquidGlassStackNode }) {
       <View
         style={[
           styles.nodeCard,
-          showcaseShallowBlockSurface(colors['material-card-shallow'] as string),
+          showcaseShallowBlockSurface(showcaseCardFillColor(colors)),
         ]}
       >
         <Text style={[primaryTitleStyle, { color: primaryColor }]}>{node.primary}</Text>
@@ -58,7 +58,7 @@ function PlatformBranch({ node }: { node: LiquidGlassStackNode }) {
       <View
         style={[
           styles.branchCard,
-          showcaseShallowBlockSurface(colors['material-card-shallow'] as string),
+          showcaseShallowBlockSurface(showcaseCardFillColor(colors)),
         ]}
       >
         <Text style={[primaryTitleStyle, { color: primaryColor }]}>{node.primary}</Text>

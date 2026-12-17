@@ -181,7 +181,7 @@ export function CustomizePanel({ controls, state, onChange, sectionDividers }: C
             <EgItem
               key={control.key}
               label={control.label}
-              labelHeavy={control.labelVariant === 'category'}
+              labelWeight={control.labelVariant === 'category' ? 'heavy' : undefined}
               trailingEnabled
               trailingDisplay="switch"
               switchValue={value}

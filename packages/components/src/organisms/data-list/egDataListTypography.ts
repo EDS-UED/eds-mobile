@@ -13,7 +13,7 @@ export type EgDataListPrimaryWeight = 'normal' | 'medium' | 'heavy';
 const base = mobileTheme.typography.base;
 
 export function egDataListPrimaryTextFontWeight(
-  weight: EgDataListPrimaryWeight = 'medium',
+  weight: EgDataListPrimaryWeight = 'heavy',
 ): TextStyle['fontWeight'] {
   switch (weight) {
     case 'normal':
@@ -69,7 +69,7 @@ const BODY_SMALL = {
 } satisfies TextStyle;
 
 /** 主文本 · typography-body-medium / -strong / -heavy。 */
-export function egDataListPrimaryTextStyle(weight: EgDataListPrimaryWeight = 'medium'): TextStyle {
+export function egDataListPrimaryTextStyle(weight: EgDataListPrimaryWeight = 'heavy'): TextStyle {
   switch (weight) {
     case 'normal':
       return bodyMediumRegular();

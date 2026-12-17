@@ -559,7 +559,12 @@ function itemBodyDoc(): RnDocConfig {
     customizeSlotControls: itemSlotCustomizeControls,
     propRows: [
       { name: 'label', type: 'string', defaultValue: '—', description: '主文案 · typography-body-medium' },
-      { name: 'labelHeavy', type: 'boolean', defaultValue: 'false', description: '主文案 · typography-body-medium-heavy' },
+      {
+        name: 'labelWeight',
+        type: "'normal' | 'medium' | 'heavy'",
+        defaultValue: "'medium'",
+        description: '主文案字宽 · normal / medium（默认）/ heavy',
+      },
       {
         name: 'subLabel',
         type: 'string',
@@ -642,7 +647,10 @@ function itemBodyDoc(): RnDocConfig {
           : '';
       const padSize = String(state.padSize ?? 'lg');
       const padSizeAttr = padSize !== 'lg' ? `\n  padSize="${padSize}"` : '';
-      return `<EgItemGroup>\n  <EgItem\n    label="${String(state.label ?? 'Label')}"${subLabelAttr}${padSizeAttr}${valueAttr}${trailingOffAttr}${displayAttr}${iconBlock}${menuBlock}${switchBlock}${customBlock}${pressBlock}${focusedBlock}\n  />\n</EgItemGroup>`;
+      const labelWeight = String(state.labelWeight ?? 'medium');
+      const labelWeightAttr =
+        labelWeight !== 'medium' ? `\n  labelWeight="${labelWeight}"` : '';
+      return `<EgItemGroup>\n  <EgItem\n    label="${String(state.label ?? 'Label')}"${labelWeightAttr}${subLabelAttr}${padSizeAttr}${valueAttr}${trailingOffAttr}${displayAttr}${iconBlock}${menuBlock}${switchBlock}${customBlock}${pressBlock}${focusedBlock}\n  />\n</EgItemGroup>`;
     },
   };
 }
@@ -652,7 +660,7 @@ function dataListBodyDoc(): RnDocConfig {
     componentTag: 'EgDataList',
     previewSlug: 'data-list-body',
     importCode: `// 父级 Scene 须有 spacing-5 水平 padding；列表区 DL-bleed
-import { EgDataList, EgDataListMessage, EgDataListReddot, EgDataListRow } from '@eds/mobile-components';`,
+import { EgDataList, EgDataListAmount, EgDataListMessage, EgDataListReddot, EgDataListRow } from '@eds/mobile-components';`,
     customizeDefaults: { ...dataListCustomizeDefaults },
     customizeControls: dataListComponentCustomizeControls,
     customizeSlotCards: dataListSlotCustomizeCards,
@@ -701,6 +709,7 @@ import { EgDataList, EgDataListMessage, EgDataListReddot, EgDataListRow } from '
       'widgetEnabled',
       'widgetShowTime',
       'widgetShowTag',
+      'widgetShowAmount',
       'widgetSlotEnabled',
       'widgetShowCustom',
       'widgetShowSwitch',
@@ -1694,8 +1703,8 @@ function cregisTabBarDoc(): RnDocConfig {
   const tabIndexOptions = [
     { value: '0', label: '主页' },
     { value: '1', label: '钱包' },
-    { value: '2', label: '协作' },
-    { value: '3', label: '交易记录' },
+    { value: '2', label: '任务' },
+    { value: '3', label: '报表' },
   ] as const;
   const defaults = { defaultSelectedIndex: 0, disabled: false };
   return {
@@ -1716,7 +1725,13 @@ import { EgCregisTabBar } from '@eds/mobile-components';`,
       { kind: 'boolean', key: 'disabled', label: '禁用' },
     ],
     propRows: [
-      { name: 'items', type: 'EgTabBarItemData[]', defaultValue: 'CREGIS_TAB_BAR_ITEMS', description: '可选覆盖；默认主页 / 钱包 / 协作 / 交易记录' },
+      {
+        name: 'items',
+        type: 'EgTabBarItemData[]',
+        defaultValue: 'CREGIS_TAB_BAR_ITEMS',
+        description:
+          '可选覆盖；默认简体。多语言用 `CREGIS_TAB_BAR_LABELS` / `withCregisTabBarItems(locale)`（en: Home · Wallets · Tasks · Report）',
+      },
       { name: 'selectedIndex', type: 'number', defaultValue: 'undefined', description: '受控选中索引' },
       { name: 'defaultSelectedIndex', type: 'number', defaultValue: '0', description: '非受控默认选中' },
       { name: 'onSelectedIndexChange', type: '(index: number) => void', defaultValue: 'undefined', description: '选中变化' },

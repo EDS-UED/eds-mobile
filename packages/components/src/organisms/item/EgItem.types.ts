@@ -6,16 +6,19 @@ import type { MotionPressIntensity } from '../../shared/themeScalars.js';
 import type { ToggleSize } from '../../shared/types.js';
 import type { ThemeMode } from '../../theme/index.js';
 import type { EgItemPadSize } from './egItemMetrics.js';
+import type { EgItemLabelWeight } from './egItemLabelTypography.js';
 
-export type { EgItemPadSize };
+export type { EgItemPadSize, EgItemLabelWeight };
 
 export type EgItemTrailingDisplay = 'icon' | 'menu' | 'switch' | 'custom';
 
 export type EgItemProps = {
-  /** 主文案 · typography-body-medium · text-base-primary */
+  /** 主文案 · typography-body-medium / -strong / -heavy · text-base-primary */
   label: string;
-  /** 主文案加粗 · typography-body-medium-heavy */
-  labelHeavy?: boolean;
+  /**
+   * 主文案字宽 — `normal` 常规 · `medium` 中等（默认）· `heavy` 粗。
+   */
+  labelWeight?: EgItemLabelWeight;
   /** 主文案下副文本 · typography-body-small · text-base-secondary · 默认不展示 */
   subLabel?: string;
   /** 右侧附属说明 · typography-body-small · text-base-secondary */

@@ -1,3 +1,4 @@
+import type { ComponentRef, RefObject } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import {
@@ -12,9 +13,16 @@ import type { GlassBoxComposition } from './resolveGlassBox.js';
 import type { ThemeMode } from '../../theme/index.js';
 import { getThemeColors } from '../../theme/index.js';
 
+type BlurHostView = ComponentRef<typeof View>;
+
 type GlassBoxEffectLayersProps = {
   mode: ThemeMode;
   composition: GlassBoxComposition;
+  /**
+   * Showcase `previewBackdrop` — Android 自管 `BlurTargetView`（与 BlurView 同级），
+   * 避免嵌在页面级 `GlassBlurBackdrop` 内时 scope target 不可用 / 双层 target。
+   */
+  blurTargetRefOverride?: RefObject<BlurHostView | null> | null;
 };
 
 function backdropBlurIntensity(composition: GlassBoxComposition) {
@@ -46,7 +54,11 @@ function resolveOverlayGradient(
   };
 }
 
-export function GlassBoxEffectLayers({ mode, composition }: GlassBoxEffectLayersProps) {
+export function GlassBoxEffectLayers({
+  mode,
+  composition,
+  blurTargetRefOverride,
+}: GlassBoxEffectLayersProps) {
   const colors = getThemeColors(mode);
   const fillLayer = composition.layers.find((layer) => layer.kind === 'fill');
   const overlay = resolveOverlayGradient(composition);
@@ -58,7 +70,8 @@ export function GlassBoxEffectLayers({ mode, composition }: GlassBoxEffectLayers
         ? 'transparent'
         : rnColorFromHex(colors['effect-box'] as string);
 
-  const blurTargetRef = useGlassBlurTargetRef();
+  const scopeBlurTargetRef = useGlassBlurTargetRef();
+  const blurTargetRef = blurTargetRefOverride ?? scopeBlurTargetRef;
   const BlurView = getNativeBlurView();
   const LinearGradient = getNativeLinearGradient();
   const useBackdropBlur = composition.backdropBlur != null;

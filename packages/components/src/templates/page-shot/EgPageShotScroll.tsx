@@ -22,6 +22,7 @@ import Reanimated, {
 const AnimatedScrollView = Reanimated.createAnimatedComponent(RnScrollView);
 
 import { useEgPageShotPullBridge } from '../../shared/motion/egPageShotInteraction.js';
+import { shouldUseEgNavBarNativeStack } from '../../organisms/tab-bar/nav-bar/EgNavBar.js';
 import { useEgNavBarScroll } from '../../organisms/tab-bar/nav-bar/useEgNavBarScroll.js';
 import { EG_SCROLL_INDICATOR_HIDDEN } from '../../shared/scrollIndicator.js';
 import {
@@ -54,7 +55,7 @@ export function EgPageShotScroll({
   style,
   contentContainerStyle,
   scrollBounces = true,
-  nativeScrollEdge = false,
+  nativeScrollEdge: nativeScrollEdgeProp = false,
   onLayout: onLayoutProp,
   onScroll: onScrollProp,
   scrollEventThrottle: scrollEventThrottleProp,
@@ -66,8 +67,10 @@ export function EgPageShotScroll({
     scrollEnabled: scrollEnabledProp,
     ...scrollRest
   } = rest;
-  const navScroll = useEgNavBarScroll({ nativeScrollEdge });
   const pullBridge = useEgPageShotPullBridge();
+  const nativeScrollEdge =
+    nativeScrollEdgeProp || (pullBridge != null && shouldUseEgNavBarNativeStack());
+  const navScroll = useEgNavBarScroll({ nativeScrollEdge });
 
   const scrollBouncesFlag = useSharedValue(scrollBounces);
   scrollBouncesFlag.value = scrollBounces;

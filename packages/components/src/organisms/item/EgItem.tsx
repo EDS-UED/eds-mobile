@@ -10,7 +10,8 @@ import { EgSwitch } from '../../molecules/toggle/switch/EgSwitch.js';
 import { EdsSansText } from '../../shared/EdsSansText.js';
 import { resolveColor } from '../../shared/resolveColor.js';
 import { useEgSplitAuxiliaryRowFocus } from '../../shared/splitAuxiliaryFocus.js';
-import { fieldTypography, presetBodyMediumHeavy } from '../../shared/typographyStyles.js';
+import { fieldTypography } from '../../shared/typographyStyles.js';
+import { egItemLabelFontWeight, egItemLabelLayout } from './egItemLabelTypography.js';
 import { getThemeColors } from '../../theme/index.js';
 import { EgDataListRowPressable } from '../data-list/egDataListRowPressable.js';
 import {
@@ -27,7 +28,6 @@ import {
 } from './egItemMetrics.js';
 import type { EgItemProps } from './EgItem.types.js';
 
-const BODY_MEDIUM = fieldTypography('xl');
 const BODY_SMALL = fieldTypography('md');
 
 const TRAILING_ICON = 'eds-arrow-right-mini-ios';
@@ -183,7 +183,7 @@ function EgItemSwitchTrailing({
 /** 设置 / 个人中心列表行 — 图形 · 主文案 · 右侧挂件 · module 分割线。 */
 export function EgItem({
   label,
-  labelHeavy = false,
+  labelWeight = 'medium',
   subLabel,
   value,
   icon,
@@ -285,8 +285,9 @@ export function EgItem({
       {hasIcon ? <View style={styles.iconSlot}>{icon}</View> : null}
       <View style={styles.labelWrap}>
         <EdsSansText
+          weight={egItemLabelFontWeight(labelWeight)}
           style={[
-            labelHeavy ? presetBodyMediumHeavy() : BODY_MEDIUM,
+            egItemLabelLayout(),
             { color: colors['text-base-primary'] as string },
           ]}
           numberOfLines={1}

@@ -7,6 +7,7 @@ import {
   EgTag,
   EgCryptoBtc,
   EgDataList,
+  EgDataListAmount,
   EgDataListPrimaryRow,
   EgDataListMessage,
   EgDataListReddot,
@@ -30,6 +31,7 @@ import {
   readDataListPrimaryTagEnabled,
   readDataListTextBottomTagEnabled,
   readDataListPrimaryWeight,
+  type DataListPrimaryWeight,
   readDataListRowCount,
   readDataListRowFocused,
   readDataListSubBoldSegment,
@@ -152,19 +154,21 @@ function DataListTrailingSlotPlaceholder({
   );
 }
 
-/** 挂件 · 主文本行尾（时间 / Tag · 与 {@link EgDataListPrimaryRow} 同行对齐）。 */
+/** 挂件 · 主文本行尾（时间 / Tag / 金额 · 与 {@link EgDataListPrimaryRow} 同行对齐）。 */
 function DataListPrimaryRowWidgets({
   flags,
   mode,
   colors,
   gap,
+  primaryWeight,
 }: {
   flags: DataListWidgetFlags;
   mode: 'light' | 'dark';
   colors: ShowcaseColorMap;
   gap: number;
+  primaryWeight: DataListPrimaryWeight;
 }) {
-  if (!flags.showTime && !flags.showTag) return null;
+  if (!flags.showTime && !flags.showTag && !flags.showAmount) return null;
 
   const secondaryStyle = [
     edsTokenFont('body-small', '400'),
@@ -187,6 +191,16 @@ function DataListPrimaryRowWidgets({
           rowAlign
           accessibilityLabel="挂件标签"
         />
+      ) : null}
+      {flags.showAmount ? (
+        <EgDataListAmount
+          key="amount"
+          mode={mode}
+          weight={primaryWeight}
+          accessibilityLabel="金额"
+        >
+          $ 0
+        </EgDataListAmount>
       ) : null}
     </View>
   );
@@ -329,12 +343,14 @@ function DataListDemoRow({
               ) : undefined
             }
             trailing={
-              widgetSlotEnabled ? (
+              widgetSlotEnabled &&
+              (widgetFlags.showTime || widgetFlags.showTag || widgetFlags.showAmount) ? (
                 <DataListPrimaryRowWidgets
                   flags={widgetFlags}
                   mode={mode}
                   colors={colors}
                   gap={primaryTrailingGap}
+                  primaryWeight={primaryWeight}
                 />
               ) : undefined
             }

@@ -6,6 +6,8 @@ export { EgDataListReddot } from './EgDataListReddot.js';
 export type { EgDataListReddotProps } from './EgDataListReddot.js';
 export { EgDataListMessage } from './EgDataListMessage.js';
 export type { EgDataListMessageProps } from './EgDataListMessage.js';
+export { EgDataListAmount } from './EgDataListAmount.js';
+export type { EgDataListAmountProps } from './EgDataListAmount.js';
 export { EgDataListPrimaryText } from './EgDataListPrimaryText.js';
 export type { EgDataListPrimaryTextProps } from './EgDataListPrimaryText.js';
 export { EgDataListPrimaryRow } from './EgDataListPrimaryRow.js';

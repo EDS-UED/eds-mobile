@@ -1,5 +1,10 @@
 export { EgItem } from './EgItem.js';
-export type { EgItemPadSize, EgItemProps, EgItemTrailingDisplay } from './EgItem.types.js';
+export type {
+  EgItemLabelWeight,
+  EgItemPadSize,
+  EgItemProps,
+  EgItemTrailingDisplay,
+} from './EgItem.types.js';
 export { EgItemGroup } from './EgItemGroup.js';
 export type { EgItemGroupProps } from './EgItemGroup.types.js';
 export {

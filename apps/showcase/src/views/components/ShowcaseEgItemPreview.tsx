@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import {
   ITEM_DEMO_MENU_ITEMS,
   readItemIconName,
+  readItemLabelWeight,
   readItemPadSize,
   readItemPreviewRowCount,
   readItemRowFocused,
@@ -39,6 +40,7 @@ function DemoIcon({ name, mode }: { name: string; mode: 'light' | 'dark' }) {
 export function ShowcaseEgItemPreview(props: ShowcaseEgItemPreviewProps) {
   const mode = props.mode === 'dark' ? 'dark' : 'light';
   const label = String(props.label ?? '修改昵称');
+  const labelWeight = readItemLabelWeight(props);
   const subLabel = readItemSubLabel(props);
   const padSize = readItemPadSize(props);
   const widgetEnabled = props.widgetEnabled !== false;
@@ -100,6 +102,7 @@ export function ShowcaseEgItemPreview(props: ShowcaseEgItemPreviewProps) {
             key={index}
             testID={index === 0 ? testID : `${testID ?? 'eg-item'}-${index}`}
             label={index === 0 ? label : `${label} ${index + 1}`}
+            labelWeight={index === 0 ? labelWeight : undefined}
             subLabel={index === 0 ? subLabel : undefined}
             padSize={padSize}
             value={rowTrailingValue}

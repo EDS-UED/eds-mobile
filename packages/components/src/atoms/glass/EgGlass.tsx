@@ -1,7 +1,15 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactNode,
+} from 'react';
 import {
   LayoutChangeEvent,
   PixelRatio,
+  Platform,
   StyleSheet,
   View,
   type StyleProp,
@@ -37,6 +45,7 @@ import {
 import { rnColorFromHex } from './glassBoxRnStyle.js';
 import { formatRgba, parseHexColor } from './glassBoxColorUtils.js';
 import { useGlassMaskNativeEdge } from './GlassMaskScrollEdge.js';
+import { getBlurTargetView } from './nativeBlur.js';
 import { getNativeGlassView } from './nativeLiquidGlass.js';
 import { shouldUseEgGlassNativeStack } from './resolveEgGlassStack.js';
 
@@ -78,8 +87,8 @@ export type EgGlassProps = {
   mode?: ThemeMode;
   style?: StyleProp<ViewStyle>;
   /**
-   * Showcase / 详情 preview：置于 blur 背后的色块（须 `absoluteFill`），
-   * 保证 iOS `BlurView` 在同一 subtree 内采样到背衬（ sibling blur 在 RN 上常采不到）。
+   * Showcase / 详情 preview：置于 blur 背后的色块（须填满玻璃裁切区），
+   * 保证 iOS `BlurView` 在同一 subtree 内采样到背衬；Android 用内置 `BlurTargetView` + `previewBackdrop` 作采样源（页面级 `GlassBlurBackdrop` 内嵌时 scope target 无效）。
    */
   previewBackdrop?: ReactNode;
   children?: ReactNode;
@@ -130,6 +139,8 @@ export function EgGlass({
   const composition = useMemo(() => resolveGlassBoxComposition(box, mode), [box, mode]);
   const colors = getThemeColors(mode);
   const [layout, setLayout] = useState({ width: 0, height: 0 });
+  const previewBlurTargetRef = useRef<ComponentRef<typeof View>>(null);
+  const PreviewBlurTargetView = Platform.OS === 'android' && previewBackdrop ? getBlurTargetView() : null;
 
   const maskBox = box === 'glass-mask-box';
   const nativeMaskEdge = useGlassMaskNativeEdge();
@@ -263,11 +274,25 @@ export function EgGlass({
         strokeColor={nativeSmoothCorner && borderWidth > 0 ? borderColor : undefined}
       >
         {previewBackdrop ? (
-          <View pointerEvents="none" style={styles.previewBackdrop}>
-            {previewBackdrop}
-          </View>
+          PreviewBlurTargetView ? (
+            <PreviewBlurTargetView
+              ref={previewBlurTargetRef}
+              pointerEvents="none"
+              style={styles.previewBackdrop}
+            >
+              {previewBackdrop}
+            </PreviewBlurTargetView>
+          ) : (
+            <View pointerEvents="none" style={styles.previewBackdrop}>
+              {previewBackdrop}
+            </View>
+          )
         ) : null}
-        <GlassBoxEffectLayers mode={mode} composition={composition} />
+        <GlassBoxEffectLayers
+          mode={mode}
+          composition={composition}
+          blurTargetRefOverride={PreviewBlurTargetView ? previewBlurTargetRef : undefined}
+        />
         <GlassBoxInsetHighlightOverlay shadows={rnShadows} cornerStyle={cornerStyle} />
         {smoothCurve ? (
           <GlassBoxEdgeInsetLayers

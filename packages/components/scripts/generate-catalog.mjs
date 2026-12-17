@@ -560,6 +560,9 @@ export type {
   EgCregisTabBarNativeLayout,
   CREGIS_TAB_BAR_ITEMS,
   CREGIS_TAB_BAR_NATIVE_TABS,
+  CREGIS_TAB_BAR_LABELS,
+  cregisTabBarLabel,
+  withCregisTabBarItems,
   createEgCregisTabBarBottomTabsBinding,
   egCregisTabBarNativeBottomTabsScreenOptions,
 } from './organisms/tab-bar/cregis-tab-bar';
@@ -567,6 +570,8 @@ export type {
   EgCregisTabBarProps,
   EgCregisTabBarNativeLayoutProps,
   EgCregisTabBarNativeBottomTabsScreenOptions,
+  CregisTabBarItemKey,
+  CregisTabBarLabelLocale,
 } from './organisms/tab-bar/cregis-tab-bar';`;
   }
   if (e.exportName === 'EgTabBar') {
@@ -713,6 +718,7 @@ export {
   EgDataListPrimaryText,
   EgDataListReddot,
   EgDataListMessage,
+  EgDataListAmount,
   EgDataListRow,
   EgDataListSubText,
   egDataListPrimaryTextStyle,
@@ -738,6 +744,7 @@ export type {
   EgDataListProps,
   EgDataListReddotProps,
   EgDataListMessageProps,
+  EgDataListAmountProps,
   EgDataListRowProps,
   EgDataListRowLayout,
   EgDataListSubTextProps,
@@ -761,7 +768,7 @@ export {
   getEgItemDividerInset,
   resolveEgItemPadVertical,
 } from './organisms/item';
-export type { EgItemGroupProps, EgItemPadSize, EgItemProps } from './organisms/item';
+export type { EgItemGroupProps, EgItemLabelWeight, EgItemPadSize, EgItemProps } from './organisms/item';
 export {
   EgTabBarText,
   buildEgTabBarTextItems,

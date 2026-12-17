@@ -1,10 +1,5 @@
-import {
-  EgGlass,
-  GlassBlurBackdrop,
-  type EgGlassProps,
-  type GlassBoxClassName,
-} from '@eds/mobile-components';
-import { Platform, StyleSheet, View } from 'react-native';
+import { EgGlass, type EgGlassProps, type GlassBoxClassName } from '@eds/mobile-components';
+import { StyleSheet, View } from 'react-native';
 
 import type { ShowcaseColorMap } from '@/hooks/useShowcaseColors';
 import type { EffectPreviewThemeMode } from '@/views/tokens/effectTokenPreviewStyle';
@@ -39,18 +34,12 @@ export function GlassBoxEffectPreview({ className, mode, colors }: GlassBoxEffec
 
   return (
     <View style={[styles.previewStack, { paddingBottom: shadowBleed }]}>
-      {Platform.OS === 'android' ? (
-        <GlassBlurBackdrop style={styles.panelHost}>{orb}</GlassBlurBackdrop>
-      ) : (
-        <View pointerEvents="none" style={styles.panelHost}>
-          {orb}
-        </View>
-      )}
       <View style={[styles.glassPanelShell, { width: previewSize, height: previewSize }]}>
         <EgGlass
           box={className}
           mode={mode}
           style={glassStyle}
+          previewBackdrop={orb}
           maskModuleDivider={className === 'glass-mask-box'}
         />
       </View>
@@ -66,16 +55,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     alignItems: 'center',
     overflow: 'visible',
-  },
-  panelHost: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: GLASS_BOX_PREVIEW_SIZE_PX,
-    height: GLASS_BOX_PREVIEW_SIZE_PX,
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 0,
   },
   glassPanelShell: {
     zIndex: 2,

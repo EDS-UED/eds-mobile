@@ -1,5 +1,7 @@
+import type { EgItemLabelWeight } from '@eds/mobile-components';
 import mobileTheme from '@eds/mobile-tokens/theme';
 
+import { DATA_LIST_PRIMARY_WEIGHTS } from './dataListCustomizeModel.js';
 import { SHOWCASE_MOTION_PRESS_INTENSITY_OPTIONS } from './showcaseSizeOptions.js';
 import type { DocCustomizeControl } from './types.js';
 
@@ -35,8 +37,17 @@ export const ITEM_DEMO_MENU_ITEMS = [
 
 const widgetOn = (state: Record<string, unknown>) => state.widgetEnabled !== false;
 
+export const ITEM_LABEL_WEIGHTS = DATA_LIST_PRIMARY_WEIGHTS.map((option) =>
+  option.value === 'heavy'
+    ? { ...option, label: '粗 · typography-body-medium-heavy' }
+    : option.value === 'medium'
+      ? { ...option, label: '中等 · typography-body-medium-strong（默认）' }
+      : option,
+);
+
 export const itemCustomizeDefaults = {
   label: '修改昵称',
+  labelWeight: 'medium' as EgItemLabelWeight,
   subLabelEnabled: false,
   subLabel: '副文本说明',
   iconName: 'eds-pentagram',
@@ -99,6 +110,12 @@ export const itemIconCustomizeControls: DocCustomizeControl[] = [
 
 export const itemTextCustomizeControls: DocCustomizeControl[] = [
   { kind: 'text', key: 'label', label: '主文案', placeholder: '修改昵称' },
+  {
+    kind: 'select',
+    key: 'labelWeight',
+    label: '字宽',
+    options: [...ITEM_LABEL_WEIGHTS],
+  },
   { kind: 'boolean', key: 'subLabelEnabled', label: '副文本' },
   {
     kind: 'text',
@@ -181,6 +198,12 @@ export function readItemPadSize(state: Record<string, unknown>): ItemPadSize {
   const value = state.padSize;
   if (value === 'sm' || value === 'md') return value;
   return 'lg';
+}
+
+export function readItemLabelWeight(state: Record<string, unknown>): EgItemLabelWeight {
+  const value = state.labelWeight;
+  if (value === 'normal' || value === 'heavy') return value;
+  return 'medium';
 }
 
 export function readItemSubLabel(state: Record<string, unknown>): string | undefined {

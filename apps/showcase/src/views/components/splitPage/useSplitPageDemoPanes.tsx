@@ -160,7 +160,9 @@ export function useSplitPageDemoPanes({
             key={item.id}
             mode={mode}
             label={item.label}
-            labelHeavy={context.mode !== 'single' && item.id === selectedId}
+            labelWeight={
+              context.mode !== 'single' && item.id === selectedId ? 'heavy' : undefined
+            }
             focused={context.mode !== 'single' && item.id === selectedId}
             value={item.value}
             showDivider={index < DEMO_ITEMS.length - 1}

@@ -54,6 +54,7 @@ import {
   egNavBarNativeScrollEdgeEffects,
   egNavBarNativeStackOptions,
 } from '../../organisms/tab-bar/nav-bar/egNavBarNativeStackOptions.js';
+import { EG_NAV_BAR_NATIVE_SCROLL_EDGE_HIDE_MS } from '../../organisms/tab-bar/nav-bar/egNavBarNativeScrollEdge.js';
 import { EgEdsAnimaPress } from './EgEdsAnimaPress.js';
 import { EgEdsAnimaOverlayModal } from './overlayModal.js';
 import { EgSideToolbarColumn } from '../EgSideToolbarColumn.js';
@@ -74,11 +75,16 @@ import {
   type PageShotRect,
 } from './pageShotMotion.js';
 
-/** `motion-ratio-page-shot-morph` · 0 = 触发稿，1 = 根页稿。 */
-function pageShotMorphT(progressValue: number) {
+/**
+ * `motion-ratio-page-shot-morph` · 0 = 触发稿，1 = 根页稿。
+ * 收回时交叉窗上移一个 span：起步段速度快、两稿叠影一闪而过；
+ * 落位前的慢速尾段只剩触发稿，不出现根页 / 触发稿半透明叠影（发糊）。
+ */
+function pageShotMorphT(progressValue: number, closing: boolean) {
   'worklet';
   const span = Math.max(1e-4, pageShotMorphProgressRatio);
-  return Math.min(1, Math.max(0, progressValue / span));
+  const from = closing ? span : 0;
+  return Math.min(1, Math.max(0, (progressValue - from) / span));
 }
 
 const REDUCED_FADE_MS = 180;
@@ -151,7 +157,10 @@ export type EgEdsAnimaPageShotProps = {
    * iOS 26+ 系统 `UINavigationBar`（系统 push / pop · 侧滑返回）；Android · iOS ≤25 `EgNavBar`。
    */
   title?: (source: EgEdsAnimaPageShotSource, pageKey: string | null) => string | undefined;
-  /** iOS 26+ 系统栏 scroll edge · 缺省 `hidden`（弹层顶栏不随滚动显现材质）。 */
+  /**
+   * 根页滚入栏下时的 scroll edge（同 EgNavBar / EgSheets）· 静止 `hidden` · 滚入 `soft`（默认）或 `hard`。
+   * 由 `EgPageShotScroll` / `EgPageShotContent` 滚动经 `useEgNavBarScroll` 驱动。
+   */
   scrollEdgeEffect?: EgNavBarScrollEdgeEffect;
   /**
    * 内容逐行波浪（`offset-page-content-y` · `spring.page-content-wave`）· 默认开。
@@ -184,6 +193,8 @@ type PageShotContextValue = {
 };
 
 const PageShotContext = createContext<PageShotContextValue | null>(null);
+
+const PAGE_SHOT_ROOT_SCROLL_HOST_INDEX = -1;
 
 type MeasurableNode = {
   measureInWindow: (callback: (x: number, y: number, width: number, height: number) => void) => void;
@@ -585,11 +596,33 @@ function PageShotLayer({
   useEffect(() => {
     scrollAtTopSv.value = atTopByPage[topScrollIndex] ?? true;
   }, [atTopByPage, topScrollIndex, scrollAtTopSv]);
-  const hostOf = (index: number, settled = true): EgNavBarScrollEdgeHost => ({
-    setEdge: () => {},
-    setAtTop: (atTop) => setAtTop(index, atTop),
-    settled,
-  });
+  const [hostScrollEdge, setHostScrollEdge] = useState<Record<number, EgNavBarScrollEdgeEffect>>({});
+  const hostOf = useCallback(
+    (index: number, settled = true): EgNavBarScrollEdgeHost => ({
+      setEdge: (effect) => {
+        setHostScrollEdge((prev) => (prev[index] === effect ? prev : { ...prev, [index]: effect }));
+      },
+      setAtTop: (atTop) => setAtTop(index, atTop),
+      settled,
+    }),
+    [setAtTop],
+  );
+  const rootHostEdge = hostScrollEdge[PAGE_SHOT_ROOT_SCROLL_HOST_INDEX] ?? 'hidden';
+  const [nativeRootTopEdge, setNativeRootTopEdge] = useState<EgNavBarScrollEdgeEffect>('hidden');
+  useEffect(() => {
+    if (rootHostEdge !== 'hidden') {
+      setNativeRootTopEdge(rootHostEdge);
+      return undefined;
+    }
+    const timer = setTimeout(
+      () => setNativeRootTopEdge('hidden'),
+      EG_NAV_BAR_NATIVE_SCROLL_EDGE_HIDE_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [rootHostEdge]);
+  useEffect(() => {
+    if (!shown) setHostScrollEdge({});
+  }, [shown]);
 
   const enabled = shown !== null && !reduceMotion;
   const scrollNative = useMemo(() => Gesture.Native(), []);
@@ -798,19 +831,19 @@ function PageShotLayer({
   }));
   /** 触发元素外观按触发元素原尺寸排版、居中于外壳，只做 transform · 飞行中不随外壳宽高逐帧重排。 */
   const morphStyle = useAnimatedStyle(() => ({
-    opacity: 1 - pageShotMorphT(progress.value),
+    opacity: 1 - pageShotMorphT(progress.value, closingSv.value),
     transform: [{ scale: shotFrameAtProgress.value.land }],
   }));
   /** 有 morph 时外壳底色 + 页面内容与触发元素外观交叉淡化：进度 0 时外壳即触发元素本身。 */
   const pageLayerStyle = useAnimatedStyle(() => ({
-    opacity: hasMorph ? pageShotMorphT(progress.value) : 1,
+    opacity: hasMorph ? pageShotMorphT(progress.value, closingSv.value) : 1,
   }));
   /** 业务侧元素交叉淡化（与 morph 窗同一 token）· 不依赖触发器 `morph` 快照。 */
   const sourceFaceStyle = useAnimatedStyle(() => ({
-    opacity: 1 - pageShotMorphT(progress.value),
+    opacity: 1 - pageShotMorphT(progress.value, closingSv.value),
   }));
   const pageFaceStyle = useAnimatedStyle(() => ({
-    opacity: pageShotMorphT(progress.value),
+    opacity: pageShotMorphT(progress.value, closingSv.value),
   }));
   const dimStyle = useAnimatedStyle(() => ({
     opacity: shotFrameAtProgress.value.dim * fade.value,
@@ -903,7 +936,7 @@ function PageShotLayer({
       showRight={pageKey === null && !toolbar}
       right={pageKey === null ? closeAction : undefined}
       background={pageKey === null ? 'hidden' : 'auto'}
-      scrollEdgeEffect={pageKey === null ? (scrollEdgeEffect ?? 'hidden') : 'automatic'}
+      scrollEdgeEffect={pageKey === null ? nativeRootTopEdge : 'automatic'}
       topInset={insets.top}
       manageStatusBar={false}
       mode={mode}
@@ -1002,6 +1035,7 @@ function PageShotLayer({
                   floatingRoot={rootUsesOverlayBar}
                   toolbarActions={toolbar != null}
                   scrollEdgeEffect={scrollEdgeEffect}
+                  rootTopScrollEdge={nativeRootTopEdge}
                   hostOf={hostOf}
                   renderRoot={() => (shown ? waveRoot(renderRoot(rootApi(shown))) : null)}
                   renderPage={(pageKey, index) =>
@@ -1160,6 +1194,7 @@ function PageShotNativeStack({
   floatingRoot,
   toolbarActions,
   scrollEdgeEffect,
+  rootTopScrollEdge,
   hostOf: layerHostOf,
   renderRoot,
   renderPage,
@@ -1184,7 +1219,8 @@ function PageShotNativeStack({
   /** 关闭 / 返回已移入宿主侧边工具栏 · 系统栏不再绘制。 */
   toolbarActions: boolean;
   scrollEdgeEffect: EgNavBarScrollEdgeEffect | undefined;
-  /** 层级宿主（上报滚动区是否在顶部）· 本栈补上 scroll edge 切换。 */
+  /** iOS 26+ 根页顶缘 scroll edge（静止 hidden · 滚入 soft，含收顶延迟）。 */
+  rootTopScrollEdge: EgNavBarScrollEdgeEffect;
   hostOf: (index: number, settled?: boolean) => EgNavBarScrollEdgeHost;
   renderRoot: () => ReactNode;
   renderPage: (pageKey: string, index: number) => ReactNode;
@@ -1251,15 +1287,15 @@ function PageShotNativeStack({
       ),
     };
   };
-  const barScrollEdge = scrollEdgeEffect ?? 'hidden';
   const edgesOf = (pageKey: string | null) =>
     pageKey !== null
       ? egNavBarNativeScrollEdgeEffects('hidden')
-      : ({ top: barScrollEdge, bottom: 'hidden', left: 'hidden', right: 'hidden' } as const);
-  const hostOf = (index: number, settled: boolean): EgNavBarScrollEdgeHost => ({
-    ...layerHostOf(index, settled),
-    setEdge: () => {},
-  });
+      : ({
+          top: rootTopScrollEdge,
+          bottom: 'hidden',
+          left: 'hidden',
+          right: 'hidden',
+        } as const);
 
   const useFloatingRoot = floatingRoot || !titleOf(null)?.trim();
   const pushedScreens = (
@@ -1276,7 +1312,7 @@ function PageShotNativeStack({
           onDismissed={(event) => onDismissed(event.nativeEvent.dismissCount)}
           headerConfig={header(pageKey)}
         >
-          <EgNavBarScrollEdgeContext.Provider value={hostOf(index, true)}>
+          <EgNavBarScrollEdgeContext.Provider value={layerHostOf(index, true)}>
             {renderPage(pageKey, index)}
           </EgNavBarScrollEdgeContext.Provider>
         </ScreenStackItem>
@@ -1288,7 +1324,7 @@ function PageShotNativeStack({
     return (
       <View style={styles.fill}>
         <View style={[styles.fill, { backgroundColor: rootBackground }]}>
-          <EgNavBarScrollEdgeContext.Provider value={hostOf(-1, rootSettled)}>
+          <EgNavBarScrollEdgeContext.Provider value={layerHostOf(PAGE_SHOT_ROOT_SCROLL_HOST_INDEX, rootSettled)}>
             {renderRoot()}
           </EgNavBarScrollEdgeContext.Provider>
         </View>
@@ -1318,7 +1354,9 @@ function PageShotNativeStack({
           }}
           headerConfig={header(null)}
         >
-          <EgNavBarScrollEdgeContext.Provider value={hostOf(-1, rootSettled)}>{renderRoot()}</EgNavBarScrollEdgeContext.Provider>
+          <EgNavBarScrollEdgeContext.Provider value={layerHostOf(PAGE_SHOT_ROOT_SCROLL_HOST_INDEX, rootSettled)}>
+            {renderRoot()}
+          </EgNavBarScrollEdgeContext.Provider>
         </ScreenStackItem>
         {pushedScreens}
       </ScreenStack>

@@ -65,7 +65,7 @@
       "stroke-xs": "0.2px",
       "stroke-sm": "var(--scale-0125)",
       "stroke-md": "var(--scale-025)",
-      "stroke-lg": "1.7px",
+      "stroke-lg": "1.9px",
       "stroke-xl": "var(--scale-05)",
       "blur-xs": "var(--scale-0)",
       "blur-sm": "var(--scale-2)",
@@ -882,7 +882,7 @@
         "file": "semantic.css",
         "startLine": 45,
         "endLine": 45,
-        "snippet": "  --stroke-lg: 1.7px;             /* 1.7px */"
+        "snippet": "  --stroke-lg: 1.9px;             /* 1.9px */"
       },
       "stroke-xl": {
         "file": "semantic.css",

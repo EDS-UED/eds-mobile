@@ -20,6 +20,10 @@ export type UseShowcaseStackNavOptions = {
   showRight?: boolean;
   /** 与 Tab 首页同构 — 内容区 display 大标题，栏内标题随滚动 `scrollEdgeActive` 显隐。 */
   inlineLargeTitle?: boolean;
+  /** 显式 `false` 时栏内不显示标题（如 EgVerify 全屏页）。 */
+  showNavTitle?: boolean;
+  /** 覆盖默认返回箭头（如 `egVerifyDismissNavAction`）。 */
+  leftNavAction?: EgNavBarAction;
 };
 
 /**
@@ -41,7 +45,20 @@ export function useShowcaseStackNav(title: string, navExtras?: UseShowcaseStackN
   const showRight = navExtras?.showRight ?? false;
   const right = navExtras?.right;
   const inlineLargeTitle = navExtras?.inlineLargeTitle ?? false;
-  const showNavTitle = inlineLargeTitle ? scrollEdgeActive : true;
+  const leftNavAction =
+    navExtras?.leftNavAction ??
+    ({
+      kind: 'icon',
+      icon: 'eds-arrow-left-ios',
+      accessibilityLabel: '返回',
+      onPress: () => navigation.goBack(),
+    } satisfies EgNavBarAction);
+  const showNavTitle =
+    navExtras?.showNavTitle === false
+      ? false
+      : inlineLargeTitle
+        ? scrollEdgeActive
+        : navExtras?.showNavTitle ?? true;
   const pageBackground = showcasePageBackgroundColor(colors);
 
   const stackScreenOptions = useMemo(() => {
@@ -56,12 +73,7 @@ export function useShowcaseStackNav(title: string, navExtras?: UseShowcaseStackN
           scrollEdgeActive,
           deferScrollEdgeToScrollHandler: false,
           mode: colorTheme,
-          left: {
-            kind: 'icon',
-            icon: 'eds-arrow-left-ios',
-            accessibilityLabel: '返回',
-            onPress: () => navigation.goBack(),
-          },
+          left: leftNavAction,
           right,
         }),
         contentStyle: { backgroundColor: pageBackground },
@@ -76,6 +88,7 @@ export function useShowcaseStackNav(title: string, navExtras?: UseShowcaseStackN
     colorTheme,
     inlineLargeTitle,
     native,
+    leftNavAction,
     navigation,
     pageBackground,
     right,
@@ -96,10 +109,21 @@ export function useShowcaseStackNav(title: string, navExtras?: UseShowcaseStackN
           showLeft
           showRight={showRight}
           right={right}
+          leftNavAction={leftNavAction}
           onBack={() => navigation.goBack()}
         />
       ),
-    [colorTheme, native, navigation, right, scrollOffset, showNavTitle, showRight, title],
+    [
+      colorTheme,
+      leftNavAction,
+      native,
+      navigation,
+      right,
+      scrollOffset,
+      showNavTitle,
+      showRight,
+      title,
+    ],
   );
 
   const rnScrollPaddingTop = native ? 0 : egNavBarScrollContentReserve(insets.top);

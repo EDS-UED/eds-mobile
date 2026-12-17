@@ -23,7 +23,7 @@ export function showcaseVerifyDemoScreenOptions(mode: ThemeMode) {
   });
 
   return (args: VerifyDemoStackArgs) => ({
-    ...showcaseStackRouteOptions('验证'),
+    ...showcaseStackRouteOptions(''),
     ...pageFactory({
       navigation: args.navigation,
       route: { key: args.route.key ?? args.route.name ?? 'verify-demo' },

@@ -2,12 +2,15 @@ import {
   EgPage,
   EgVerify,
   egNavBarScrollContentReserve,
+  egVerifyDismissNavAction,
+  egVerifyPageContentTopInset,
   getEgVerifyTypePreset,
   shouldUseEgPageNativeStack,
   type ThemeMode,
 } from '@eds/mobile-components';
-import { Stack, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { Stack, useLocalSearchParams, useNavigation } from 'expo-router';
+import { useMemo } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { parseVerifyDemoParams } from '@/data/components/verifyDemoParams';
@@ -15,15 +18,21 @@ import { useShowcaseStackNav } from '@/hooks/useShowcaseStackNav';
 import { ShowcaseNavBlurBackdrop } from '@/navigation/ShowcaseNavBlurBackdrop';
 import { ShowcaseStackScreen } from '@/views/shared/ShowcaseStackScreen';
 
-/** EgVerify 全屏演示 — EgPage 内容区 + motion-page 上下入栈。 */
+/** EgVerify 全屏演示 — 栏关闭 · 无栏标题 · 内容顶 12% · 主操作贴底。 */
 export function ShowcaseVerifyDemoView() {
   const params = useLocalSearchParams<Record<string, string | undefined>>();
   const demo = parseVerifyDemoParams(params);
   const mode = demo.mode as ThemeMode;
   const preset = getEgVerifyTypePreset(demo.type);
-  const title = preset.title;
+  const navigation = useNavigation();
+  const { height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const nativeStack = shouldUseEgPageNativeStack();
+  const contentTopInset = egVerifyPageContentTopInset(windowHeight);
+  const dismissNav = useMemo(
+    () => egVerifyDismissNavAction(() => navigation.goBack()),
+    [navigation],
+  );
   const {
     onScroll,
     scrollEventThrottle,
@@ -31,8 +40,14 @@ export function ShowcaseVerifyDemoView() {
     nativeStackNav,
     rnNavBar,
     rnScrollPaddingTop,
-  } = useShowcaseStackNav(title);
+  } = useShowcaseStackNav('', {
+    showNavTitle: false,
+    leftNavAction: dismissNav,
+  });
   const scrollTopInset = nativeStack ? 0 : egNavBarScrollContentReserve(insets.top);
+  const pageContentMinHeight = nativeStackNav
+    ? windowHeight
+    : Math.max(0, windowHeight - rnScrollPaddingTop);
 
   return (
     <ShowcaseStackScreen>
@@ -47,15 +62,17 @@ export function ShowcaseVerifyDemoView() {
           nativeScrollEdge={false}
           onScroll={onScroll}
           scrollEventThrottle={scrollEventThrottle}
-          style={styles.pageRoot}
-          contentContainerStyle={
-            nativeStackNav
-              ? styles.pageContentNative
-              : [styles.pageContent, { paddingTop: rnScrollPaddingTop }]
-          }
+          contentPaddingHorizontal={0}
+          contentPaddingTop={0}
+          contentPaddingBottom={0}
           keyboardShouldPersistTaps="handled"
+          style={styles.pageRoot}
+          contentContainerStyle={[
+            styles.pageContent,
+            { minHeight: pageContentMinHeight },
+          ]}
         >
-          <View style={styles.verifyStage}>
+          <View style={[styles.verifyStage, { paddingTop: contentTopInset }]}>
             <EgVerify
               key={`${demo.type}-${demo.state}`}
               type={demo.type}
@@ -64,7 +81,9 @@ export function ShowcaseVerifyDemoView() {
               verification={demo.verification}
               passwordErrorText={demo.passwordErrorText}
               countdownSeconds={demo.countdownSeconds}
+              title={preset.title}
               mode={mode}
+              layout="page"
             />
           </View>
         </EgPage>
@@ -79,17 +98,12 @@ const styles = StyleSheet.create({
   },
   pageContent: {
     flexGrow: 1,
-    alignItems: 'center',
-  },
-  pageContentNative: {
-    flexGrow: 1,
-    alignItems: 'center',
-    justifyContent: 'flex-start',
+    alignItems: 'stretch',
   },
   verifyStage: {
+    flex: 1,
     width: '100%',
     maxWidth: 420,
-    alignItems: 'center',
-    paddingTop: 8,
+    alignSelf: 'center',
   },
 });

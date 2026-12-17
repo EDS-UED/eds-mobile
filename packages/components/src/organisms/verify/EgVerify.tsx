@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EgLink } from '../../molecules/button/link/EgLink.js';
 import { EgComboActionButton } from '../../molecules/button/combo-action-button/EgComboActionButton.js';
@@ -43,11 +44,13 @@ export function EgVerify({
   onSwitch,
   onRetry,
   mode = 'light',
+  layout = 'page',
   testID = 'eg-verify',
   style,
 }: EgVerifyProps) {
   const preset = getEgVerifyTypePreset(type);
   const colors = getThemeColors(mode);
+  const insets = useSafeAreaInsets();
   const [innerValue, setInnerValue] = useState(defaultValue);
   const resolvedValue = value ?? innerValue;
   const resolvedTitle = title ?? preset.title;
@@ -60,6 +63,7 @@ export function EgVerify({
   const showForgot = showPassword && state !== 'success';
   const showPasswordError = showPassword && state === 'error';
   const confirmDisabled = state !== 'success';
+  const pageLayout = layout === 'page';
 
   const handleChangeText = (text: string) => {
     const next = showCode ? text.replace(/\D/g, '').slice(0, codeLength) : text;
@@ -69,32 +73,42 @@ export function EgVerify({
     onChangeText?.(next);
   };
 
-  return (
-    <View testID={testID} style={[styles.root, style]} accessibilityRole="none">
-      <EgVerifySymbolRing state={state} iconName={preset.symbolIcon} mode={mode} />
+  const footerPaddingBottom =
+    (mobileTheme.spacing['spacing-4'] as number) + (pageLayout ? insets.bottom : 0);
 
-      <EdsSansText
-        style={[
-          presetBodyLargeHeavy(),
-          styles.title,
-          { color: resolveColor(colors, 'text-base-primary') },
-        ]}
-        weight="700"
-      >
-        {resolvedTitle}
-      </EdsSansText>
+  const codeActions = showCode ? (
+    <EgBrandButton
+      figmaType="primary"
+      size="lg"
+      label={confirmLabel}
+      disabled={confirmDisabled}
+      onPress={() => onConfirm?.(resolvedValue)}
+      mode={mode}
+      style={pageLayout ? styles.footerAction : styles.codeConfirm}
+    />
+  ) : null;
 
-      <EdsSansText
-        style={[
-          presetBodyMediumStrong(),
-          styles.secondary,
-          { color: resolveColor(colors, 'text-base-secondary') },
-        ]}
-        weight="400"
-      >
-        {resolvedVerification}
-      </EdsSansText>
+  const passwordActions = showPassword ? (
+    <EgComboActionButton
+      layout="vertical"
+      style={pageLayout ? undefined : styles.comboActions}
+      primary={{
+        label: confirmLabel,
+        disabled: confirmDisabled || locked,
+        onPress: () => onConfirm?.(resolvedValue),
+        mode,
+      }}
+      secondary={{
+        label: cancelLabel,
+        disabled: locked,
+        onPress: onCancel,
+        mode,
+      }}
+    />
+  ) : null;
 
+  const inputBlock = (
+    <>
       {showCode ? (
         <View style={styles.codeBlock}>
           <EgInput
@@ -122,15 +136,7 @@ export function EgVerify({
               style={styles.retryLink}
             />
           ) : null}
-          <EgBrandButton
-            figmaType="primary"
-            size="lg"
-            label={confirmLabel}
-            disabled={confirmDisabled}
-            onPress={() => onConfirm?.(resolvedValue)}
-            mode={mode}
-            style={styles.codeConfirm}
-          />
+          {!pageLayout ? codeActions : null}
         </View>
       ) : null}
 
@@ -165,41 +171,102 @@ export function EgVerify({
               {passwordErrorText}
             </EdsSansText>
           ) : null}
-          <EgComboActionButton
-            layout="vertical"
-            style={styles.comboActions}
-            primary={{
-              label: confirmLabel,
-              disabled: confirmDisabled || locked,
-              onPress: () => onConfirm?.(resolvedValue),
-              mode,
-            }}
-            secondary={{
-              label: cancelLabel,
-              disabled: locked,
-              onPress: onCancel,
-              mode,
-            }}
-          />
+          {!pageLayout ? passwordActions : null}
         </View>
       ) : null}
+    </>
+  );
 
-      {showSwitchRow && state === 'idle' ? (
-        <EgLink
-          size="sm"
-          tone="brand"
-          label={resolvedSwitchLabel ?? '切换验证方式'}
-          onPress={onSwitch}
-          mode={mode}
-          style={styles.switchButton}
-        />
-      ) : null}
+  const switchRow =
+    showSwitchRow && state === 'idle' ? (
+      <EgLink
+        size="sm"
+        tone="brand"
+        label={resolvedSwitchLabel ?? '切换验证方式'}
+        onPress={onSwitch}
+        mode={mode}
+        style={pageLayout ? styles.switchButtonPage : styles.switchButton}
+      />
+    ) : null;
+
+  const header = (
+    <>
+      <EgVerifySymbolRing state={state} iconName={preset.symbolIcon} mode={mode} />
+      <EdsSansText
+        style={[
+          presetBodyLargeHeavy(),
+          styles.title,
+          { color: resolveColor(colors, 'text-base-primary') },
+        ]}
+        weight="700"
+      >
+        {resolvedTitle}
+      </EdsSansText>
+      <EdsSansText
+        style={[
+          presetBodyMediumStrong(),
+          styles.secondary,
+          { color: resolveColor(colors, 'text-base-secondary') },
+        ]}
+        weight="400"
+      >
+        {resolvedVerification}
+      </EdsSansText>
+    </>
+  );
+
+  if (pageLayout) {
+    return (
+      <View
+        testID={testID}
+        style={[
+          styles.rootPage,
+          { paddingBottom: footerPaddingBottom },
+          style,
+        ]}
+        accessibilityRole="none"
+      >
+        <View style={styles.bodyPage}>
+          {header}
+          {inputBlock}
+          {switchRow}
+        </View>
+        <View style={styles.footerPage}>
+          {codeActions}
+          {passwordActions}
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View testID={testID} style={[styles.rootEmbedded, style]} accessibilityRole="none">
+      {header}
+      {inputBlock}
+      {switchRow}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
+  rootPage: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 360,
+    alignSelf: 'center',
+    paddingHorizontal: mobileTheme.spacing['spacing-6'] as number,
+  },
+  bodyPage: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+  },
+  footerPage: {
+    width: '100%',
+    alignSelf: 'stretch',
+    gap: mobileTheme.spacing['spacing-2'] as number,
+  },
+  rootEmbedded: {
     alignItems: 'center',
     width: '100%',
     maxWidth: 360,
@@ -241,7 +308,7 @@ const styles = StyleSheet.create({
   },
   errorLine: {
     fontSize: mobileTheme.typography.base['size-body-small'] as number,
-    lineHeight: mobileTheme.typography.base['line-body-small'] as number,
+    lineHeight: mobileTheme.typography.base['line-height-body-small'] as number,
   },
   comboActions: {
     marginTop: mobileTheme.spacing['spacing-4'] as number,
@@ -250,8 +317,15 @@ const styles = StyleSheet.create({
     marginTop: mobileTheme.spacing['spacing-4'] as number,
     alignSelf: 'center',
   },
+  switchButtonPage: {
+    marginTop: mobileTheme.spacing['spacing-4'] as number,
+    alignSelf: 'center',
+  },
   codeConfirm: {
     marginTop: mobileTheme.spacing['spacing-4'] as number,
+    alignSelf: 'stretch',
+  },
+  footerAction: {
     alignSelf: 'stretch',
   },
 });

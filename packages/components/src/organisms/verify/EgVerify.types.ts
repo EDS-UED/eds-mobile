@@ -39,6 +39,11 @@ export type EgVerifyProps = {
   onSwitch?: () => void;
   onRetry?: () => void;
   mode?: ThemeMode;
+  /**
+   * `page` — 全屏页：主操作贴底；`embedded` — 详情内联预览（按钮跟在输入区后）。
+   * @default 'page'
+   */
+  layout?: 'page' | 'embedded';
   testID?: string;
   style?: ViewStyle;
 };

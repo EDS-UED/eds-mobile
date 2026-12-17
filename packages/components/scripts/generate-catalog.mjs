@@ -696,6 +696,9 @@ export {
   EgVerifySymbolRing,
   getEgVerifyTypePreset,
   EG_VERIFY_TYPE_PRESETS,
+  EG_VERIFY_PAGE_CONTENT_TOP_RATIO,
+  egVerifyDismissNavAction,
+  egVerifyPageContentTopInset,
 } from './organisms/verify';
 export type {
   EgVerifyProps,

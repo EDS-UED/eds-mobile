@@ -61,9 +61,12 @@ const SheetsLongContent = memo(function SheetsLongContent({ mode }: { mode: Them
   );
 });
 
+/** 下级页长文段数 · 与根 Sheet `long` 同量级，便于测滚动溢出与底栏占位。 */
+const SUB_SHEET_OVERFLOW_PARAGRAPHS = LONG_PARAGRAPH_COUNT;
+
 const SHEETS_SUB_PAGES = [
   { key: 'network', title: '选择网络', paragraphs: 2 },
-  { key: 'address', title: '地址簿', paragraphs: 5 },
+  { key: 'address', title: '地址簿', paragraphs: SUB_SHEET_OVERFLOW_PARAGRAPHS },
   { key: 'fee', title: '手续费说明', paragraphs: 1 },
 ] as const;
 
@@ -159,7 +162,15 @@ export function ShowcaseSheetsPreview(props: ShowcaseSheetsPreviewProps) {
         onDismiss={() => setPage(null)}
         mode={mode}
         title={subPage?.title}
+        showTitle={sheetProps.showTitle}
+        showRight={sheetProps.showRight}
+        detents={sheetProps.detents}
+        initialDetent={sheetProps.initialDetent}
+        dismissible={sheetProps.dismissible}
         scrollEdgeEffect={sheetProps.scrollEdgeEffect}
+        showDragIndicator={sheetProps.showDragIndicator}
+        showActions={sheetProps.showActions}
+        actionsBlankCompensation={sheetProps.actionsBlankCompensation}
         flushToEdges={sheetProps.flushToEdges}
       >
         {subPage ? (

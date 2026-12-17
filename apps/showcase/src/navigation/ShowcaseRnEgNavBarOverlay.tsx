@@ -22,6 +22,7 @@ type ShowcaseRnEgNavBarOverlayProps = {
   /** 仅显式联调 — 默认 iOS 26+ 走系统栏 hidden/soft，勿在 showcase 内页默认开启。 */
   forceRnOnIos26?: boolean;
   onBack?: () => void;
+  leftNavAction?: EgNavBarAction;
 };
 
 /**
@@ -42,7 +43,19 @@ export function ShowcaseRnEgNavBarOverlay({
   scrollEdgeEffect,
   forceRnOnIos26 = false,
   onBack,
+  leftNavAction,
 }: ShowcaseRnEgNavBarOverlayProps) {
+  const left =
+    leftNavAction ??
+    (showLeft && onBack
+      ? {
+          kind: 'icon' as const,
+          icon: 'eds-arrow-left-ios',
+          accessibilityLabel: '返回',
+          onPress: onBack,
+        }
+      : undefined);
+
   return (
     <EgNavBar
       title={title}
@@ -56,16 +69,7 @@ export function ShowcaseRnEgNavBarOverlay({
       showTitle={showTitle}
       background="auto"
       scrollOffset={scrollOffset}
-      left={
-        showLeft && onBack
-          ? {
-              kind: 'icon',
-              icon: 'eds-arrow-left-ios',
-              accessibilityLabel: '返回',
-              onPress: onBack,
-            }
-          : undefined
-      }
+      left={left}
       right={right}
     />
   );

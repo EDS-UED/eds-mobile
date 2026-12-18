@@ -1,4 +1,11 @@
-import { EgGlass, type EgGlassProps, type GlassBoxClassName } from '@eds/mobile-components';
+import {
+  EgGlass,
+  type EgGlassBlurTier,
+  type EgGlassFaceTier,
+  type EgGlassProps,
+  type EgGlassShadowTier,
+  type GlassBoxClassName,
+} from '@eds/mobile-components';
 import { StyleSheet, View } from 'react-native';
 
 import type { ShowcaseColorMap } from '@/hooks/useShowcaseColors';
@@ -16,12 +23,24 @@ type GlassBoxEffectPreviewProps = {
   className: GlassBoxClassName;
   mode: EffectPreviewThemeMode;
   colors: ShowcaseColorMap;
+  glassFace?: EgGlassFaceTier;
+  glassShadow?: EgGlassShadowTier;
+  glassBlur?: EgGlassBlurTier;
 };
 
-export function GlassBoxEffectPreview({ className, mode, colors }: GlassBoxEffectPreviewProps) {
+export function GlassBoxEffectPreview({
+  className,
+  mode,
+  colors,
+  glassFace,
+  glassShadow,
+  glassBlur,
+}: GlassBoxEffectPreviewProps) {
+  const tiers =
+    className === 'glass-box' ? { glassFace, glassShadow, glassBlur } : undefined;
   const previewSize = glassBoxPreviewSizePx();
-  const shadowBleed = glassBoxPreviewShadowBleed(className, mode);
-  const composition = resolveGlassBoxPreviewComposition(className, mode);
+  const shadowBleed = glassBoxPreviewShadowBleed(className, mode, tiers);
+  const composition = resolveGlassBoxPreviewComposition(className, mode, tiers);
   const radiusStyle = glassBoxPreviewRadiusStyle(className, composition.borderRadius);
   const orb = <GlassBoxPreviewBackdropGradient colors={colors} />;
 
@@ -38,6 +57,9 @@ export function GlassBoxEffectPreview({ className, mode, colors }: GlassBoxEffec
         <EgGlass
           box={className}
           mode={mode}
+          glassFace={className === 'glass-box' ? glassFace : undefined}
+          glassShadow={className === 'glass-box' ? glassShadow : undefined}
+          glassBlur={className === 'glass-box' ? glassBlur : undefined}
           style={glassStyle}
           previewBackdrop={orb}
           maskModuleDivider={className === 'glass-mask-box'}

@@ -665,7 +665,6 @@ Mobile 语义层：`--tag-mobileColor-*` = `color(var(--eds-tag-mobileColor-*) /
 | `.glass-button-box` | `effect-overlay-deep` fill + outer ring `glass-stroke` + side `glass-edge` + drop shadow |
 | `.glass-menu-box` | overlay subtle→shallow + shallow shadow |
 | `.glass-tabbar-box` | overlay subtle→shallow + ring `glass-stroke` + side `glass-edge` + deep shadow |
-| `.glass-tabbar-bg` | overlay subtle→deep（70%） |
 | `.glass-mask-box` | overlay subtle→shallow + blur；底边 RN `EgDivider` module |
 
 RN：`mobileTheme.glass.boxes` · `resolveGlassBoxComposition`。

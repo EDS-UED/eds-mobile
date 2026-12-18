@@ -685,7 +685,6 @@ Effect 色：`--effect-box`、`--effect-sheets-background-{shallow,deep}`、`--e
 | `.glass-button-box` | `effect-overlay-deep` 填充 + 外环 `stroke-sm` / `glass-stroke` + 侧边 `glass-edge` + 投影 `glass-button-shadow`（EDS Figma Liquid Glass – Regular – Small · iOS 27） |
 | `.glass-menu-box` | overlay subtle→shallow + `eds-shadow-box-shallow` |
 | `.glass-tabbar-box` | overlay subtle→shallow + 外环 `glass-stroke` + 侧边 `glass-edge` + 底内高光 `glass-highlight` + `eds-shadow-box-deep` |
-| `.glass-tabbar-bg` | overlay subtle→deep（70%） |
 | `.glass-mask-box` | 无圆角/描边；overlay subtle→shallow + blur；底部分割 RN 用 `EgDivider` module（非 box-shadow） |
 
 RN：`mobileTheme.glass.boxes[className].{light|dark}` 解析为 **layers + shadows + backdropBlur + viewStyle**；组件侧 `resolveGlassBoxComposition`（`@eds/mobile-components` → `atoms/glass`）。

@@ -13,7 +13,7 @@ import {
   resolvePopoverPanelMins,
 } from '../_shared/popoverShape.js';
 import { resolveEgPopoversPlacement } from '../_shared/resolveEgPopoversPlacement.js';
-import { EG_POPOVERS_MENU_BOX, EG_POPOVERS_RADIUS, EG_POPOVERS_SLOT_PADDING } from './egPopoversMetrics.js';
+import { EG_POPOVERS_GLASS, EG_POPOVERS_RADIUS, EG_POPOVERS_SLOT_PADDING } from './egPopoversMetrics.js';
 import {
   EgPopoversShellLayers,
   EgPopoversSoftShadow,
@@ -41,7 +41,15 @@ export function EgPopovers({
 }: EgPopoversProps & Pick<ViewProps, 'style'>) {
   const content = slot ?? children;
   const mins = resolvePopoverPanelMins(size);
-  const composition = useMemo(() => resolveGlassBoxComposition(EG_POPOVERS_MENU_BOX, mode), [mode]);
+  const composition = useMemo(
+    () =>
+      resolveGlassBoxComposition(EG_POPOVERS_GLASS.box, mode, {
+        glassFace: EG_POPOVERS_GLASS.glassFace,
+        glassShadow: EG_POPOVERS_GLASS.glassShadow,
+        glassBlur: EG_POPOVERS_GLASS.glassBlur,
+      }),
+    [mode],
+  );
   const cornerRadius = EG_POPOVERS_RADIUS;
   const { side, align } = resolveEgPopoversPlacement(edge);
   const MaskedView = useMemo(() => getMaskedView(), []);

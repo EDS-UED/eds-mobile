@@ -17,8 +17,6 @@ const showcasePreviewLoaders: Record<string, ShowcasePreviewLoader> = {
     require('@/views/components/glass/ShowcaseGlassPreviews').ShowcaseGlassControlShellPreview,
   EgTabBar: () => require('@/views/components/glass/ShowcaseTabBarPreview').ShowcaseTabBarPreview,
   EgCregisTabBar: () => require('@/views/components/glass/ShowcaseCregisTabBarPreview').ShowcaseCregisTabBarPreview,
-  EgTabBarGlassBg: () =>
-    require('@/views/components/glass/ShowcaseTabBarGlassBgPreview').ShowcaseTabBarGlassBgPreview,
   EgGlassCapsule: () => require('@/views/components/glass/ShowcaseGlassButtonPreview').ShowcaseGlassButtonPreview,
   EgSymbolAction: () => require('@/views/components/ShowcaseSymbolActionPreview').ShowcaseSymbolActionPreview,
   EgMessage: () => require('@/views/components/ShowcaseMessagePreview').ShowcaseMessagePreview,

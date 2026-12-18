@@ -10,7 +10,11 @@ import {
   generateMobileMotionRuntime,
 } from './motion-build.mjs';
 import { resolveMotionTimingMs } from './motion-ladder.mjs';
-import { buildGlassBoxCompositions, isAnnotatedBoxShadow } from './resolve-effect-glass-box.mjs';
+import {
+  appendGlassBoxTierCssToLines,
+  buildGlassBoxCompositions,
+  isAnnotatedBoxShadow,
+} from './resolve-effect-glass-box.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(__dirname, '..');
@@ -953,6 +957,7 @@ function writeEffectThemeSemanticCssFile(
   semanticSpec,
   baseSpec,
   headerLines = [],
+  glassBoxTierCtx = null,
 ) {
   const lines = [
     '/**',
@@ -986,6 +991,10 @@ function writeEffectThemeSemanticCssFile(
 
   appendShadowStackUtilityClasses(lines, themeName, baseSpec);
   appendGlassStackUtilityClasses(lines, themeName, baseSpec);
+
+  if (glassBoxTierCtx) {
+    appendGlassBoxTierCssToLines(lines, themeName, glassBoxTierCtx);
+  }
 
   mkdirSync(dirname(destination), { recursive: true });
   writeFileSync(destination, lines.join('\n'));
@@ -1651,6 +1660,20 @@ function buildTypographySystem() {
 function buildEffectSystem() {
   const baseSpec = loadJson('effect/base.json');
   const semanticSpec = loadJson('effect/semantic.json');
+  const glassBoxTiersSpec = loadJson('effect/glass-box-tiers.json');
+  const glassBoxChrome =
+    semanticSpec.groups
+      ?.flatMap((group) => group.styles ?? [])
+      .find((style) => style.className === 'glass-box')?.properties?.['box-shadow'] ?? '';
+  const glassBoxTierCtx = {
+    glassBoxTiersSpec,
+    chromeBoxShadow: glassBoxChrome,
+    effectBaseSpec: baseSpec,
+    scaleSemanticSpec: loadJson('scale/semantic.json'),
+    scaleBaseSpec: loadJson('scale/base.json'),
+    colorBaseSpec: loadJson('color/base.json'),
+    colorSemanticSpec: loadJson('color/semantic.json'),
+  };
 
   for (const themeName of ['light', 'dark']) {
     const selector = effectThemeSelector(themeName);
@@ -1669,7 +1692,9 @@ function buildEffectSystem() {
       [
         ` * Effect System — semantic classes (${themeName}).`,
         ' * Source: spec/effect/semantic.json, spec/effect/base.json (shadow stacks)',
+        ' * Glass Box tiers: spec/effect/glass-box-tiers.json',
       ],
+      glassBoxTierCtx,
     );
 
     writeImportAggregator(
@@ -2016,6 +2041,7 @@ function buildJsonExport() {
     glassBoxCompositions: buildGlassBoxCompositions({
       effectSemanticSpec,
       effectBaseSpec,
+      glassBoxTiersSpec: loadJson('effect/glass-box-tiers.json'),
       scaleSemanticSpec: loadJson('scale/semantic.json'),
       scaleBaseSpec: loadJson('scale/base.json'),
       colorBaseSpec: loadJson('color/base.json'),

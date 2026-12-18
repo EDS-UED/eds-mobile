@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { EgGlass } from '../../atoms/glass/EgGlass.js';
+import { EG_GLASS_BOX_PANEL } from '../../atoms/glass/egGlassBoxPresets.js';
 import { EgSymbol } from '../../atoms/_shared/symbol/EgSymbol.js';
 import { egButtonGlassIconMinSize } from '../../molecules/button/button-glass/_shared/resolveEgGlassCapsuleShellStyle.js';
 import { renderTabBarItemSymbol } from '../../organisms/tab-bar/_shared/renderTabBarItemSymbol.js';
@@ -37,7 +38,7 @@ export function EgSplitPageRailTabBar({
   const list = items.length > 0 ? items : DEFAULT_TAB_BAR_ITEMS;
 
   return (
-    <EgGlass box="glass-tabbar-box" mode={mode} style={styles.glass} testID={testID}>
+    <EgGlass {...EG_GLASS_BOX_PANEL} mode={mode} style={styles.glass} testID={testID}>
       <View style={styles.track} accessibilityRole="tablist" accessibilityLabel="TabBar">
         {list.map((item, index) => {
           const selected = index === selectedIndex;

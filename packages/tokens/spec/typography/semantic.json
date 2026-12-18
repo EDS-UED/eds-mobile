@@ -30,7 +30,7 @@
       "comment": "Title",
       "tokens": [
         { "name": "eds-title-size", "value": "var(--size-title)" },
-        { "name": "eds-title-weight", "value": "var(--weight-bold)" },
+        { "name": "eds-title-weight", "value": "var(--weight-semibold)" },
         { "name": "eds-title-line-height", "value": "var(--line-height-title)" }
       ]
     },

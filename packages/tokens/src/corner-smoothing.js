@@ -96,10 +96,8 @@ function parseRadii(style) {
 
 function isEffectBoxRoot(element) {
   return (
-    element.classList.contains('glass-button-box') ||
-    element.classList.contains('glass-menu-box') ||
+    element.classList.contains('glass-box') ||
     element.classList.contains('glass-sheets-box') ||
-    element.classList.contains('glass-tabbar-box') ||
     element.classList.contains('glass-mask-box') ||
     element.classList.contains('glass-gray-box')
   );

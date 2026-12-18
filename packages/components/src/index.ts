@@ -156,7 +156,6 @@ export type {
   EgTabBarNavBindItem,
 } from './organisms/tab-bar/tab-bar';
 export { EgTabBarItem } from './organisms/tab-bar/tab-bar-item';
-export { EgTabBarGlassBg } from './organisms/tab-bar/tab-bar-glass-bg';
 export {
   EgCregisTabBar,
   EgCregisTabBarNativeLayout,
@@ -200,7 +199,7 @@ export type {
   EgNavBarNativeStackScreenOptionsInput,
 } from './organisms/tab-bar/nav-bar';
 export { EgNotesPopover } from './molecules/popovers/notes-popover';
-export { EgPopovers, EG_POPOVERS_MENU_BOX, EG_POPOVERS_SLOT_PADDING } from './molecules/popovers/popovers';
+export { EgPopovers, EG_POPOVERS_GLASS, EG_POPOVERS_RADIUS, EG_POPOVERS_SLOT_PADDING } from './molecules/popovers/popovers';
 export type { EgPopoversEdge, EgPopoversProps } from './molecules/popovers/popovers';
 export { EgMode } from './templates/index/mode';
 export { EgIndexTitle } from './templates/index/index-title';
@@ -396,6 +395,8 @@ export {
   EgDataListReddot,
   EgDataListMessage,
   EgDataListAmount,
+  EgDataListAmountSlot,
+  EG_DATA_LIST_AMOUNT_TEXT_GAP,
   EgDataListRow,
   EgDataListSubText,
   egDataListPrimaryTextStyle,
@@ -422,6 +423,7 @@ export type {
   EgDataListReddotProps,
   EgDataListMessageProps,
   EgDataListAmountProps,
+  EgDataListAmountSlotProps,
   EgDataListRowProps,
   EgDataListRowLayout,
   EgDataListSubTextProps,
@@ -487,6 +489,10 @@ export {
   resolveGlassBoxComposition,
   glassBoxViewStyle,
   glassBoxNativeBlurIntensity,
+  EG_GLASS_BOX,
+  EG_GLASS_BOX_CAPSULE,
+  EG_GLASS_BOX_PANEL,
+  EG_GLASS_SHEETS_BOX,
 } from './atoms/glass/index.js';
 export type {
   EgGlassProps,
@@ -505,6 +511,10 @@ export type {
   GlassBoxComposition,
   GlassBoxLayer,
   GlassBoxShadowLayer,
+  EgGlassShadowTier,
+  EgGlassFaceTier,
+  EgGlassBlurTier,
+  EgGlassBoxPreset,
 } from './atoms/glass/index.js';
 export { figmaComponentCatalog, figmaComponentCount } from './catalog/figmaCatalog';
 export type { FigmaComponentEntry } from './catalog/figmaCatalog';

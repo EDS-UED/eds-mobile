@@ -4,24 +4,12 @@
       "comment": "材质容器",
       "tokens": [
         {
-          "name": "glass-button-box",
-          "title": "玻璃按钮容器（Button Box）"
+          "name": "glass-box",
+          "title": "玻璃容器（Glass Box）"
         },
         {
           "name": "glass-sheets-box",
           "title": "Sheets 容器（Sheets Box）"
-        },
-        {
-          "name": "glass-menu-box",
-          "title": "菜单容器（Menu Box）"
-        },
-        {
-          "name": "glass-tabbar-box",
-          "title": "TabBar 容器（TabBar Box）"
-        },
-        {
-          "name": "glass-tabbar-bg",
-          "title": "TabBar 底衬（Glass BG）"
         },
         {
           "name": "glass-mask-box",

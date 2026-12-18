@@ -66,7 +66,7 @@ function distMarker(packageDir, packageName) {
 function tokensThemeHasGlassBoxes(themePath) {
   try {
     const text = readFileSync(themePath, 'utf8');
-    return text.includes('"glass-button-box"') && text.includes('"boxes"');
+    return text.includes('"glass-box"') && text.includes('"boxes"');
   } catch {
     return false;
   }

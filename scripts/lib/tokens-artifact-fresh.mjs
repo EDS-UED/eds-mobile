@@ -49,7 +49,7 @@ export function isTokensDistFresh() {
 
   try {
     const text = readFileSync(themeMarker, 'utf8');
-    if (!text.includes('"glass-button-box"') || !text.includes('"boxes"')) {
+    if (!text.includes('"glass-box"') || !text.includes('"boxes"')) {
       return false;
     }
   } catch {

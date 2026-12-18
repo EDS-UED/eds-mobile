@@ -1,11 +1,8 @@
 {
-  "$description": "Effect System semantic classes — Glass Box 场景（Figma Glass Box 组件集）。CSS class 与 mobileTheme.glass.boxes 一一对应；RN 消费 resolveGlassBoxComposition（组合层 fill + overlayGradient + shadows + backdropBlur）。",
+  "$description": "Effect System semantic classes — Glass Box 场景（Figma Glass Box 组件集）。`glass-box` + 档位（glass-box-tiers.json）；RN `resolveGlassBoxComposition(box, mode, { shadow, blur })`。",
   "scenarioKeys": {
-    "button": "glass-button-box",
-    "menu": "glass-menu-box",
+    "glass": "glass-box",
     "sheets": "glass-sheets-box",
-    "tabBar": "glass-tabbar-box",
-    "tabBarBg": "glass-tabbar-bg",
     "mask": "glass-mask-box",
     "gray": "glass-gray-box"
   },
@@ -14,16 +11,16 @@
       "comment": "材质容器",
       "styles": [
         {
-          "title": "玻璃按钮容器（Button Box）",
-          "className": "glass-button-box",
+          "title": "玻璃容器（Glass Box）",
+          "className": "glass-box",
           "properties": {
             "border-radius": "var(--radius-xl)",
-            "background": "var(--glass-face-button)",
-            "box-shadow": "0.75px 0 0 -0.25px var(--glass-edge), -0.75px 0 0 -0.25px var(--glass-edge), 0 -0.1px 0 0.4px var(--glass-stroke), 0 -0.5px 0 0 var(--glass-stroke-top), 0.4px 0 0.4px 0 var(--glass-edge-line) inset, -0.4px 0 0.4px 0 var(--glass-edge-line) inset, 0 0 0 var(--stroke-xs) var(--glass-rim) inset, 0 0.5px 0.7px 0 var(--glass-highlight-top) inset, 0 -0.5px 0.6px 0 var(--glass-highlight-bottom) inset, 0 1.5px 0 -0.5px var(--glass-specular) inset, 0 -1.5px 0 -0.5px var(--glass-specular-bottom) inset, 0 5px 8px -2.5px var(--glass-glow-top) inset, 0 -4px 6px -2.5px var(--glass-glow-bottom) inset, 0 10px 12px -4px var(--glass-shade) inset, 0 -10px 10px -4px var(--glass-shade-bottom) inset, 0 12px 24px 0 var(--glass-float), 0 1px 2px 0 var(--glass-lift-contact), 0 8px 16px 0 var(--glass-lift-ambient)",
-            "backdrop-filter": "var(--eds-blur-glass)",
-            "-webkit-backdrop-filter": "var(--eds-blur-glass)"
+            "background": "linear-gradient(0deg, var(--glass-face-subtle) 0%, var(--glass-face-shallow) 100%)",
+            "box-shadow": "0.75px 0 0 -0.25px var(--glass-edge), -0.75px 0 0 -0.25px var(--glass-edge), 0 0 0 var(--stroke-sm) var(--glass-stroke), 0 -0.5px 0 0 var(--glass-stroke-top), 0.4px 0 0.4px 0 var(--glass-edge-line) inset, -0.4px 0 0.4px 0 var(--glass-edge-line) inset, 0 0 0 var(--stroke-xs) var(--glass-rim) inset, 0 0.5px 0.7px 0 var(--glass-highlight-top) inset, 0 -0.5px 0.6px 0 var(--glass-highlight-bottom) inset, 0 1.5px 0 -0.5px var(--glass-specular) inset, 0 -1.5px 0 -0.5px var(--glass-specular-bottom) inset, 0 5px 8px -2.5px var(--glass-glow-top) inset, 0 -4px 6px -2.5px var(--glass-glow-bottom) inset, 0 10px 12px -4px var(--glass-shade) inset, 0 -10px 10px -4px var(--glass-shade-bottom) inset"
           },
-          "source": "EDS Figma Liquid Glass – Regular – Small（1478:30）· iOS 27 Regular 参数"
+          "usageNotes": [
+            "Liquid chrome 单体；室外投影组合 `glass-shadow-*` · 背衬模糊组合 `glass-blur-*`（见 glass-box-tiers.json）。"
+          ]
         },
         {
           "title": "Sheets 容器（Sheets Box）",
@@ -32,36 +29,7 @@
             "border-radius": "var(--radius-2xl)",
             "background": "var(--box-flotation)",
             "border": "var(--stroke-xs) solid var(--stroke-same-black-shallow)",
-            "box-shadow": "0 10px 12px -4px var(--glass-shade) inset, 0 -10px 10px -4px var(--glass-shade-bottom) inset, 0 12px 24px 0 var(--glass-float), var(--eds-shadow-box-shallow)"
-          }
-        },
-        {
-          "title": "菜单容器（Menu Box）",
-          "className": "glass-menu-box",
-          "properties": {
-            "border-radius": "var(--radius-xl)",
-            "background": "linear-gradient(0deg, var(--glass-face-subtle) 0%, var(--glass-face-shallow) 100%)",
-            "box-shadow": "0.75px 0 0 -0.25px var(--glass-edge), -0.75px 0 0 -0.25px var(--glass-edge), 0 0 0 var(--stroke-sm) var(--glass-stroke), 0 -0.5px 0 0 var(--glass-stroke-top), 0.4px 0 0.4px 0 var(--glass-edge-line) inset, -0.4px 0 0.4px 0 var(--glass-edge-line) inset, 0 0 0 var(--stroke-xs) var(--glass-rim) inset, 0 0.5px 0.7px 0 var(--glass-highlight-top) inset, 0 -0.5px 0.6px 0 var(--glass-highlight-bottom) inset, 0 1.5px 0 -0.5px var(--glass-specular) inset, 0 -1.5px 0 -0.5px var(--glass-specular-bottom) inset, 0 5px 8px -2.5px var(--glass-glow-top) inset, 0 -4px 6px -2.5px var(--glass-glow-bottom) inset, 0 10px 12px -4px var(--glass-shade) inset, 0 -10px 10px -4px var(--glass-shade-bottom) inset, 0 12px 24px 0 var(--glass-float), var(--eds-shadow-box-shallow)",
-            "backdrop-filter": "var(--eds-blur-glass)",
-            "-webkit-backdrop-filter": "var(--eds-blur-glass)"
-          }
-        },
-        {
-          "title": "TabBar 容器（TabBar Box）",
-          "className": "glass-tabbar-box",
-          "properties": {
-            "border-radius": "var(--radius-xl)",
-            "background": "linear-gradient(0deg, var(--glass-face-subtle) 0%, var(--glass-face-shallow) 100%)",
-            "box-shadow": "0.75px 0 0 -0.25px var(--glass-edge), -0.75px 0 0 -0.25px var(--glass-edge), 0 0 0 var(--stroke-sm) var(--glass-stroke), 0 -0.5px 0 0 var(--glass-stroke-top), 0.4px 0 0.4px 0 var(--glass-edge-line) inset, -0.4px 0 0.4px 0 var(--glass-edge-line) inset, 0 0 0 var(--stroke-xs) var(--glass-rim) inset, 0 0.5px 0.7px 0 var(--glass-highlight-top) inset, 0 -0.5px 0.6px 0 var(--glass-highlight-bottom) inset, 0 1.5px 0 -0.5px var(--glass-specular) inset, 0 -1.5px 0 -0.5px var(--glass-specular-bottom) inset, 0 5px 8px -2.5px var(--glass-glow-top) inset, 0 -4px 6px -2.5px var(--glass-glow-bottom) inset, 0 10px 12px -4px var(--glass-shade) inset, 0 -10px 10px -4px var(--glass-shade-bottom) inset, 0 12px 24px 0 var(--glass-float), var(--eds-shadow-box-deep)",
-            "backdrop-filter": "var(--eds-blur-glass)",
-            "-webkit-backdrop-filter": "var(--eds-blur-glass)"
-          }
-        },
-        {
-          "title": "TabBar 底衬（Glass BG）",
-          "className": "glass-tabbar-bg",
-          "properties": {
-            "background": "linear-gradient(0deg, var(--effect-overlay-subtle) 0%, var(--effect-overlay-deep) 70%)"
+            "box-shadow": "0 12px 24px 0 var(--glass-float), var(--eds-shadow-box-shallow)"
           }
         },
         {

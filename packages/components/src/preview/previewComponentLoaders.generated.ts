@@ -63,7 +63,6 @@ export const previewComponentLoaders: Record<string, PreviewLoader> = {
   EgReddot: () => require('../molecules/feedback/reddot/EgReddot.js').EgReddot,
   EgTabBar: () => require('../organisms/tab-bar/tab-bar/EgTabBar.js').EgTabBar,
   EgTabBarItem: () => require('../organisms/tab-bar/tab-bar-item/EgTabBarItem.js').EgTabBarItem,
-  EgTabBarGlassBg: () => require('../organisms/tab-bar/tab-bar-glass-bg/EgTabBarGlassBg.js').EgTabBarGlassBg,
   EgCregisTabBar: () => require('../organisms/tab-bar/cregis-tab-bar/EgCregisTabBar.js').EgCregisTabBar,
   EgUDunTabBar: () => require('../organisms/tab-bar/udun-tab-bar/EgUDunTabBar.js').EgUDunTabBar,
   EgNavBar: () => require('../organisms/tab-bar/nav-bar/EgNavBar.js').EgNavBar,

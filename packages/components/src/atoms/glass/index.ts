@@ -35,6 +35,7 @@ export { getSkiaModule, isSkiaGlassAvailable } from './nativeSkia.js';
 export { resolveGlassVariant, resolveGlassBorderRadius } from './resolveGlassSurfacePresets.js';
 export { shouldUseEgGlassNativeStack } from './resolveEgGlassStack.js';
 export {
+  EG_GLASS_BOX,
   resolveGlassBoxComposition,
   glassBoxViewStyle,
   glassBoxNativeBlurIntensity,
@@ -42,7 +43,16 @@ export {
   type GlassBoxComposition,
   type GlassBoxLayer,
   type GlassBoxShadowLayer,
+  type EgGlassShadowTier,
+  type EgGlassFaceTier,
+  type EgGlassBlurTier,
+  type ResolveGlassBoxOptions,
 } from './resolveGlassBox.js';
+export {
+  EG_GLASS_BOX_CAPSULE,
+  EG_GLASS_BOX_PANEL,
+  type EgGlassBoxPreset,
+} from './egGlassBoxPresets.js';
 export { GlassBoxEffectLayers } from './GlassBoxEffectLayers.js';
 export { getNativeLinearGradient } from './nativeLinearGradient.js';
 export { resolveGlassControlMetrics } from './resolveGlassControlMetrics.js';

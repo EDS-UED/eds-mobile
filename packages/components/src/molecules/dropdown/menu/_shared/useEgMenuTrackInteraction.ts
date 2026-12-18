@@ -168,7 +168,7 @@ export function useEgMenuTrackInteraction({
     };
     return Gesture.Pan()
       .enabled(!disabled)
-      .minDistance(0)
+      .minDistance(4)
       .onBegin((event) => {
         'worklet';
         if (stretch) {
@@ -181,7 +181,6 @@ export function useEgMenuTrackInteraction({
         beganOnItemRow.value = false;
         leftItemRowWhileTracking.value = false;
         leftMenuPanelWhileTracking.value = false;
-        markPanelContainment(event.absoluteX, event.absoluteY);
         const hit = hitTestMenuItemAtY(
           resolveHitY(event.absoluteY, event.y),
           layoutsShared.value,

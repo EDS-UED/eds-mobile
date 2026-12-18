@@ -10,6 +10,9 @@ import {
   defaultScrollEdgeCustomizeState,
   blurGlassCustomizeControls,
   scrollEdgeCustomizeControls,
+  readGlassBlurTier,
+  readGlassFaceTier,
+  readGlassShadowTier,
   resolveScrollEdgeStyle,
 } from '@/data/tokens/glassEffectCustomizeModel';
 import { SHOWCASE_SCROLL_EDGE_EG_SLUG } from '@/data/components/showcaseInfraCatalog';
@@ -660,7 +663,7 @@ function dataListBodyDoc(): RnDocConfig {
     componentTag: 'EgDataList',
     previewSlug: 'data-list-body',
     importCode: `// 父级 Scene 须有 spacing-5 水平 padding；列表区 DL-bleed
-import { EgDataList, EgDataListAmount, EgDataListMessage, EgDataListReddot, EgDataListRow } from '@eds/mobile-components';`,
+import { EgDataList, EgDataListAmount, EgDataListAmountSlot, EgDataListMessage, EgDataListReddot, EgDataListRow } from '@eds/mobile-components';`,
     customizeDefaults: { ...dataListCustomizeDefaults },
     customizeControls: dataListComponentCustomizeControls,
     customizeSlotCards: dataListSlotCustomizeCards,
@@ -2157,7 +2160,7 @@ function inputDoc(componentTag: string, previewSlug: string): RnDocConfig {
 }
 
 function egGlassShowcaseDoc(): RnDocConfig {
-  const defaultBox = 'glass-button-box';
+  const defaultBox = 'glass-box';
   const customizeDefaults = defaultBlurGlassCustomizeState(defaultBox);
   return {
     componentTag: 'EgGlass',
@@ -2170,7 +2173,25 @@ function egGlassShowcaseDoc(): RnDocConfig {
         name: 'box',
         type: 'GlassBoxClassName',
         defaultValue: JSON.stringify(defaultBox),
-        description: 'Effect Glass Box class（button / sheets / tabbar / gray …）',
+        description: 'Effect Glass Box（glass-box · sheets · mask · gray）；`glass-box` 可叠 glassFace / glassShadow / glassBlur',
+      },
+      {
+        name: 'glassFace',
+        type: 'EgGlassFaceTier',
+        defaultValue: "'gradient'",
+        description: '仅 glass-box — 表面：gradient 渐变 · fill 填充单色',
+      },
+      {
+        name: 'glassShadow',
+        type: 'EgGlassShadowTier',
+        defaultValue: "'deep'",
+        description: '仅 glass-box — 室外投影：none · shallow · deep（Sheets 仍用 `glass-sheets-box`）',
+      },
+      {
+        name: 'glassBlur',
+        type: 'EgGlassBlurTier',
+        defaultValue: "'shallow'",
+        description: '仅 glass-box — 背衬模糊：none 关 · shallow 开（`eds-blur-glass`）',
       },
       { name: 'mode', type: "'light' | 'dark'", defaultValue: "'light'", description: '外观' },
       { name: 'style', type: 'StyleProp<ViewStyle>', defaultValue: '—', description: '布局尺寸；材质由 box + mode 解析' },
@@ -2189,15 +2210,23 @@ function egGlassShowcaseDoc(): RnDocConfig {
           'iOS 26 以下遮罩浅用不了（expo-blur / expo-linear-gradient 原生模块未链接）时，`GlassMaskBackdrop` 自动改绘 `EgGlass box="glass-mask-box"`（遮罩深 · BlurGlass · eds-blur-glass）',
       },
     ],
-    propQueryKeys: ['mode', 'box'],
-    buildUsageSnippet: (state) =>
-      buildRnSelfClosingSnippet(
-        'EgGlass',
-        { box: state.box, mode: state.mode },
-        {
-          defaults: { box: defaultBox, mode: 'light' },
-        },
-      ),
+    propQueryKeys: ['mode', 'box', 'glassFace', 'glassShadow', 'glassBlurOn'],
+    buildUsageSnippet: (state) => {
+      const box = state.box ?? defaultBox;
+      const props: Record<string, unknown> = { box, mode: state.mode };
+      if (box === 'glass-box') {
+        props.glassFace = readGlassFaceTier(state);
+        props.glassShadow = readGlassShadowTier(state);
+        props.glassBlur = readGlassBlurTier(state);
+      }
+      const defaults: Record<string, unknown> = { box: defaultBox, mode: 'light' };
+      if (defaultBox === 'glass-box') {
+        defaults.glassFace = 'gradient';
+        defaults.glassShadow = 'deep';
+        defaults.glassBlur = 'shallow';
+      }
+      return buildRnSelfClosingSnippet('EgGlass', props, { defaults });
+    },
   };
 }
 
@@ -2343,7 +2372,7 @@ function popoversDoc(): RnDocConfig {
         type: "'light' | 'dark'",
         defaultValue: "'light'",
         description:
-          '主题 · `glass-menu-box`（同 EgMenu）材质裁进面板 + 箭头一体轮廓（圆角 radius-2xl）：毛玻璃 · 外阴影 · 描边 · 内高光沿同一轮廓',
+          '主题 · `glass-box` + `EG_GLASS_BOX_PANEL`（同 EgMenu）材质裁进面板 + 箭头一体轮廓（圆角 radius-2xl）：毛玻璃 · 外阴影 · 描边 · 内高光沿同一轮廓',
       },
       {
         name: 'slot',
@@ -2474,7 +2503,7 @@ export const rnDocBySlug: Record<string, RnDocConfig> = {
   'button-glass': {
     componentTag: 'EgGlassCapsule',
     previewSlug: 'button-glass',
-    importCode: `// iOS 26+：原生 Liquid Glass（GlassView）；Android / iOS ≤25：RN glass-button-box
+    importCode: `// iOS 26+：原生 Liquid Glass（GlassView）；Android / iOS ≤25：RN glass-box + EG_GLASS_BOX_CAPSULE
 import { EgGlassCapsule } from '@eds/mobile-components';`,
     customizeDefaults: {
       kind: 'text',

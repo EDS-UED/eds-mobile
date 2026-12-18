@@ -34,6 +34,9 @@ import {
 } from './resolveGlassBoxGeometry.js';
 import {
   resolveGlassBoxComposition,
+  type EgGlassBlurTier,
+  type EgGlassFaceTier,
+  type EgGlassShadowTier,
   type GlassBoxClassName,
 } from './resolveGlassBox.js';
 import { isIos26OrLater } from '../../shared/iosVersion.js';
@@ -102,12 +105,18 @@ export type EgGlassProps = {
   forceBackdropBlur?: boolean;
   /** 覆盖组合层圆角（如 Toast 胶囊 `radius-full`）。 */
   borderRadiusOverride?: number;
+  /** 仅 `glass-box` — 室外投影档位（场景组件内 preset，如 `EG_GLASS_BOX_CAPSULE`）。 */
+  glassShadow?: EgGlassShadowTier;
+  /** 仅 `glass-box` — 填充面：`gradient`（Menu 渐变）· `fill`（Button `glass-face-button`）。 */
+  glassFace?: EgGlassFaceTier;
+  /** 仅 `glass-box` — 背衬模糊：`none` 关 · `shallow` / `deep` 开（同为 `eds-blur-glass`）。 */
+  glassBlur?: EgGlassBlurTier;
 };
 
 /**
  * Effect Glass Box — **iOS 26+** 液态玻璃盒（`GlassView` · button / menu / tabbar / gray）；
  * **Android · iOS ≤25** · **`glass-sheets-box`** 各端 expo-blur + token 叠色 / `boxShadow`。
- * `glass-mask-box` scroll edge · `glass-tabbar-bg` 仅 RN。
+ * `glass-mask-box` scroll edge。
  *
  * ## `glass-mask-box`（置顶遮罩 · Mask Box）
  *
@@ -135,8 +144,14 @@ export function EgGlass({
   maskModuleDivider = false,
   forceBackdropBlur = false,
   borderRadiusOverride,
+  glassShadow,
+  glassFace,
+  glassBlur,
 }: EgGlassProps) {
-  const composition = useMemo(() => resolveGlassBoxComposition(box, mode), [box, mode]);
+  const composition = useMemo(
+    () => resolveGlassBoxComposition(box, mode, { glassShadow, glassFace, glassBlur }),
+    [box, glassBlur, glassFace, glassShadow, mode],
+  );
   const colors = getThemeColors(mode);
   const [layout, setLayout] = useState({ width: 0, height: 0 });
   const previewBlurTargetRef = useRef<ComponentRef<typeof View>>(null);

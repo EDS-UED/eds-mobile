@@ -240,12 +240,6 @@ function buttonSceneSelf(slug: string, exportName: string): ComponentSelfAnnotat
 }
 
 function tabBarSceneSelf(slug: string, exportName: string): ComponentSelfAnnotationSpec {
-  if (slug === 'tab-bar-glass-bg') {
-    return {
-      style: ['栏底玻璃 preset · `glass-mask-box` / blur 强度 token。'],
-      layout: ['宽同屏；高含 safe area · 由 `tab-bar-*` token 定义。'],
-    };
-  }
   if (slug === 'tab-bar-item' || slug === 'tab-bar-text') {
     return {
       style: [`${exportName} 文案 typography-body-small / small-heavy · 选中 text-face-primary。`],

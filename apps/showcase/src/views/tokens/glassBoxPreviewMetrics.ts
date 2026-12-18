@@ -1,7 +1,11 @@
 import mobileTheme from '@eds/mobile-tokens/theme';
 
 import { edsSmoothRadius } from '@/views/shared/resolveEdsTheme';
-import { resolveGlassBoxPreviewComposition, type GlassBoxClassName } from '@/views/tokens/glassBoxPreviewTypes';
+import {
+  resolveGlassBoxPreviewComposition,
+  type GlassBoxClassName,
+} from '@/views/tokens/glassBoxPreviewTypes';
+import type { EgGlassBlurTier, EgGlassFaceTier, EgGlassShadowTier } from '@eds/mobile-components';
 
 /** Showcase 专用预览边长 — 对齐 Figma Glass Box 组件集 240px。 */
 export const GLASS_BOX_PREVIEW_SIZE_PX = 240;
@@ -37,8 +41,13 @@ export function glassBoxPreviewBorderWidth(): number {
 export function glassBoxPreviewShadowBleed(
   className: GlassBoxClassName,
   mode: 'light' | 'dark',
+  tiers?: {
+    glassFace?: EgGlassFaceTier;
+    glassShadow?: EgGlassShadowTier;
+    glassBlur?: EgGlassBlurTier;
+  },
 ): number {
-  const composition = resolveGlassBoxPreviewComposition(className, mode);
+  const composition = resolveGlassBoxPreviewComposition(className, mode, tiers);
   const outer = composition.shadows.find((shadow) => !shadow.inset);
   if (!outer) {
     return mobileTheme.spacing['spacing-4'] as number;

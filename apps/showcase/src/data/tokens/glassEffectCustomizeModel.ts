@@ -3,21 +3,33 @@
  * - **BlurGlass** — `EgGlass` + Effect Glass Box
  * - **ScrollEdgeEffect** — `EgScrollEdgeEffect` · `glass-mask-box` 材质
  */
-import type { EgScrollEdgeEffectStyle, GlassBoxClassName } from '@eds/mobile-components';
+import type {
+  EgGlassBlurTier,
+  EgGlassFaceTier,
+  EgGlassShadowTier,
+  EgScrollEdgeEffectStyle,
+  GlassBoxClassName,
+} from '@eds/mobile-components';
 
 import type { DocCustomizeControl } from '@/data/components';
 
-/**
- * Effect Glass Box 场景 — BlurGlass 预览（`EgGlass`）。
- * `glass-tabbar-bg` 为 Tab 底衬纯渐变、无 blur — 见 `EgTabBarGlassBg` / Effect 令牌页，不在此列。
- */
+/** Effect Glass Box — BlurGlass 预览（`EgGlass`）。 */
 export const GLASS_BLUR_BOX_OPTIONS: { value: GlassBoxClassName; label: string }[] = [
-  { value: 'glass-button-box', label: 'Button Box' },
-  { value: 'glass-menu-box', label: 'Menu Box' },
+  { value: 'glass-box', label: 'Glass Box' },
   { value: 'glass-sheets-box', label: 'Sheets Box' },
-  { value: 'glass-tabbar-box', label: 'TabBar Box' },
   { value: 'glass-mask-box', label: 'Mask Box' },
   { value: 'glass-gray-box', label: 'Gray Box' },
+];
+
+export const GLASS_SHADOW_TIER_OPTIONS: { value: EgGlassShadowTier; label: string }[] = [
+  { value: 'none', label: '无' },
+  { value: 'shallow', label: '浅' },
+  { value: 'deep', label: '深' },
+];
+
+export const GLASS_FACE_TIER_OPTIONS: { value: EgGlassFaceTier; label: string }[] = [
+  { value: 'gradient', label: '渐变' },
+  { value: 'fill', label: '填充' },
 ];
 
 /** iOS 26 `scrollEdgeEffectStyle(_:for:)` 三档；隐藏走 `scrollEdgeEffectHidden` 开关。 */
@@ -34,8 +46,16 @@ export const SCROLL_EDGE_CONTAINER_OPTIONS = [
 ] as const;
 
 /** EgGlass 详情默认 — BlurGlass。 */
-export function defaultBlurGlassCustomizeState(box: GlassBoxClassName = 'glass-button-box'): Record<string, unknown> {
-  return { box, mode: 'light' };
+export function defaultBlurGlassCustomizeState(
+  box: GlassBoxClassName = 'glass-box',
+): Record<string, unknown> {
+  return {
+    box,
+    mode: 'light',
+    glassFace: 'gradient',
+    glassBlurOn: true,
+    glassShadow: 'deep',
+  };
 }
 
 /** EgScrollEdgeEffect 详情默认 — 顶 hard · 底 soft。 */
@@ -55,8 +75,30 @@ export function defaultScrollEdgeCustomizeState(): Record<string, unknown> {
   };
 }
 
+const isGlassBox = (state: Record<string, unknown>) => state.box === 'glass-box';
+
 export const blurGlassCustomizeControls: DocCustomizeControl[] = [
   { kind: 'select', key: 'box', label: 'Box', options: GLASS_BLUR_BOX_OPTIONS },
+  {
+    kind: 'select',
+    key: 'glassFace',
+    label: '表面',
+    options: GLASS_FACE_TIER_OPTIONS,
+    visibleWhen: isGlassBox,
+  },
+  {
+    kind: 'select',
+    key: 'glassShadow',
+    label: '阴影',
+    options: GLASS_SHADOW_TIER_OPTIONS,
+    visibleWhen: isGlassBox,
+  },
+  {
+    kind: 'boolean',
+    key: 'glassBlurOn',
+    label: '模糊',
+    visibleWhen: isGlassBox,
+  },
   {
     kind: 'select',
     key: 'mode',
@@ -131,4 +173,31 @@ export function resolveScrollEdgeStyle(
   if (state[`${edge}EdgeHidden`] === true) return 'hidden';
   const value = state[`${edge}EdgeStyle`];
   return SCROLL_EDGE_STYLE_OPTIONS.find((option) => option.value === value)?.value ?? 'automatic';
+}
+
+export function readGlassShadowTier(state: Record<string, unknown>): EgGlassShadowTier {
+  const value = state.glassShadow;
+  if (value === 'medium') {
+    return 'deep';
+  }
+  if (value === 'none' || value === 'shallow' || value === 'deep') {
+    return value;
+  }
+  return 'deep';
+}
+
+export function readGlassFaceTier(state: Record<string, unknown>): EgGlassFaceTier {
+  const value = state.glassFace;
+  if (value === 'gradient' || value === 'fill') {
+    return value;
+  }
+  return 'gradient';
+}
+
+/** 定制「模糊」开关 → RN `glassBlur`（开 = `shallow` / `eds-blur-glass`）。 */
+export function readGlassBlurTier(state: Record<string, unknown>): EgGlassBlurTier {
+  if (state.glassBlurOn === false) {
+    return 'none';
+  }
+  return 'shallow';
 }

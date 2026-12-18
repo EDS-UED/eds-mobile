@@ -10,7 +10,11 @@ import {
   View,
   type LayoutChangeEvent,
 } from 'react-native';
-import { GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import {
+  GestureDetector,
+  GestureHandlerRootView,
+  Pressable as GesturePressable,
+} from 'react-native-gesture-handler';
 import Animated, {
   Easing,
   useAnimatedReaction,
@@ -26,6 +30,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { EgSymbol } from '../../../atoms/_shared/symbol/EgSymbol.js';
 import { EgDivider } from '../../../atoms/divider/divider/EgDivider.js';
 import { EgGlass } from '../../../atoms/glass/EgGlass.js';
+import { EG_GLASS_BOX_PANEL } from '../../../atoms/glass/egGlassBoxPresets.js';
 import {
   GlassBoxEdgeOuterLayers,
   isGlassBoxEdgeOuterLayer,
@@ -500,10 +505,14 @@ function EgMenuPanel({
                       style={itemIndex > 0 ? { marginTop: itemRowGap } : undefined}
                     >
                       <EgMenuRevealRow index={itemRevealStart + itemIndex} clock={revealClock}>
-                      <SmoothCornerView
-                        radius={itemRadius}
+                      <GesturePressable
+                        disabled={item.disabled}
+                        onPress={() => handleTapItem(item.id)}
                         accessibilityRole="menuitem"
                         accessibilityState={{ selected, disabled: item.disabled }}
+                      >
+                      <SmoothCornerView
+                        radius={itemRadius}
                         style={[
                           styles.row,
                           rowHover ? styles.rowPressed : null,
@@ -542,6 +551,7 @@ function EgMenuPanel({
                           </View>
                         ) : null}
                       </SmoothCornerView>
+                      </GesturePressable>
                       </EgMenuRevealRow>
                     </View>
                   );
@@ -560,7 +570,7 @@ function EgMenuPanel({
     <View style={[styles.glass, styles.glassHost]}>
       {/* 玻璃须在内容之下：iOS BlurView 会模糊其背后的一切；内容留在布局流中撑开面板高度。 */}
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <EgGlass box="glass-menu-box" mode={mode} style={StyleSheet.absoluteFill} />
+        <EgGlass {...EG_GLASS_BOX_PANEL} mode={mode} style={StyleSheet.absoluteFill} />
       </View>
       <Animated.View style={contentAnimatedStyle}>{menuScroll}</Animated.View>
     </View>
@@ -744,12 +754,17 @@ export function EgMenuAnchored(props: EgMenuProps) {
   );
 
   const glassComposition = useMemo(
-    () => resolveGlassBoxComposition('glass-menu-box', mode),
+    () =>
+      resolveGlassBoxComposition(EG_GLASS_BOX_PANEL.box, mode, {
+        glassFace: EG_GLASS_BOX_PANEL.glassFace,
+        glassShadow: EG_GLASS_BOX_PANEL.glassShadow,
+        glassBlur: EG_GLASS_BOX_PANEL.glassBlur,
+      }),
     [mode],
   );
   const panelRadius = glassComposition.borderRadius ?? (mobileTheme.spacing['radius-lg'] as number);
   const roundRadius = menuWidth / 2;
-  const nativeGlass = shouldUseEgGlassNativeStack('glass-menu-box') && Boolean(getNativeGlassView());
+  const nativeGlass = shouldUseEgGlassNativeStack(EG_GLASS_BOX_PANEL.box) && Boolean(getNativeGlassView());
   /** 面板 shell 裁切会盖掉 EgGlass 自身外阴影，外层阴影须与 EgGlass 同规则：原生不叠清晰边，RN 平滑圆角下清晰边走同曲线。 */
   const shadowCurve = nativeGlass ? null : resolveGlassBoxSmoothCurve(menuWidth, panelHeight, panelRadius);
   const edgeOuterShadows = useMemo(
@@ -896,7 +911,7 @@ export function EgMenuAnchored(props: EgMenuProps) {
       </View>
 
       {mounted ? (
-        <Modal visible transparent animationType="none" onRequestClose={closeMenu}>
+        <Modal visible={open} transparent animationType="none" onRequestClose={closeMenu}>
           <GestureHandlerRootView
             style={shellStyles.modalRoot}
             pointerEvents={open ? 'box-none' : 'none'}

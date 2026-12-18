@@ -29,11 +29,8 @@ import type {
 import { resolveGlassBoxPreviewComposition } from '@/views/tokens/glassBoxPreviewTypes';
 
 const GLASS_BOX_CLASS_NAMES = new Set<string>([
-  'glass-button-box',
-  'glass-menu-box',
+  'glass-box',
   'glass-sheets-box',
-  'glass-tabbar-box',
-  'glass-tabbar-bg',
   'glass-mask-box',
   'glass-gray-box',
 ]);

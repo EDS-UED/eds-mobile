@@ -81,7 +81,7 @@ export const dataListCustomizeDefaults = {
   graphicSize: 'md' as DataListGraphicSize,
   graphicType: 'crypto' as DataListGraphicType,
   iconSymbolSize: 'md' as EgSymbolSize,
-  primaryWeight: 'heavy' as DataListPrimaryWeight,
+  primaryWeight: 'medium' as DataListPrimaryWeight,
   primaryTagEnabled: false,
   textBottomTagEnabled: false,
   subBoldSegment: false,
@@ -203,30 +203,35 @@ const dataListWidgetSlotCardControls: DocCustomizeControl[] = [
     key: 'widgetShowTime',
     label: '时间',
     visibleWhen: widgetOn,
+    exclusiveKeys: ['widgetShowAmount'],
   },
   {
     kind: 'boolean',
     key: 'widgetShowTag',
     label: 'EgTag',
     visibleWhen: widgetOn,
+    exclusiveKeys: ['widgetShowAmount'],
   },
   {
     kind: 'boolean',
     key: 'widgetShowAmount',
     label: '金额',
     visibleWhen: widgetOn,
+    exclusiveKeys: ['widgetShowTime', 'widgetShowTag', 'widgetShowMessage', 'widgetShowRedDot'],
   },
   {
     kind: 'boolean',
     key: 'widgetShowMessage',
     label: 'EgMessage',
     visibleWhen: widgetOn,
+    exclusiveKeys: ['widgetShowAmount'],
   },
   {
     kind: 'boolean',
     key: 'widgetShowRedDot',
     label: 'EgReddot',
     visibleWhen: widgetOn,
+    exclusiveKeys: ['widgetShowAmount'],
   },
 ];
 
@@ -306,8 +311,8 @@ export function readDataListGraphicType(state: Record<string, unknown>): DataLis
 
 export function readDataListPrimaryWeight(state: Record<string, unknown>): DataListPrimaryWeight {
   const value = state.primaryWeight;
-  if (value === 'normal' || value === 'medium') return value;
-  return 'heavy';
+  if (value === 'normal' || value === 'medium' || value === 'heavy') return value;
+  return 'medium';
 }
 
 export function readDataListRowFocused(state: Record<string, unknown>): boolean {
@@ -329,7 +334,7 @@ export function readDataListTextBottomTagEnabled(state: Record<string, unknown>)
   return state.textBottomTagEnabled === true;
 }
 
-/** 挂件可同时展示 · 红点与主行挂件不互斥。 */
+/** 挂件：时间 / Tag / Message / Reddot 可组合；**金额**与其余挂件互斥。 */
 export function readDataListWidgetFlags(state: Record<string, unknown>): DataListWidgetFlags {
   const slotOpen = state.widgetSlotEnabled === true;
   const enabled = state.widgetEnabled === true;
@@ -377,10 +382,25 @@ export function readDataListWidgetFlags(state: Record<string, unknown>): DataLis
     };
   }
 
+  const showAmount = state.widgetShowAmount === true;
+  if (showAmount) {
+    return {
+      showTime: false,
+      showTag: false,
+      showAmount: true,
+      slotOpen,
+      showCustom: slotOpen && state.widgetShowCustom === true,
+      showArrow: slotOpen && state.widgetShowArrow === true,
+      showSwitch: slotOpen && state.widgetShowSwitch === true,
+      showMessage: false,
+      showRedDot: false,
+    };
+  }
+
   return {
     showTime: state.widgetShowTime === true,
     showTag: state.widgetShowTag === true,
-    showAmount: state.widgetShowAmount === true,
+    showAmount: false,
     slotOpen,
     showCustom: slotOpen && state.widgetShowCustom === true,
     showArrow: slotOpen && state.widgetShowArrow === true,

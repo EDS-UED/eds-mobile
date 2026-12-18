@@ -17,7 +17,7 @@ export const SHOWCASE_FAMILY_SECTION_EMPTY = '等待添加';
 
 /** 构成本体的子项 — 按族 slug 白名单（非场景业务组合）。 */
 const SHOWCASE_FAMILY_COMPOSITION_SLUGS: Record<string, readonly string[]> = {
-  'tab-bar': ['tab-bar-item', 'tab-bar-glass-bg'],
+  'tab-bar': ['tab-bar-item'],
 };
 
 /** Button 色调已由 EgButton 本体定制；不再单独列场景页。 */

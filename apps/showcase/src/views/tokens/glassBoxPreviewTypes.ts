@@ -1,5 +1,8 @@
 import {
   resolveGlassBoxComposition,
+  type EgGlassBlurTier,
+  type EgGlassFaceTier,
+  type EgGlassShadowTier,
   type GlassBoxClassName,
   type GlassBoxComposition,
   type GlassBoxLayer,
@@ -11,6 +14,15 @@ export type { GlassBoxClassName, GlassBoxComposition, GlassBoxLayer, GlassBoxSha
 export function resolveGlassBoxPreviewComposition(
   className: GlassBoxClassName,
   mode: 'light' | 'dark',
+  tiers?: {
+    glassFace?: EgGlassFaceTier;
+    glassShadow?: EgGlassShadowTier;
+    glassBlur?: EgGlassBlurTier;
+  },
 ): GlassBoxComposition {
-  return resolveGlassBoxComposition(className, mode);
+  return resolveGlassBoxComposition(className, mode, {
+    glassFace: tiers?.glassFace,
+    glassShadow: tiers?.glassShadow,
+    glassBlur: tiers?.glassBlur,
+  });
 }

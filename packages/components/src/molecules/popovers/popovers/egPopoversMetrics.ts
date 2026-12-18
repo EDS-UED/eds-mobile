@@ -1,10 +1,10 @@
-import type { GlassBoxClassName } from '../../../atoms/glass/resolveGlassBox.js';
+import { EG_GLASS_BOX_PANEL } from '../../../atoms/glass/egGlassBoxPresets.js';
 import { mobileTheme } from '../../../theme/index.js';
 
 const spacing = mobileTheme.spacing;
 
-/** Popover 容器 · 与 {@link EgMenu} 相同 `glass-menu-box`。 */
-export const EG_POPOVERS_MENU_BOX = 'glass-menu-box' as const satisfies GlassBoxClassName;
+/** Popover 容器玻璃 · 与 {@link EgMenu} 相同 `EG_GLASS_BOX_PANEL`。 */
+export const EG_POPOVERS_GLASS = EG_GLASS_BOX_PANEL;
 
 /** 内容插槽默认内边距 · `spacing-3`（12px）。 */
 export const EG_POPOVERS_SLOT_PADDING = spacing['spacing-3'] as number;

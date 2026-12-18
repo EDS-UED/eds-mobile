@@ -73,7 +73,7 @@ export const componentAnnotationBySlug: Record<string, ShowcaseComponentAnnotati
       motion: ['可点宿主包一层时 `glass-press` / `glass-shimmer`。'],
       platform: [
         'iOS 26+ 液态盒 `GlassView`（button / menu / tabbar / gray）；Mask 底线由系统 scroll edge，RN 不绘 module 线。',
-        'sheets · mask · `glass-tabbar-bg`（`EgTabBarGlassBg`）各端 RN 同栈。',
+        'sheets · mask 各端 RN 同栈。',
         'Android / iOS ≤25 expo-blur + token。',
       ],
     },

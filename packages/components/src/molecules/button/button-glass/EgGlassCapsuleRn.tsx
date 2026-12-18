@@ -1,5 +1,6 @@
 import { StyleSheet, type ViewProps, type ViewStyle } from 'react-native';
 import { EgGlass } from '../../../atoms/glass/EgGlass.js';
+import { EG_GLASS_BOX_CAPSULE } from '../../../atoms/glass/egGlassBoxPresets.js';
 import { GlassInteraction } from '../../../atoms/glass/GlassInteraction.js';
 import { EgGlassCapsuleContent } from './_shared/EgGlassCapsuleContent.js';
 import { resolveEgGlassCapsuleShellStyle } from './_shared/resolveEgGlassCapsuleShellStyle.js';
@@ -71,7 +72,11 @@ export function EgGlassCapsuleRn(props: EgGlassCapsuleProps & Pick<ViewProps, 's
       style={styles.hitTarget}
       pressDragStretch
     >
-      <EgGlass box="glass-button-box" mode={mode} style={shellStyle}>
+      <EgGlass
+        {...EG_GLASS_BOX_CAPSULE}
+        mode={mode}
+        style={shellStyle}
+      >
         <EgGlassCapsuleContent
           kind={kind}
           size={size}

@@ -8,6 +8,8 @@ export { EgDataListMessage } from './EgDataListMessage.js';
 export type { EgDataListMessageProps } from './EgDataListMessage.js';
 export { EgDataListAmount } from './EgDataListAmount.js';
 export type { EgDataListAmountProps } from './EgDataListAmount.js';
+export { EgDataListAmountSlot, EG_DATA_LIST_AMOUNT_TEXT_GAP } from './EgDataListAmountSlot.js';
+export type { EgDataListAmountSlotProps } from './EgDataListAmountSlot.js';
 export { EgDataListPrimaryText } from './EgDataListPrimaryText.js';
 export type { EgDataListPrimaryTextProps } from './EgDataListPrimaryText.js';
 export { EgDataListPrimaryRow } from './EgDataListPrimaryRow.js';

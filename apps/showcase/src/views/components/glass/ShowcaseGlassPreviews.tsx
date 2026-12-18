@@ -1,6 +1,18 @@
-import { GlassBlurScope, GlassControlShell, type GlassBoxClassName } from '@eds/mobile-components';
+import {
+  GlassBlurScope,
+  GlassControlShell,
+  type EgGlassBlurTier,
+  type EgGlassFaceTier,
+  type EgGlassShadowTier,
+  type GlassBoxClassName,
+} from '@eds/mobile-components';
 import { StyleSheet, View } from 'react-native';
 
+import {
+  readGlassBlurTier,
+  readGlassFaceTier,
+  readGlassShadowTier,
+} from '@/data/tokens/glassEffectCustomizeModel';
 import { useShowcaseColors } from '@/hooks/useShowcaseColors';
 import { GlassBoxEffectPreview } from '@/views/tokens/GlassBoxEffectPreview';
 import { ScrollEdgeEffectPreviewLaunch } from '@/views/components/glass/ScrollEdgeEffectPreviewLaunch';
@@ -12,21 +24,38 @@ type GlassPreviewModeProps = {
 
 type ShowcaseEgGlassPreviewProps = GlassPreviewModeProps & {
   box?: GlassBoxClassName;
+  glassShadow?: EgGlassShadowTier;
+  glassBlur?: EgGlassBlurTier;
 };
 
 /** EgGlass 详情 — BlurGlass 盒预览。 */
-export function ShowcaseEgGlassPreview({
-  box = 'glass-button-box',
-  mode = 'light',
-  testID,
-}: ShowcaseEgGlassPreviewProps) {
+export function ShowcaseEgGlassPreview(props: ShowcaseEgGlassPreviewProps) {
+  const {
+    box = 'glass-box',
+    mode = 'light',
+    testID,
+    glassShadow: glassShadowProp,
+    glassBlur: glassBlurProp,
+    ...rest
+  } = props;
+  void rest;
   const colors = useShowcaseColors();
+  const glassFace = readGlassFaceTier(props);
+  const glassShadow = glassShadowProp ?? readGlassShadowTier(props);
+  const glassBlur = glassBlurProp ?? readGlassBlurTier(props);
 
   return (
     <View style={styles.stageWrap} testID={testID}>
       <GlassBlurScope>
         <View style={styles.glassStage}>
-          <GlassBoxEffectPreview className={box} mode={mode} colors={colors} />
+          <GlassBoxEffectPreview
+            className={box}
+            mode={mode}
+            colors={colors}
+            glassFace={box === 'glass-box' ? glassFace : undefined}
+            glassShadow={box === 'glass-box' ? glassShadow : undefined}
+            glassBlur={box === 'glass-box' ? glassBlur : undefined}
+          />
         </View>
       </GlassBlurScope>
     </View>

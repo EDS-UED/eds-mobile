@@ -29,7 +29,7 @@ export function presetBodyLargeStrong(): TextPreset {
   return BODY_LARGE_STRONG;
 }
 
-/** Title · 21 / 28 · `eds-title-weight` → weight-bold（700）。 */
+/** Title · 21 / 28 · `typography-title` · `eds-title-weight` → weight-bold（700）。 */
 export function presetTitle(): TextPreset {
   return TITLE;
 }

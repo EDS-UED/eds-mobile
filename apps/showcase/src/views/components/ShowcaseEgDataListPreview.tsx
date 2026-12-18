@@ -8,6 +8,7 @@ import {
   EgCryptoBtc,
   EgDataList,
   EgDataListAmount,
+  EgDataListAmountSlot,
   EgDataListPrimaryRow,
   EgDataListMessage,
   EgDataListReddot,
@@ -154,21 +155,19 @@ function DataListTrailingSlotPlaceholder({
   );
 }
 
-/** 挂件 · 主文本行尾（时间 / Tag / 金额 · 与 {@link EgDataListPrimaryRow} 同行对齐）。 */
+/** 挂件 · 主文本行尾（时间 / Tag · 与 {@link EgDataListPrimaryRow} 同行）。 */
 function DataListPrimaryRowWidgets({
   flags,
   mode,
   colors,
   gap,
-  primaryWeight,
 }: {
   flags: DataListWidgetFlags;
   mode: 'light' | 'dark';
   colors: ShowcaseColorMap;
   gap: number;
-  primaryWeight: DataListPrimaryWeight;
 }) {
-  if (!flags.showTime && !flags.showTag && !flags.showAmount) return null;
+  if (!flags.showTime && !flags.showTag) return null;
 
   const secondaryStyle = [
     edsTokenFont('body-small', '400'),
@@ -191,16 +190,6 @@ function DataListPrimaryRowWidgets({
           rowAlign
           accessibilityLabel="挂件标签"
         />
-      ) : null}
-      {flags.showAmount ? (
-        <EgDataListAmount
-          key="amount"
-          mode={mode}
-          weight={primaryWeight}
-          accessibilityLabel="金额"
-        >
-          $ 0
-        </EgDataListAmount>
       ) : null}
     </View>
   );
@@ -343,14 +332,12 @@ function DataListDemoRow({
               ) : undefined
             }
             trailing={
-              widgetSlotEnabled &&
-              (widgetFlags.showTime || widgetFlags.showTag || widgetFlags.showAmount) ? (
+              widgetSlotEnabled && (widgetFlags.showTime || widgetFlags.showTag) ? (
                 <DataListPrimaryRowWidgets
                   flags={widgetFlags}
                   mode={mode}
                   colors={colors}
                   gap={primaryTrailingGap}
-                  primaryWeight={primaryWeight}
                 />
               ) : undefined
             }
@@ -395,6 +382,13 @@ function DataListDemoRow({
             </View>
           ) : null}
         </View>
+        {widgetSlotEnabled && widgetFlags.showAmount ? (
+          <EgDataListAmountSlot>
+            <EgDataListAmount mode={mode} weight={primaryWeight} accessibilityLabel="金额">
+              $0
+            </EgDataListAmount>
+          </EgDataListAmountSlot>
+        ) : null}
         <DataListContentSlotColumn
           flags={widgetFlags}
           mode={mode}

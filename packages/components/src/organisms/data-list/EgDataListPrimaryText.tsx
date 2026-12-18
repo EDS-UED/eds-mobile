@@ -20,7 +20,7 @@ export type EgDataListPrimaryTextProps = Pick<TextProps, 'numberOfLines' | 'elli
 /** Data list 主文本 · `typography-body-medium` 三档粗细 · 默认 `medium`（`typography-body-medium-strong`）。 */
 export function EgDataListPrimaryText({
   children,
-  weight = 'heavy',
+  weight = 'medium',
   mode = 'light',
   style,
   ...rest

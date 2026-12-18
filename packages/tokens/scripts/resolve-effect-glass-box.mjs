@@ -317,6 +317,14 @@ function parseBackdropBlur(value, scalePool) {
     }
   }
 
+  const scrollEdgeBlur = /^var\(--eds-scroll-edge-blur\)$/.exec(trimmed);
+  if (scrollEdgeBlur) {
+    const sm = scalePool['blur-sm'];
+    if (typeof sm === 'number') {
+      return { css: trimmed, radiusPx: sm, nativeIntensity: nativeBlurIntensityFromPx(sm) };
+    }
+  }
+
   const resolved = replaceVarsInString(trimmed, scalePool, {});
   const blurMatch = /blur\(([^)]+)\)/.exec(resolved);
   if (blurMatch) {
@@ -408,12 +416,56 @@ function buildBoxComposition(properties, effectBaseSpec, scalePool, themeColors)
   return composition;
 }
 
+function buildGlassBoxTierMaps({ glassBoxTiersSpec, effectBaseSpec, scalePool, themeColors }) {
+  const shadow = {};
+  const face = {};
+  const blur = {};
+
+  for (const [tierId, tier] of Object.entries(glassBoxTiersSpec.shadow ?? {})) {
+    const outer = tier.outerBoxShadow?.trim();
+    shadow[tierId] = {
+      className: tier.className,
+      title: tier.title,
+      shadows: outer
+        ? parseBoxShadow(outer, effectBaseSpec, scalePool, themeColors)
+        : [],
+    };
+  }
+
+  for (const [tierId, tier] of Object.entries(glassBoxTiersSpec.face ?? {})) {
+    const background = tier.background?.trim();
+    face[tierId] = {
+      className: tier.className,
+      title: tier.title,
+      layers:
+        background && background.length > 0
+          ? parseBackgroundLayers(background, scalePool, themeColors)
+          : undefined,
+    };
+  }
+
+  for (const [tierId, tier] of Object.entries(glassBoxTiersSpec.blur ?? {})) {
+    const backdrop = tier.backdropFilter?.trim();
+    blur[tierId] = {
+      className: tier.className,
+      title: tier.title,
+      backdropBlur:
+        backdrop && backdrop.length > 0
+          ? parseBackdropBlur(backdrop, scalePool)
+          : undefined,
+    };
+  }
+
+  return { shadow, face, blur };
+}
+
 /**
  * Resolve effect/semantic.json Glass Box classes into RN/iOS/Android compositions (per theme).
  */
 export function buildGlassBoxCompositions({
   effectSemanticSpec,
   effectBaseSpec,
+  glassBoxTiersSpec,
   scaleSemanticSpec,
   scaleBaseSpec,
   colorBaseSpec,
@@ -449,5 +501,149 @@ export function buildGlassBoxCompositions({
     }
   }
 
-  return boxes;
+  const glassBoxTiers = { shadow: {}, face: {}, blur: {} };
+  if (glassBoxTiersSpec) {
+    for (const themeName of ['light', 'dark']) {
+      const themeColors = buildThemeColors(colorBaseSpec, colorSemanticSpec, themeName);
+      const tierMaps = buildGlassBoxTierMaps({
+        glassBoxTiersSpec,
+        effectBaseSpec,
+        scalePool,
+        themeColors,
+      });
+      for (const tierId of Object.keys(tierMaps.shadow)) {
+        if (!glassBoxTiers.shadow[tierId]) {
+          glassBoxTiers.shadow[tierId] = {
+            className: tierMaps.shadow[tierId].className,
+            title: tierMaps.shadow[tierId].title,
+            light: { shadows: [] },
+            dark: { shadows: [] },
+          };
+        }
+        glassBoxTiers.shadow[tierId][themeName] = {
+          shadows: tierMaps.shadow[tierId].shadows,
+        };
+      }
+      for (const tierId of Object.keys(tierMaps.face)) {
+        if (!glassBoxTiers.face[tierId]) {
+          glassBoxTiers.face[tierId] = {
+            className: tierMaps.face[tierId].className,
+            title: tierMaps.face[tierId].title,
+            light: {},
+            dark: {},
+          };
+        }
+        glassBoxTiers.face[tierId][themeName] = {
+          ...(tierMaps.face[tierId].layers
+            ? { layers: tierMaps.face[tierId].layers }
+            : null),
+        };
+      }
+      for (const tierId of Object.keys(tierMaps.blur)) {
+        if (!glassBoxTiers.blur[tierId]) {
+          glassBoxTiers.blur[tierId] = {
+            className: tierMaps.blur[tierId].className,
+            title: tierMaps.blur[tierId].title,
+            light: { backdropBlur: undefined },
+            dark: { backdropBlur: undefined },
+          };
+        }
+        glassBoxTiers.blur[tierId][themeName] = {
+          backdropBlur: tierMaps.blur[tierId].backdropBlur,
+        };
+      }
+    }
+  }
+
+  return { boxes, glassBoxTiers };
+}
+
+/**
+ * CSS: `.glass-box.glass-shadow-*` / `.glass-box.glass-blur-*`（build.mjs effect semantic）。
+ */
+export function appendGlassBoxTierCss({
+  lines,
+  themeName,
+  chromeBoxShadow,
+  glassBoxTiersSpec,
+  effectBaseSpec,
+  scalePool,
+  themeColors,
+}) {
+  const chrome = chromeBoxShadow?.trim() ?? '';
+  lines.push('/* ========================================');
+  lines.push('   Glass Box 档位（与 .glass-box 组合）');
+  lines.push('   Source: spec/effect/glass-box-tiers.json');
+  lines.push('   ======================================== */');
+  lines.push('');
+
+  const tierMaps = buildGlassBoxTierMaps({
+    glassBoxTiersSpec,
+    effectBaseSpec,
+    scalePool,
+    themeColors,
+  });
+
+  for (const [tierId, tier] of Object.entries(glassBoxTiersSpec.shadow ?? {})) {
+    const outer = tier.outerBoxShadow?.trim();
+    const merged = [chrome, outer].filter(Boolean).join(', ');
+    lines.push(`/* ${tier.title ?? tierId} */`);
+    lines.push(
+      `${buildEffectSemanticClassSelector(themeName, `glass-box.${tier.className}`)} {`,
+    );
+    if (merged) {
+      lines.push(`  box-shadow: ${merged};`);
+    }
+    lines.push('}', '');
+  }
+
+  for (const tier of Object.values(glassBoxTiersSpec.face ?? {})) {
+    const background = tier.background?.trim();
+    if (!background) {
+      continue;
+    }
+    lines.push(`/* ${tier.title ?? tier.className} */`);
+    lines.push(
+      `${buildEffectSemanticClassSelector(themeName, `glass-box.${tier.className}`)} {`,
+    );
+    lines.push(`  background: ${background};`);
+    lines.push('}', '');
+  }
+
+  for (const tier of Object.values(glassBoxTiersSpec.blur ?? {})) {
+    const backdrop = tier.backdropFilter?.trim();
+    if (!backdrop) {
+      continue;
+    }
+    lines.push(`/* ${tier.title ?? tier.className} */`);
+    lines.push(
+      `${buildEffectSemanticClassSelector(themeName, `glass-box.${tier.className}`)} {`,
+    );
+    lines.push(`  backdrop-filter: ${backdrop};`);
+    lines.push(`  -webkit-backdrop-filter: ${backdrop};`);
+    lines.push('}', '');
+  }
+}
+
+function buildEffectSemanticClassSelector(themeName, classSelector, pseudo = '') {
+  const classes = classSelector
+    .split('.')
+    .filter(Boolean)
+    .map((name) => `.${name}`)
+    .join('');
+  return `[data-theme="${themeName}"]${classes}${pseudo}`;
+}
+
+export function appendGlassBoxTierCssToLines(lines, themeName, ctx) {
+  const scalePool = flattenScaleSemanticPool(ctx.scaleSemanticSpec, ctx.scaleBaseSpec);
+  const themeColors = buildThemeColors(ctx.colorBaseSpec, ctx.colorSemanticSpec, themeName);
+  appendGlassBoxTierCss({
+    lines,
+    themeName,
+    chromeBoxShadow: ctx.chromeBoxShadow,
+    glassBoxTiersSpec: ctx.glassBoxTiersSpec,
+    effectBaseSpec: ctx.effectBaseSpec,
+    scalePool,
+    themeColors,
+  });
 }

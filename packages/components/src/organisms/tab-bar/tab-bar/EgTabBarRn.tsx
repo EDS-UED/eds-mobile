@@ -3,14 +3,14 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 
 import { EgGlass } from '../../../atoms/glass/EgGlass.js';
-import { EgTabBarBottomChrome } from '../_shared/EgTabBarBottomChrome.js';
+import { EG_GLASS_BOX_PANEL } from '../../../atoms/glass/egGlassBoxPresets.js';
 import { egTabBarStyles } from '../_shared/egTabBarStyles.js';
 import { useEgTabBarShellLayout } from '../_shared/useEgTabBarShellLayout.js';
 import { useEgTabBarController } from '../_shared/useEgTabBarController.js';
 import { EgTabBarItem } from '../tab-bar-item/EgTabBarItem.js';
 import type { EgTabBarProps } from './EgTabBar.types.js';
 
-/** Android / iOS ≤25（及文档卡片 `/mobile-components/preview/rn`）— RN + `EgGlass`（`glass-tabbar-box`）。 */
+/** Android / iOS ≤25（及文档卡片 `/mobile-components/preview/rn`）— RN + `EgGlass`（`glass-box` · `EG_GLASS_BOX_PANEL`）。 */
 export function EgTabBarRn(props: EgTabBarProps & Pick<ViewProps, 'style'>) {
   const {
     testID,
@@ -42,13 +42,6 @@ export function EgTabBarRn(props: EgTabBarProps & Pick<ViewProps, 'style'>) {
         style,
       ])}
     >
-      {shellPad ? (
-        <EgTabBarBottomChrome
-          mode={mode}
-          previewBackdrop={previewBackdrop}
-          testID={testID ? `${testID}-chrome` : undefined}
-        />
-      ) : null}
       <View
         testID={testID ?? 'tab-bar-base'}
         style={
@@ -64,7 +57,7 @@ export function EgTabBarRn(props: EgTabBarProps & Pick<ViewProps, 'style'>) {
       >
         <Animated.View style={[egTabBarStyles.interaction, barAnimatedStyle, styles.pillLayer]}>
           <EgGlass
-            box="glass-tabbar-box"
+            {...EG_GLASS_BOX_PANEL}
             mode={mode}
             previewBackdrop={previewBackdrop}
             testID={testID ? `${testID}-glass` : undefined}

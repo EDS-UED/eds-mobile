@@ -17,7 +17,7 @@ export type EgDataListPrimaryRowProps = {
   primaryTextProps?: Omit<EgDataListPrimaryTextProps, 'children' | 'mode' | 'weight'>;
   /** 主文本后 · {@link EG_DATA_LIST_PRIMARY_TAG_GAP} · 挂件建议 `EgTag rowAlign`。 */
   tag?: ReactNode;
-  /** 行尾挂件 / 业务插槽 · 与文本列 `spacing-2` · 挂件建议 `EgTag rowAlign`。 */
+  /** 主文本行尾挂件（时间 / Tag）· 与文本列 `spacing-2` · 金额用 {@link EgDataListAmountSlot}。 */
   trailing?: ReactNode;
   testID?: string;
 };
@@ -26,7 +26,7 @@ export type EgDataListPrimaryRowProps = {
 export function EgDataListPrimaryRow({
   children,
   mode = 'light',
-  weight = 'heavy',
+  weight = 'medium',
   primaryTextProps,
   tag,
   trailing,

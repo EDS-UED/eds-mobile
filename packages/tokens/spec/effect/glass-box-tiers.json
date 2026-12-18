@@ -1,0 +1,47 @@
+{
+  "$description": "Glass Box（glass-box）室外投影 · 填充面 · 背衬模糊 — 正交组合；RN `resolveGlassBoxComposition` / CSS `.glass-box.glass-*`",
+  "shadow": {
+    "none": {
+      "title": "阴影 · 无",
+      "className": "glass-shadow-none",
+      "outerBoxShadow": ""
+    },
+    "shallow": {
+      "title": "阴影 · 浅（原 Button Box 浮起）",
+      "className": "glass-shadow-shallow",
+      "outerBoxShadow": "0 12px 24px 0 var(--glass-float), 0 1px 2px 0 var(--glass-lift-contact), 0 8px 16px 0 var(--glass-lift-ambient)"
+    },
+    "deep": {
+      "title": "阴影 · 深（原 Menu Box 室外）",
+      "className": "glass-shadow-deep",
+      "outerBoxShadow": "0 12px 24px 0 var(--glass-float), var(--eds-shadow-box-shallow)"
+    }
+  },
+  "face": {
+    "gradient": {
+      "title": "填充 · 渐变（原 Menu / TabBar 面）",
+      "className": "glass-face-gradient"
+    },
+    "fill": {
+      "title": "填充 · 单色（原 Button · glass-face-button）",
+      "className": "glass-face-fill",
+      "background": "var(--glass-face-button)"
+    }
+  },
+  "blur": {
+    "none": {
+      "title": "模糊 · 无",
+      "className": "glass-blur-none"
+    },
+    "shallow": {
+      "title": "模糊 · 开启（eds-blur-glass）",
+      "className": "glass-blur-shallow",
+      "backdropFilter": "var(--eds-blur-glass)"
+    },
+    "deep": {
+      "title": "模糊 · 开启（eds-blur-glass · 同 shallow）",
+      "className": "glass-blur-deep",
+      "backdropFilter": "var(--eds-blur-glass)"
+    }
+  }
+}

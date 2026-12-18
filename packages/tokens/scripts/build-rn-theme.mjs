@@ -350,6 +350,7 @@ export function buildRnTheme({ specDir, distDir }) {
   const motionBase = loadJson(specDir, 'motion/base.json');
   const effectBase = loadJson(specDir, 'effect/base.json');
   const effectSemantic = loadJson(specDir, 'effect/semantic.json');
+  const glassBoxTiersSpec = loadJson(specDir, 'effect/glass-box-tiers.json');
   const glassSurfaceSpec = loadJson(specDir, 'liquid-glass/surface.json');
   const fontsSpec = loadJson(specDir, 'typography/fonts.json');
 
@@ -385,9 +386,10 @@ export function buildRnTheme({ specDir, distDir }) {
     glass: {
       effect: flattenEffectGlassTokens(effectBase),
       surface: buildGlassSurfaceRn(glassSurfaceSpec),
-      boxes: buildGlassBoxCompositions({
+      ...buildGlassBoxCompositions({
         effectSemanticSpec: effectSemantic,
         effectBaseSpec: effectBase,
+        glassBoxTiersSpec: glassBoxTiersSpec,
         scaleSemanticSpec: scaleSemantic,
         scaleBaseSpec: scaleBase,
         colorBaseSpec: colorBase,

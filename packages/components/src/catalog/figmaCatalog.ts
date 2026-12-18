@@ -1,4 +1,4 @@
-/** Auto-generated from EDS Mobile Figma — 211 components */
+/** Auto-generated from EDS Mobile Figma — 210 components */
 export type FigmaComponentEntry = {
   figmaName: string;
   exportName: string;
@@ -642,17 +642,6 @@ export const figmaComponentCatalog: FigmaComponentEntry[] = [
     "kind": "set",
     "variantCount": 4,
     "figmaId": "702:653"
-  },
-  {
-    "figmaName": "Glass BG.",
-    "exportName": "EgTabBarGlassBg",
-    "tier": "organisms",
-    "family": "tab-bar",
-    "slug": "tab-bar-glass-bg",
-    "figmaPage": "TabBar✅",
-    "kind": "set",
-    "variantCount": 2,
-    "figmaId": "710:138"
   },
   {
     "figmaName": "Apply_TabBar@Cregis",

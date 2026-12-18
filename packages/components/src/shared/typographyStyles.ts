@@ -18,7 +18,7 @@ function preset(sizeKey: keyof typeof base, lineKey: keyof typeof base, weightKe
 
 const BODY_LARGE_STRONG = preset('size-body-large', 'line-height-body-large', 'weight-medium');
 const BODY_MEDIUM_STRONG = preset('size-body-medium', 'line-height-body-medium', 'weight-medium');
-const TITLE = preset('size-title', 'line-height-title', 'weight-bold');
+const TITLE = preset('size-title', 'line-height-title', 'weight-semibold');
 const HEADLINE = preset('size-headline', 'line-height-headline', 'weight-bold');
 const HERO = preset('size-hero', 'line-height-hero', 'weight-bold');
 const DISPLAY = preset('size-display', 'line-height-display', 'weight-bold');
@@ -29,7 +29,7 @@ export function presetBodyLargeStrong(): TextPreset {
   return BODY_LARGE_STRONG;
 }
 
-/** Title · 21 / 28 · `typography-title` · `eds-title-weight` → weight-bold（700）。 */
+/** Title · 21 / 28 · `typography-title` · `eds-title-weight` → weight-semibold（600）。 */
 export function presetTitle(): TextPreset {
   return TITLE;
 }

@@ -111,7 +111,9 @@ export const componentAnnotationBySlug: Record<string, ShowcaseComponentAnnotati
       style: ['环点阵 `status-disable-brand` / 成功 `status-success-mild` · 错误 `status-danger`。'],
       layout: ['符号区 104 · 内圈 91 · 图标 42 · 输入 `input-xl`。'],
       motion: ['`EgVerifyRingDots` 追光 · `EgDoneTick` 成功描边动画。'],
-      other: ['详情「预览」→ `verify-demo` · EgPage + `egPageScreenOptions({ direction: \'vertical\' })`。'],
+      other: [
+        '详情「预览」→ `verify-demo` · 业务同款 `EgVerifyPage` + `egVerifyScreenOptions` · 禁滚动 · 顶距 % 由 `EgVerify` 自算 · 页脚装饰确定。',
+      ],
     },
     true,
   ),
@@ -166,6 +168,21 @@ export const componentAnnotationBySlug: Record<string, ShowcaseComponentAnnotati
     {
       style: ['多行 `typography-body-medium` · 描边/占位同 Input。'],
       layout: ['最小高度高档 `input-*` · 内边距 `spacing-4`。'],
+    },
+    true,
+  ),
+  'input-control-body': assembleComponentAnnotationDoc(
+    {
+      style: [
+        '条体 · `EgGlass` `glass-box` · `fill` · `deep` · `shallow` · `interactive` · `pressLightTier` / `pressScaleTier`',
+        '中间文案 · Footnote 13 / 400 · `text-base-primary` × 40%',
+        '圆钮 · `EgSymbolAction` `plain` · `symbol-md`（22px）',
+      ],
+      layout: [
+        '默认外边距同 Search · 贴键盘左右 `spacing-3` · 距键盘 `spacing-3`',
+        '行内四向 `spacing-1`（4px）· flex `gap` 0 · 圆钮 `capsule-md`',
+      ],
+      motion: ['贴键盘 · `EdsSemanticAnima(\'offset\')` · 与 Search 演示一致'],
     },
     true,
   ),

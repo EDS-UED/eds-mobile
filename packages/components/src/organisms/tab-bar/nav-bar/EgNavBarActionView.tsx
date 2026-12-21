@@ -1,7 +1,7 @@
 import { View, StyleSheet } from 'react-native';
 
-import { EgGlassCapsule } from '../../../molecules/button/button-glass/EgGlassCapsule.js';
 import { egButtonGlassSplitPairGapPx } from '../../../molecules/button/button-glass/_shared/resolveEgGlassCapsuleShellStyle.js';
+import { EgGlassCapsule } from '../../../molecules/button/button-glass/EgGlassCapsule.js';
 import type { EgNavBarProps } from './EgNavBar.types.js';
 import type { EgNavBarAction } from './EgNavBar.types.js';
 

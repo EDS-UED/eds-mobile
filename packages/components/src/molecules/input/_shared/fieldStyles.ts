@@ -37,8 +37,8 @@ function fieldSurfaceColor(
 
 function fieldRadius(kind: FieldKind, size: ControlSize): number {
   if (kind === 'search') return spacing['radius-full'] as number;
-  if (size === 'lg' || size === 'xl') return spacing['radius-md'] as number;
-  return spacing['radius-sm'] as number;
+  if (size === 'lg' || size === 'xl') return spacing['radius-sm'] as number;
+  return spacing['radius-xs'] as number;
 }
 
 function fieldMinHeight(state: FieldVisualState): number {
@@ -88,7 +88,7 @@ export function createFieldStyles(state: FieldVisualState): {
     borderWidth: spacing['stroke-md'] as number,
     borderColor: 'transparent',
     gap: state.kind === 'search' ? (spacing['spacing-2'] as number) : (spacing['spacing-3'] as number),
-    opacity: state.disabled ? disabledOpacity() : 1,
+    opacity: state.disabled && state.kind !== 'input' ? disabledOpacity() : 1,
   };
 
   const input: TextStyle = {
@@ -129,8 +129,14 @@ export function createFieldStyles(state: FieldVisualState): {
       break;
     case 'disable':
       container.backgroundColor = fieldSurfaceColor(colors, 'material-card-moderate', showBackground);
-      input.color = resolveColor(colors, 'text-base-quaternary');
-      placeholderColor = resolveColor(colors, 'text-base-quaternary');
+      if (state.kind === 'input') {
+        const disableText = resolveColor(colors, 'status-disable-base');
+        input.color = disableText;
+        placeholderColor = disableText;
+      } else {
+        input.color = resolveColor(colors, 'text-base-quaternary');
+        placeholderColor = resolveColor(colors, 'text-base-quaternary');
+      }
       break;
     default:
       container.backgroundColor = fieldSurfaceColor(colors, 'material-card-moderate', showBackground);
@@ -144,6 +150,20 @@ export function createFieldStyles(state: FieldVisualState): {
   }
 
   return { container, input, placeholderColor, centerContent, caretColor };
+}
+
+/** 单行 `TextInput` · 去掉 `lineHeight`，避免已输入文字相对占位符下移（对齐 Search）。 */
+export function singleLineFieldEntryStyle(input: TextStyle): TextStyle {
+  const next: TextStyle = {
+    ...input,
+    padding: 0,
+    margin: 0,
+    textAlignVertical: 'center',
+    includeFontPadding: false,
+    alignSelf: 'center',
+  };
+  delete next.lineHeight;
+  return next;
 }
 
 export function chevronColor(mode: ThemeMode): string {

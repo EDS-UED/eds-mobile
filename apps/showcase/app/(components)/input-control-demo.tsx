@@ -1,0 +1,1 @@
+export { ShowcaseInputControlDemoView as default } from '@/views/components/ShowcaseInputControlDemoView';

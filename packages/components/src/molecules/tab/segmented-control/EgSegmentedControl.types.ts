@@ -21,6 +21,8 @@ export type EgSegmentedControlProps = {
   size?: EgSegmentedControlSize;
   widthMode?: EgSegmentedControlWidthMode;
   mode?: ThemeMode;
+  /** 文档 / 对比预览 — 强制 RN 胶囊实现。 */
+  forceRnImplementation?: boolean;
   testID?: string;
   style?: ViewStyle;
   accessibilityLabel?: string;

@@ -5,7 +5,6 @@ import type { EgToastVariant } from './EgToast.types.js';
 type ThemeColors = ReturnType<typeof getThemeColors>;
 
 export type EgToastAppearance = {
-  backgroundColor: string;
   textColor: string;
 };
 
@@ -16,14 +15,12 @@ export function resolveEgToastAppearance(
   switch (variant) {
     case 'danger':
       return {
-        backgroundColor: resolveColor(colors, 'status-danger'),
-        textColor: resolveColor(colors, 'text-same-white'),
+        textColor: resolveColor(colors, 'status-danger'),
       };
     case 'standard':
     default:
       return {
-        backgroundColor: resolveColor(colors, 'material-base-primary'),
-        textColor: resolveColor(colors, 'text-face-primary'),
+        textColor: resolveColor(colors, 'text-base-primary'),
       };
   }
 }

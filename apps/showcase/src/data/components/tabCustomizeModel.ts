@@ -32,6 +32,7 @@ export const segmentedControlCustomizeDefaults = {
   ...tabSlideCustomizeDefaults,
   size: 'lg',
   widthMode: 'hug',
+  forceRnImplementation: false,
 } as const;
 
 export const segmentedControlCustomizeControls: DocCustomizeControl[] = [

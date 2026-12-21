@@ -313,6 +313,7 @@
             "Semantic → Recipe(sheets) → Base(spring.sheets-present · offset-sheets-inset · radius-sheets-*)",
             "档位吸附 → Recipe(sheets-detent) · spring.sheets-detent（继承松手速度 · 中 ↔ 大明显回弹）· 下滑收起 → Recipe(sheets-dismiss)",
             "上下级 Sheet 切换 → Recipe(sheets-page) · 一张卡片外形伸缩 spring.sheets-page + 内容交叉（进入 上级内容放大淡出 / 下级内容自小放大淡入；返回反向）· 透明度 timing.sheets-page-forward-* / back-*",
+            "内容展开更多 → 本 Semantic spring.sheets-present · medium / adaptive → large（detents 无 large 时临时补上）· RN `useEgSheets().expand()`；插槽展开态与 `detent === 'large'` 联动（上拉到 lg 亦展开）",
             "RN · 可滚动档长按内容区 → 拖拽容器（滚动暂停至松手）",
             "RN · 由 Sheet 高度连续推导：最高部分档 → 全高档之间 inset → 0、底角 → 0、顶角 floating → attached、遮罩 dim-floating → 1",
             "RN · EgSheets（面板 box-flotation · 遮罩 shallow → deep · EgNavBar） · sheetsFrame"

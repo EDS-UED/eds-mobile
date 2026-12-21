@@ -4,6 +4,7 @@ import Animated from 'react-native-reanimated';
 import type { MotionPressIntensity, MotionPressScaleDirection } from '../themeScalars.js';
 import { useMotionPressScale, type MotionPressRecipe } from '../useMotionPressScale.js';
 import { useMotionPressDragStretch } from './useMotionPressDragStretch.js';
+import { shouldFirePressOnQuickTap } from './pressQuickTap.js';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -38,6 +39,8 @@ export type EgEdsAnimaPressProps = {
    * @default false
    */
   pressDragStretch?: boolean;
+  /** 仅短按松手触发 `onPress` · 长按仍走 press 动效。 */
+  pressOnQuickTapOnly?: boolean;
 };
 
 function resolveStaticStyle(
@@ -64,6 +67,7 @@ export function EgEdsAnimaPress({
   enablePressScale = true,
   retainPressUntilTouchEnd = true,
   pressDragStretch = false,
+  pressOnQuickTapOnly = false,
 }: EgEdsAnimaPressProps) {
   const { animatedStyle, onPressIn: scalePressIn, onPressOut: scalePressOut, pressing } =
     useMotionPressScale({
@@ -82,6 +86,7 @@ export function EgEdsAnimaPress({
   const touchActiveRef = useRef(false);
   const touchOriginRef = useRef({ x: 0, y: 0 });
   const dragPastTapSlopRef = useRef(false);
+  const pressStartedAtMsRef = useRef(0);
 
   const beginPress = useCallback(
     (event?: { nativeEvent: { pageX: number; pageY: number } }) => {
@@ -93,6 +98,7 @@ export function EgEdsAnimaPress({
       }
       dragPastTapSlopRef.current = false;
       touchActiveRef.current = true;
+      pressStartedAtMsRef.current = Date.now();
       scalePressIn();
       onStretchBegin();
       onPressIn?.();
@@ -118,13 +124,23 @@ export function EgEdsAnimaPress({
     beginPress();
   }, [beginPress]);
 
+  const firePressIfAllowed = useCallback(() => {
+    if (disabled) {
+      return;
+    }
+    if (pressDragStretch && dragPastTapSlopRef.current) {
+      return;
+    }
+    if (pressOnQuickTapOnly && !shouldFirePressOnQuickTap(pressStartedAtMsRef.current)) {
+      return;
+    }
+    onPress?.();
+  }, [disabled, onPress, pressDragStretch, pressOnQuickTapOnly]);
+
   const handleResponderRelease = useCallback(() => {
     endPress();
-    const suppressPress = pressDragStretch && dragPastTapSlopRef.current;
-    if (!disabled && !suppressPress) {
-      onPress?.();
-    }
-  }, [disabled, endPress, onPress, pressDragStretch]);
+    firePressIfAllowed();
+  }, [endPress, firePressIfAllowed]);
 
   const handleResponderGrant = useCallback(
     (event: { nativeEvent: { pageX: number; pageY: number } }) => {
@@ -194,13 +210,17 @@ export function EgEdsAnimaPress({
     );
   }
 
+  const handleLegacyPress = useCallback(() => {
+    firePressIfAllowed();
+  }, [firePressIfAllowed]);
+
   return (
     <AnimatedPressable
       testID={testID}
       accessibilityLabel={accessibilityLabel}
       accessibilityRole={accessibilityRole}
       disabled={disabled}
-      onPress={onPress}
+      onPress={pressOnQuickTapOnly ? handleLegacyPress : onPress}
       onPressIn={handlePressInLegacy}
       onPressOut={handlePressOutLegacy}
     >

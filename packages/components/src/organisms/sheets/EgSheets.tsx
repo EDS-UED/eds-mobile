@@ -30,6 +30,7 @@ import {
   resolveSheetsDetentIndex,
   sheetsDetentSpringConfig,
   sheetsDismissTimingConfig,
+  sheetsExpandSpringConfig,
   sheetsFrameForSheet,
   sheetsFrameTokens,
   type SheetsFrame,
@@ -71,6 +72,7 @@ import {
   SHEETS_MAX_WIDTH,
 } from './egSheetsChromeMetrics.js';
 import type { EgSheetsDetent, EgSheetsProps } from './EgSheets.types.js';
+import { EgSheetsContext, type EgSheetsContextValue } from './egSheetsContext.js';
 import {
   allocateSheetsId,
   coverSheetsBelow,
@@ -223,7 +225,12 @@ export function EgSheets({
     sheetBottomLiftSV.value = sheetBottomLift;
   }, [sheetBottomLift, sheetBottomLiftSV]);
 
-  const detentKey = normalizeDetents(detentsProp ?? (stacked ? STACKED_DETENTS : undefined)).join(',');
+  /** 内容「展开更多」后本次呈现补上 large（`detents` 本不含 large 时）。 */
+  const [expandedLarge, setExpandedLarge] = useState(false);
+  const baseDetents = detentsProp ?? (stacked ? STACKED_DETENTS : undefined);
+  const detentKey = normalizeDetents(
+    expandedLarge ? [...(baseDetents ?? DEFAULT_DETENTS), 'large'] : baseDetents,
+  ).join(',');
   const detentNames = useMemo(() => detentKey.split(',') as EgSheetsDetent[], [detentKey]);
   const largeHeight = Math.round(
     wideLayout
@@ -505,6 +512,7 @@ export function EgSheets({
     closingRef.current = false;
     dismissSheetsLayer(sheetsId);
     setMounted(false);
+    setExpandedLarge(false);
     onDismissRef.current();
   }, [sheetsId]);
 
@@ -514,10 +522,15 @@ export function EgSheets({
   }, [sheetsId]);
   useEffect(() => () => dismissSheetsLayer(sheetsId), [sheetsId]);
 
+  const [activeDetent, setActiveDetent] = useState<EgSheetsDetent>(
+    () => detentNames[initialIndex] ?? 'medium',
+  );
   const onDetentSettled = useCallback(
     (index: number) => {
+      const next = detentNames[index]!;
+      setActiveDetent(next);
       triggerGlassPressHaptic();
-      onDetentChangeRef.current?.(detentNames[index]!);
+      onDetentChangeRef.current?.(next);
     },
     [detentNames],
   );
@@ -610,6 +623,7 @@ export function EgSheets({
     closing.value = 0;
     sheetHeight.value = detentHeights[initialIndex]!;
     currentIndex.value = initialIndex;
+    setActiveDetent(detentNames[initialIndex] ?? 'medium');
     applyScrollEnabled(initialIndex === topIndex);
     navScroll.scrollOffset.value = 0;
     if (isIos26OrLater()) {
@@ -723,7 +737,11 @@ export function EgSheets({
       return;
     }
     const index = detentNames.indexOf(detent);
-    if (index < 0 || index === currentIndex.value) {
+    if (index < 0) {
+      return;
+    }
+    setActiveDetent(detent);
+    if (index === currentIndex.value) {
       return;
     }
     currentIndex.value = index;
@@ -733,11 +751,18 @@ export function EgSheets({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [detent]);
 
+  const laidOutHeightsRef = useRef(detentHeights);
   useEffect(() => {
+    const prevHeights = laidOutHeightsRef.current;
+    laidOutHeightsRef.current = detentHeights;
     if (!mounted || closingRef.current || coveredRef.current) {
       return;
     }
     const index = Math.min(currentIndex.value, topIndex);
+    /** 自适应档由下方弹簧跟随；当前档高度未变（仅其它档 / 补上 large）不得打断进行中的弹簧。 */
+    if (detentNames[index] === 'adaptive' || prevHeights[index] === detentHeights[index]) {
+      return;
+    }
     sheetHeight.value = detentHeights[index]!;
     // 容器尺寸（旋转 / Android 沉浸）变化后重新落位当前档。
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -762,6 +787,54 @@ export function EgSheets({
     // 自适应档：内容高度变化时更新 Sheet 高度。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [measuredContentHeight, detentHeights]);
+
+  /** 内容「展开更多」→ large · EdsSemanticAnima('sheets')（spring.sheets-present）。 */
+  const animateToLarge = useCallback(
+    (index: number) => {
+      currentIndex.value = index;
+      setActiveDetent('large');
+      if (reduceMotion) {
+        sheetHeight.value = withTiming(detentHeights[index]!, { duration: REDUCED_MOTION_FADE_MS });
+      } else {
+        sheetHeight.value = withSpring(detentHeights[index]!, sheetsExpandSpringConfig);
+        offsetY.value = withSpring(0, sheetsExpandSpringConfig);
+      }
+      onDetentChangeRef.current?.('large');
+    },
+    [currentIndex, detentHeights, offsetY, reduceMotion, sheetHeight],
+  );
+  const expandPendingRef = useRef(false);
+  const expand = useCallback(() => {
+    if (!mounted || closingRef.current || coveredRef.current || morph.value !== null) {
+      return;
+    }
+    const index = detentNames.indexOf('large');
+    if (index < 0) {
+      expandPendingRef.current = true;
+      setExpandedLarge(true);
+      return;
+    }
+    if (index !== currentIndex.value) {
+      animateToLarge(index);
+    }
+  }, [animateToLarge, currentIndex, detentNames, morph, mounted]);
+  useEffect(() => {
+    if (!expandPendingRef.current) {
+      return;
+    }
+    const index = detentNames.indexOf('large');
+    if (index < 0) {
+      return;
+    }
+    expandPendingRef.current = false;
+    if (mounted && !closingRef.current) {
+      animateToLarge(index);
+    }
+  }, [animateToLarge, detentNames, mounted]);
+  const sheetsContext = useMemo<EgSheetsContextValue>(
+    () => ({ expand, detent: activeDetent }),
+    [activeDetent, expand],
+  );
 
   const requestDismiss = useCallback(() => {
     if (dismissible) {
@@ -1176,7 +1249,7 @@ export function EgSheets({
           {...EG_SCROLL_INDICATOR_HIDDEN}
         >
           <View style={{ paddingBottom: actionsHeight, opacity: contentRevealed ? 1 : 0 }}>
-            {children}
+            <EgSheetsContext.Provider value={sheetsContext}>{children}</EgSheetsContext.Provider>
           </View>
         </ScrollView>
       </Animated.View>

@@ -1,4 +1,4 @@
-/** Auto-generated from EDS Mobile Figma — 210 components */
+/** Auto-generated from EDS Mobile Figma — 212 components */
 export type FigmaComponentEntry = {
   figmaName: string;
   exportName: string;
@@ -369,6 +369,17 @@ export const figmaComponentCatalog: FigmaComponentEntry[] = [
     "figmaId": "300:4662"
   },
   {
+    "figmaName": "Input/Code",
+    "exportName": "EgInputCode",
+    "tier": "molecules",
+    "family": "input",
+    "slug": "input-code",
+    "figmaPage": "Input 输入框✅",
+    "kind": "set",
+    "variantCount": 4,
+    "figmaId": "input-code:otp"
+  },
+  {
     "figmaName": "Input/Pointer",
     "exportName": "EgInputPointer",
     "tier": "molecules",
@@ -558,6 +569,16 @@ export const figmaComponentCatalog: FigmaComponentEntry[] = [
     "kind": "set",
     "variantCount": 15,
     "figmaId": "297:3791"
+  },
+  {
+    "figmaName": "Confirmation",
+    "exportName": "EgMenuConfirmation",
+    "tier": "molecules",
+    "family": "dropdown",
+    "slug": "dropdown-confirmation",
+    "figmaPage": "Drop-Down 下拉✅",
+    "kind": "set",
+    "variantCount": 4
   },
   {
     "figmaName": "Form Submission",

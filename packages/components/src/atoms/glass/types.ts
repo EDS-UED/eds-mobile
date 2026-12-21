@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import type { ThemeMode } from '../../theme/index.js';
 import type { ViewStyle } from 'react-native';
-import type { MotionPressIntensity } from '../../shared/themeScalars.js';
+import type { EgGlassPressLightTier } from './glassRnPressLight.js';
+import type { EgGlassPressScaleTier } from './egGlassPressScale.js';
 
 export type GlassVariant = 'regular' | 'prominent' | 'clear';
 
@@ -34,8 +35,10 @@ export type GlassViewProps = GlassSurfaceProps;
 
 export type GlassInteractionProps = {
   press?: boolean;
-  /** 点按放大 — `motion-glass-scale-press-*`；默认 `md`。 */
-  pressIntensity?: MotionPressIntensity;
+  /** RN 点按缩放 — `none` / `xs`–`lg`；默认 `sm` · Semantic `press`。 */
+  pressScaleTier?: EgGlassPressScaleTier;
+  /** RN 整壳按压提亮 — 高 / 中 / 低（iOS 26+ 原生 `isInteractive` 不读）。 */
+  pressLightTier?: EgGlassPressLightTier;
   shimmer?: boolean;
   lightResponse?: boolean;
   deformation?: boolean;
@@ -49,6 +52,8 @@ export type GlassInteractionProps = {
   style?: ViewStyle;
   /** 按住拖拽橡皮筋 · @default false */
   pressDragStretch?: boolean;
+  /** 仅短按松手触发 `onPress`。 */
+  pressOnQuickTapOnly?: boolean;
   children: ReactNode;
 };
 
@@ -71,8 +76,8 @@ export type GlassControlShellProps = {
   variant?: GlassVariant;
   mode?: ThemeMode;
   haptic?: boolean;
-  /** RN fallback — 与 `EgGlassCapsule` 同档 `motion-glass-scale-press-*`。 */
-  pressIntensity?: MotionPressIntensity;
+  /** RN fallback — 与 `EgGlassCapsule` 同档。 */
+  pressScaleTier?: EgGlassPressScaleTier;
   disabled?: boolean;
   onPress?: () => void;
   onPressIn?: () => void;
@@ -84,5 +89,6 @@ export type GlassControlShellProps = {
   contentStyle?: ViewStyle;
   /** 按住拖拽橡皮筋（RN `GlassInteraction` 栈）· `EgGlassCapsule` 默认开。 */
   pressDragStretch?: boolean;
+  pressOnQuickTapOnly?: boolean;
   children: ReactNode;
 };

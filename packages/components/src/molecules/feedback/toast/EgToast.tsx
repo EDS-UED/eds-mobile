@@ -1,6 +1,7 @@
 import { EdsSemanticAnima } from '@eds/mobile-animations';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, StyleSheet, View, type ViewProps } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -8,6 +9,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { EgGlass } from '../../../atoms/glass/EgGlass.js';
+import { EG_GLASS_BOX_TOAST } from '../../../atoms/glass/egGlassBoxPresets.js';
 import { EdsSansText } from '../../../shared/EdsSansText.js';
 import { EgEdsAnimaPress } from '../../../shared/motion/EgEdsAnimaPress.js';
 import { buttonLabelWeight, presetBodySmallHeavy } from '../../../shared/typographyStyles.js';
@@ -17,11 +20,15 @@ import {
 } from '../../../shared/motion/floatMotionTokens.js';
 import { cloneSpringConfig } from '../../../shared/slideMotion.js';
 import { getThemeColors, mobileTheme } from '../../../theme/index.js';
+import { EgGlassBoxFieldPressLayer } from '../../input/_shared/egGlassBoxFieldPress.js';
 import {
-  EG_TOAST_BOTTOM_INSET,
   EG_TOAST_HORIZONTAL_INSET,
+  EG_TOAST_MAX_WIDTH,
+  EG_TOAST_OVERLAY_Z_INDEX,
   EG_TOAST_PAD_H,
   EG_TOAST_PAD_V,
+  EG_TOAST_PRESS_LIGHT_TIER,
+  resolveEgToastOverlayTopInset,
 } from './egToastMetrics.js';
 import type { EgToastProps } from './EgToast.types.js';
 import { resolveEgToastAppearance } from './resolveEgToastAppearance.js';
@@ -48,13 +55,18 @@ function EgToastBar({
   const appearance = resolveEgToastAppearance(colors, variant);
 
   return (
-    <View
+    <EgGlass
+      {...EG_GLASS_BOX_TOAST}
+      mode={mode}
+      borderRadiusOverride={TOAST_RADIUS_FULL}
       testID={testID ?? 'feedback-toast'}
-      accessibilityLabel={a11y}
-      accessibilityRole="text"
-      style={[styles.barHost, { backgroundColor: appearance.backgroundColor }]}
+      style={styles.barHost}
     >
-      <View style={styles.content}>
+      <View
+        style={styles.content}
+        accessibilityLabel={a11y}
+        accessibilityRole="text"
+      >
         {typeof content === 'string' ? (
           <EdsSansText
             weight={buttonLabelWeight('md')}
@@ -70,11 +82,11 @@ function EgToastBar({
           content
         )}
       </View>
-    </View>
+    </EgGlass>
   );
 }
 
-/** Toast · `material-base-primary` 实底 · 显隐 `EdsSemanticAnima('float')`（自底浮入 · spring.float）。 */
+/** Toast · Effect `glass-box`（表面描边 · 阴影浅）· 显隐 `EdsSemanticAnima('float')`（自顶浮入）。 */
 export function EgToast(
   props: EgToastProps & Pick<ViewProps, 'style'>,
 ) {
@@ -88,21 +100,25 @@ export function EgToast(
     testID,
     accessibilityLabel,
     horizontalInset = EG_TOAST_HORIZONTAL_INSET,
-    bottomInset = EG_TOAST_BOTTOM_INSET,
+    topInset,
     dwellDurationMs = EG_TOAST_DEFAULT_DWELL_MS,
     onDwellEnd,
     style,
   } = props;
 
+  const insets = useSafeAreaInsets();
+  const overlayTopInset = overlay ? resolveEgToastOverlayTopInset(insets.top, topInset) : 0;
+
   const content = children ?? label ?? 'Toast';
   const a11y = accessibilityLabel ?? (typeof content === 'string' ? content : 'Toast');
   const tokens = useMemo(() => resolveFloatMotionTokens(), []);
+  const hiddenTranslateY = -tokens.enterTranslateY;
   const opacityEasing = useMemo(
     () => reanimatedBezierFromCss(tokens.opacityEasing),
     [tokens.opacityEasing],
   );
   const [reduceMotion, setReduceMotion] = useState(false);
-  const translateY = useSharedValue(visible ? 0 : tokens.enterTranslateY);
+  const translateY = useSharedValue(visible ? 0 : hiddenTranslateY);
   const scale = useSharedValue(visible ? tokens.scaleVisible : tokens.scaleOrigin);
   const opacity = useSharedValue(visible ? tokens.opacityVisible : tokens.opacityHidden);
 
@@ -124,25 +140,24 @@ export function EgToast(
 
   useEffect(() => {
     if (reduceMotion) {
-      translateY.value = visible ? 0 : tokens.enterTranslateY;
+      translateY.value = visible ? 0 : hiddenTranslateY;
       scale.value = visible ? tokens.scaleVisible : tokens.scaleOrigin;
       opacity.value = visible ? tokens.opacityVisible : tokens.opacityHidden;
       return;
     }
-    const hiddenY = tokens.enterTranslateY;
     const opacityTiming = { duration: tokens.opacityDurationMs, easing: opacityEasing };
-    translateY.value = withSpring(visible ? 0 : hiddenY, floatSpring);
+    translateY.value = withSpring(visible ? 0 : hiddenTranslateY, floatSpring);
     scale.value = withSpring(visible ? tokens.scaleVisible : tokens.scaleOrigin, floatSpring);
     opacity.value = withTiming(
       visible ? tokens.opacityVisible : tokens.opacityHidden,
       opacityTiming,
     );
   }, [
+    hiddenTranslateY,
     opacity,
     opacityEasing,
     reduceMotion,
     scale,
-    tokens.enterTranslateY,
     tokens.opacityDurationMs,
     tokens.opacityHidden,
     tokens.opacityVisible,
@@ -157,26 +172,32 @@ export function EgToast(
     transform: [{ translateY: translateY.value }, { scale: scale.value }],
   }));
 
-  const handlePressIn = () => {
-    dwellPressIn();
-  };
-
-  const handlePressOut = () => {
-    dwellPressOut();
-  };
-
   const bar = (
-    <EgEdsAnimaPress
-      pressIntensity="md"
-      pressScaleDirection="up"
-      pressDragStretch
-      accessibilityRole="none"
-      onPressIn={handlePressIn}
-      onPressOut={handlePressOut}
-      style={styles.pressHost}
+    <EgGlassBoxFieldPressLayer
+      enabled
+      pressScaleTier="none"
+      pressLightTier={EG_TOAST_PRESS_LIGHT_TIER}
     >
-      <EgToastBar mode={mode} variant={variant} content={content} a11y={a11y} testID={testID} />
-    </EgEdsAnimaPress>
+      {({ bindings }) => (
+        <EgEdsAnimaPress
+          pressIntensity="md"
+          pressScaleDirection="up"
+          pressDragStretch
+          accessibilityRole="none"
+          onPressIn={() => {
+            bindings.onPressIn?.();
+            dwellPressIn();
+          }}
+          onPressOut={() => {
+            bindings.onPressOut?.();
+            dwellPressOut();
+          }}
+          style={styles.pressHost}
+        >
+          <EgToastBar mode={mode} variant={variant} content={content} a11y={a11y} testID={testID} />
+        </EgEdsAnimaPress>
+      )}
+    </EgGlassBoxFieldPressLayer>
   );
 
   if (!overlay) {
@@ -196,7 +217,7 @@ export function EgToast(
           {
             left: horizontalInset,
             right: horizontalInset,
-            bottom: bottomInset,
+            top: overlayTopInset,
           },
           animatedStyle,
         ]}
@@ -214,14 +235,15 @@ const styles = StyleSheet.create({
   },
   pressHost: {
     alignSelf: 'center',
-    maxWidth: '100%',
+    width: '100%',
+    maxWidth: EG_TOAST_MAX_WIDTH,
   },
   barHost: {
     position: 'relative',
     alignSelf: 'center',
-    maxWidth: '100%',
+    width: '100%',
+    maxWidth: EG_TOAST_MAX_WIDTH,
     overflow: 'hidden',
-    borderRadius: TOAST_RADIUS_FULL,
   },
   content: {
     paddingHorizontal: EG_TOAST_PAD_H,
@@ -236,10 +258,12 @@ const styles = StyleSheet.create({
   },
   overlayRoot: {
     ...StyleSheet.absoluteFill,
+    zIndex: EG_TOAST_OVERLAY_Z_INDEX,
+    elevation: EG_TOAST_OVERLAY_Z_INDEX,
   },
   overlayDock: {
     position: 'absolute',
     alignItems: 'center',
-    justifyContent: 'flex-end',
+    justifyContent: 'flex-start',
   },
 });

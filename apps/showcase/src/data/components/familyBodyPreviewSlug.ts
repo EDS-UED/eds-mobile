@@ -1,6 +1,7 @@
 /** `{family}-body` → 族基准场景 slug（nav 用 · 勿拖入 rnDocRegistry 全量）。 */
 export const familyBodyPreviewSlug: Record<string, string> = {
   'input-body': 'input-input',
+  'input-code-body': 'input-code',
   'search-body': 'input-search',
   'textarea-body': 'input-textarea',
   'button-body': 'button-brand',

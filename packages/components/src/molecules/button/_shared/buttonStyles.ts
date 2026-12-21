@@ -86,9 +86,14 @@ export function createButtonStyles(state: ButtonVisualState): { container: ViewS
       label.color = resolveColor(colors, 'text-base-quaternary');
       return { container, label };
     }
+    if (state.tone === 'decor' && variant === 'solid') {
+      container.backgroundColor = resolveColor(colors, 'material-decor-weaken');
+      label.color = resolveColor(colors, 'text-face-secondary');
+      return { container, label };
+    }
     if (state.tone === 'subtle' && variant === 'solid') {
-      container.backgroundColor = resolveColor(colors, 'material-hide');
-      container.borderColor = resolveColor(colors, 'stroke-divider-shallow');
+      container.backgroundColor = resolveColor(colors, 'material-card-moderate');
+      container.borderColor = resolveColor(colors, 'stroke-hide');
       label.color = resolveColor(colors, 'text-base-quaternary');
       return { container, label };
     }
@@ -213,13 +218,15 @@ function applyToneColors(
       container.backgroundColor = pressed
         ? resolveColor(colors, 'event-tap')
         : resolveColor(colors, 'material-card-moderate');
-      label.color = resolveColor(colors, 'text-base-primary');
+      label.color = pressed
+        ? resolveOptionBorderPressedLabelColor(colors, state.labelStyle)
+        : resolveOptionLabelColor(colors, state.labelStyle);
       return;
     }
     container.backgroundColor = pressed
       ? resolveColor(colors, 'material-card-moderate')
       : resolveColor(colors, 'material-hide');
-    label.color = resolveColor(colors, 'text-base-primary');
+    label.color = resolveOptionLabelColor(colors, state.labelStyle);
     return;
   }
 

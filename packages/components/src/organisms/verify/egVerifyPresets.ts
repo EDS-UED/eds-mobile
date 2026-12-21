@@ -33,17 +33,18 @@ export const EG_VERIFY_TYPE_PRESETS: Record<EgVerifyType, EgVerifyTypePreset> = 
   },
   google: {
     title: 'Google 验证',
-    verification: '请输入 Google Authenticator 中的 6 位验证码',
+    verification: '输入 "Google Authenticator" 中的6位验证码',
     symbolIcon: 'eds-google-authenticator-colorful',
     showCodeInput: true,
     showPasswordInput: false,
-    showCountdown: true,
+    showCountdown: false,
     showSwitch: true,
     switchLabel: '切换邮箱验证',
   },
   email: {
     title: '邮箱验证',
-    verification: '包含验证信息的电子邮件已发送至你注册邮箱 t******t@gmail.com',
+    verification:
+      '包含验证信息的电子邮件已发送至你注册邮箱 "t******t@gmail.com"',
     symbolIcon: 'eds-email-fill',
     showCodeInput: true,
     showPasswordInput: false,
@@ -60,6 +61,15 @@ export const EG_VERIFY_TYPE_PRESETS: Record<EgVerifyType, EgVerifyTypePreset> = 
     showCountdown: true,
     showSwitch: true,
     switchLabel: '切换验证方式',
+  },
+  locked: {
+    title: '已锁定',
+    verification: '验证超限，交易已被锁定。请在锁定期限结束后重新尝试',
+    symbolIcon: 'eds-interface-lock-fill',
+    showCodeInput: false,
+    showPasswordInput: false,
+    showCountdown: false,
+    showSwitch: false,
   },
 };
 

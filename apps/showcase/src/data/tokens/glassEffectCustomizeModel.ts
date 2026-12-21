@@ -6,6 +6,8 @@
 import type {
   EgGlassBlurTier,
   EgGlassFaceTier,
+  EgGlassPressLightTier,
+  EgGlassPressScaleTier,
   EgGlassShadowTier,
   EgScrollEdgeEffectStyle,
   GlassBoxClassName,
@@ -21,6 +23,7 @@ export const GLASS_BLUR_BOX_OPTIONS: { value: GlassBoxClassName; label: string }
   { value: 'glass-gray-box', label: 'Gray Box' },
 ];
 
+/** RN `glass-shadow-shallow` / `glass-shadow-deep` 档位。 */
 export const GLASS_SHADOW_TIER_OPTIONS: { value: EgGlassShadowTier; label: string }[] = [
   { value: 'none', label: '无' },
   { value: 'shallow', label: '浅' },
@@ -30,6 +33,39 @@ export const GLASS_SHADOW_TIER_OPTIONS: { value: EgGlassShadowTier; label: strin
 export const GLASS_FACE_TIER_OPTIONS: { value: EgGlassFaceTier; label: string }[] = [
   { value: 'gradient', label: '渐变' },
   { value: 'fill', label: '填充' },
+];
+
+/** RN 按压整壳提亮 · `morphIntensity` × 档位（iOS 26+ 原生 `isInteractive` 不读）。 */
+export const GLASS_PRESS_LIGHT_TIER_OPTIONS: { value: EgGlassPressLightTier; label: string }[] = [
+  { value: 'high', label: '高' },
+  { value: 'medium', label: '中' },
+  { value: 'low', label: '低' },
+];
+
+export const GLASS_PRESS_SCALE_TIER_OPTIONS: { value: EgGlassPressScaleTier; label: string }[] = [
+  { value: 'none', label: 'none' },
+  { value: 'xs', label: 'xs' },
+  { value: 'sm', label: 'sm' },
+  { value: 'md', label: 'md' },
+  { value: 'lg', label: 'lg' },
+];
+
+/** Glass Box 宿主圆角 · `EgGlass` `style.borderRadius`（默认胶囊 `radius-full`）。 */
+export const GLASS_BOX_RADIUS_TOKEN_OPTIONS = [
+  { value: 'radius-full', label: 'radius-full' },
+  { value: 'radius-2xl', label: 'radius-2xl' },
+  { value: 'radius-xl', label: 'radius-xl' },
+  { value: 'radius-lg', label: 'radius-lg' },
+  { value: 'radius-md', label: 'radius-md' },
+] as const;
+
+export type GlassBoxRadiusToken = (typeof GLASS_BOX_RADIUS_TOKEN_OPTIONS)[number]['value'];
+
+export type NativeLiquidGlassStyle = 'clear' | 'regular';
+
+export const NATIVE_LIQUID_GLASS_STYLE_OPTIONS: { value: NativeLiquidGlassStyle; label: string }[] = [
+  { value: 'regular', label: 'Regular（更实）' },
+  { value: 'clear', label: 'Clear（更透）' },
 ];
 
 /** iOS 26 `scrollEdgeEffectStyle(_:for:)` 三档；隐藏走 `scrollEdgeEffectHidden` 开关。 */
@@ -55,6 +91,10 @@ export function defaultBlurGlassCustomizeState(
     glassFace: 'gradient',
     glassBlurOn: true,
     glassShadow: 'deep',
+    pressLightTier: 'high',
+    pressScaleTier: 'sm',
+    glassBoxRadius: 'radius-full',
+    nativeLiquidGlassStyle: 'regular',
   };
 }
 
@@ -77,6 +117,9 @@ export function defaultScrollEdgeCustomizeState(): Record<string, unknown> {
 
 const isGlassBox = (state: Record<string, unknown>) => state.box === 'glass-box';
 
+const isNativeLiquidGlassBox = (state: Record<string, unknown>) =>
+  state.box === 'glass-box' || state.box === 'glass-gray-box';
+
 export const blurGlassCustomizeControls: DocCustomizeControl[] = [
   { kind: 'select', key: 'box', label: 'Box', options: GLASS_BLUR_BOX_OPTIONS },
   {
@@ -98,6 +141,34 @@ export const blurGlassCustomizeControls: DocCustomizeControl[] = [
     key: 'glassBlurOn',
     label: '模糊',
     visibleWhen: isGlassBox,
+  },
+  {
+    kind: 'select',
+    key: 'glassBoxRadius',
+    label: '圆角',
+    options: [...GLASS_BOX_RADIUS_TOKEN_OPTIONS],
+    visibleWhen: isGlassBox,
+  },
+  {
+    kind: 'select',
+    key: 'pressLightTier',
+    label: '按压提亮',
+    options: GLASS_PRESS_LIGHT_TIER_OPTIONS,
+    visibleWhen: isGlassBox,
+  },
+  {
+    kind: 'select',
+    key: 'pressScaleTier',
+    label: '点按缩放',
+    options: GLASS_PRESS_SCALE_TIER_OPTIONS,
+    visibleWhen: isGlassBox,
+  },
+  {
+    kind: 'select',
+    key: 'nativeLiquidGlassStyle',
+    label: '液态玻璃（iOS 26+）',
+    options: NATIVE_LIQUID_GLASS_STYLE_OPTIONS,
+    visibleWhen: isNativeLiquidGlassBox,
   },
   {
     kind: 'select',
@@ -177,11 +248,11 @@ export function resolveScrollEdgeStyle(
 
 export function readGlassShadowTier(state: Record<string, unknown>): EgGlassShadowTier {
   const value = state.glassShadow;
-  if (value === 'medium') {
-    return 'deep';
-  }
   if (value === 'none' || value === 'shallow' || value === 'deep') {
     return value;
+  }
+  if (value === 'medium') {
+    return 'deep';
   }
   return 'deep';
 }
@@ -200,4 +271,38 @@ export function readGlassBlurTier(state: Record<string, unknown>): EgGlassBlurTi
     return 'none';
   }
   return 'shallow';
+}
+
+export function readNativeLiquidGlassStyle(state: Record<string, unknown>): NativeLiquidGlassStyle {
+  return state.nativeLiquidGlassStyle === 'clear' ? 'clear' : 'regular';
+}
+
+export function readGlassPressScaleTier(state: Record<string, unknown>): EgGlassPressScaleTier {
+  const value = state.pressScaleTier;
+  if (
+    value === 'none' ||
+    value === 'xs' ||
+    value === 'sm' ||
+    value === 'md' ||
+    value === 'lg'
+  ) {
+    return value;
+  }
+  return 'sm';
+}
+
+export function readGlassPressLightTier(state: Record<string, unknown>): EgGlassPressLightTier {
+  const value = state.pressLightTier;
+  if (value === 'high' || value === 'medium' || value === 'low') {
+    return value;
+  }
+  return 'high';
+}
+
+export function readGlassBoxRadiusToken(state: Record<string, unknown>): GlassBoxRadiusToken {
+  const value = state.glassBoxRadius;
+  if (GLASS_BOX_RADIUS_TOKEN_OPTIONS.some((option) => option.value === value)) {
+    return value as GlassBoxRadiusToken;
+  }
+  return 'radius-full';
 }

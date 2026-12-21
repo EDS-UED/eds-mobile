@@ -75,8 +75,11 @@ declare module 'react-native' {
     selectTextOnFocus?: boolean;
     returnKeyType?: 'done' | 'go' | 'next' | 'search' | 'send' | 'default' | 'emergency-call' | 'google' | 'join' | 'route' | 'yahoo';
     onChangeText?: (text: string) => void;
+    onPressIn?: () => void;
+    onPressOut?: () => void;
     onFocus?: () => void;
     onBlur?: () => void;
+    ref?: import('react').Ref<{ focus: () => void; blur?: () => void } | null>;
   };
 
   export type PressableState = { pressed: boolean };
@@ -94,6 +97,7 @@ declare module 'react-native' {
     onLongPress?: () => void;
     onPressIn?: () => void;
     onPressOut?: () => void;
+    pointerEvents?: 'auto' | 'none' | 'box-none' | 'box-only';
     children?: ReactNode | ((state: PressableState) => ReactNode);
   };
 
@@ -166,6 +170,10 @@ declare module 'react-native' {
   export const TextInput: ComponentType<TextInputProps>;
   export const Keyboard: {
     dismiss: () => void;
+    addListener: (
+      eventName: string,
+      handler: (event: { endCoordinates: { height: number } }) => void,
+    ) => { remove: () => void };
   };
   export const Pressable: ComponentType<PressableProps>;
   export const ScrollView: ComponentType<ScrollViewProps>;

@@ -7,6 +7,7 @@ import { applyTabBarTextPreviewProps } from './tabBarTextCustomizeModel.js';
 import { applySwitchPreviewProps } from './switchCustomizeModel.js';
 import { applyToggleMarkPreviewProps } from './toggleMarkCustomizeModel.js';
 import { applyTabSlidePreviewProps } from './tabCustomizeModel.js';
+import { applyInputCodePreviewProps } from './inputCodeCustomizeModel.js';
 
 /** Merge Figma catalog defaults with playground Customize panel state. */
 export function mergeCatalogPreviewProps(
@@ -27,7 +28,7 @@ export function mergeCatalogPreviewProps(
     merged.size = resolveEgSwitchSize(merged.size);
   }
 
-  return applyTabSlidePreviewProps(
+  const withTabs = applyTabSlidePreviewProps(
     entry,
     applyToggleMarkPreviewProps(
       entry,
@@ -36,5 +37,7 @@ export function mergeCatalogPreviewProps(
         applyMenuTriggerPreviewProps(entry, merged),
       ),
     ),
-  );
+  ) as CatalogPreviewProps;
+
+  return applyInputCodePreviewProps(entry, withTabs);
 }

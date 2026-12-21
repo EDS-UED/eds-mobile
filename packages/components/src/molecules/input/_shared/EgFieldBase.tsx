@@ -1,5 +1,13 @@
-import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View, type ViewStyle } from 'react-native';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type ViewStyle,
+} from 'react-native';
+import type { EgFieldInputRef, EgFieldKeyboardType } from '../../_shared/props.js';
 import type { ControlSize, EgCommonProps, FieldEvent } from '../../../shared/types.js';
 import type { ThemeMode } from '../../../theme/index.js';
 import {
@@ -9,8 +17,23 @@ import {
   FieldPasteAction,
   FieldUnitLabel,
 } from './FieldAffordances.js';
+import { EgEdsAnimaFade } from '../../../shared/motion/EgEdsAnimaFade.js';
 import { EgInputPointer } from './EgInputPointer.js';
-import { createFieldStyles, type FieldKind } from './fieldStyles.js';
+import { readEdsClipboardString } from '../../../shared/readEdsClipboardString.js';
+import { createFieldStyles, singleLineFieldEntryStyle, type FieldKind } from './fieldStyles.js';
+
+function sanitizeFieldPasteText(text: string, keyboardType?: EgFieldKeyboardType): string {
+  switch (keyboardType) {
+    case 'number-pad':
+    case 'phone-pad':
+    case 'numeric':
+      return text.replace(/\D/g, '');
+    case 'decimal-pad':
+      return text.replace(/[^\d.,]/g, '');
+    default:
+      return text;
+  }
+}
 
 export type EgFieldBaseProps = EgCommonProps & {
   kind?: FieldKind;
@@ -23,12 +46,14 @@ export type EgFieldBaseProps = EgCommonProps & {
   echoValue?: string;
   showClear?: boolean;
   showPaste?: boolean;
+  pasteLabel?: string;
   showUnit?: boolean;
   showMax?: boolean;
   unit?: string;
   multiline?: boolean;
   onChangeText?: (text: string) => void;
   autoFocus?: boolean;
+  inputRef?: import('../../_shared/props.js').EgFieldProps['inputRef'];
   onPress?: () => void;
   onFocus?: () => void;
   onBlur?: () => void;
@@ -41,6 +66,8 @@ export type EgFieldBaseProps = EgCommonProps & {
   /** 容器浅底 · 默认 true；false → `material-hide`。 */
   showBackground?: boolean;
   secureTextEntry?: boolean;
+  keyboardType?: EgFieldKeyboardType;
+  inputAccessoryViewID?: string;
   style?: ViewStyle;
   mode?: ThemeMode;
 };
@@ -74,12 +101,14 @@ export function EgFieldBase({
   echoValue,
   showClear,
   showPaste = false,
+  pasteLabel = '粘贴',
   showUnit = false,
   showMax = false,
   unit = 'Unit',
   multiline = false,
   onChangeText,
   autoFocus = false,
+  inputRef,
   onPress,
   onFocus,
   onBlur,
@@ -91,6 +120,8 @@ export function EgFieldBase({
   showChevron = kind === 'dropdown' || kind === 'menu',
   showBackground = true,
   secureTextEntry = false,
+  keyboardType,
+  inputAccessoryViewID,
   testID,
   mode = 'light',
   style,
@@ -99,6 +130,7 @@ export function EgFieldBase({
   const [focused, setFocused] = useState(false);
   const [pressed, setPressed] = useState(false);
   const [innerValue, setInnerValue] = useState(defaultValue ?? '');
+  const nativeInputRef = useRef<{ focus?: () => void } | null>(null);
   const resolvedEvent = resolveEvent(kind, disabled, focused, pressed, event);
   const resolvedKind = kind === 'textarea' || multiline ? 'textarea' : kind;
   const currentValue = value ?? innerValue;
@@ -144,6 +176,27 @@ export function EgFieldBase({
     onClear?.();
   };
 
+  const handlePaste = useCallback(() => {
+    if (disabled || frozen) return;
+    if (onPaste) {
+      onPaste();
+      return;
+    }
+    void (async () => {
+      const clip = await readEdsClipboardString();
+      if (clip == null) return;
+      const next = sanitizeFieldPasteText(clip, keyboardType);
+      if (next.length === 0) return;
+      if (value === undefined) {
+        setInnerValue(next);
+      }
+      onChangeText?.(next);
+      requestAnimationFrame(() => nativeInputRef.current?.focus?.());
+    })();
+  }, [disabled, frozen, keyboardType, onChangeText, onPaste, value]);
+
+  const pasteEnabled = showPaste && !disabled && !frozen;
+
   const fieldText =
     kind === 'dropdown' || kind === 'menu' ? (
       <Text
@@ -158,23 +211,44 @@ export function EgFieldBase({
     ) : frozen ? (
       <View style={styles.docTextRow}>
         {resolvedEvent === 'tap' ? <EgInputPointer mode={mode} /> : null}
-        <Text
-          style={[
-            visual.input,
-            styles.docText,
+        <EgEdsAnimaFade
+          contentKey={
             resolvedEvent === 'default' || resolvedEvent === 'tap'
-              ? { color: visual.placeholderColor, flex: 1 }
-              : null,
-          ]}
-          numberOfLines={1}
+              ? `placeholder:${placeholder}`
+              : `value:${docDisplayText}`
+          }
+          style={styles.docTextFade}
         >
-          {resolvedEvent === 'default' || resolvedEvent === 'tap' ? placeholder : docDisplayText}
-        </Text>
+          <Text
+            style={[
+              visual.input,
+              styles.docText,
+              resolvedEvent === 'default' || resolvedEvent === 'tap'
+                ? { color: visual.placeholderColor, flex: 1 }
+                : null,
+            ]}
+            numberOfLines={1}
+          >
+            {resolvedEvent === 'default' || resolvedEvent === 'tap' ? placeholder : docDisplayText}
+          </Text>
+        </EgEdsAnimaFade>
         {resolvedEvent === 'entering' ? <EgInputPointer mode={mode} /> : null}
       </View>
     ) : (
       <TextInput
-        style={[visual.input, showInlineClear ? styles.inputWithClear : null]}
+        ref={(instance: { focus?: () => void } | null) => {
+          nativeInputRef.current = instance;
+          if (!inputRef) return;
+          inputRef.current = instance?.focus
+            ? ({ focus: () => instance.focus?.() } satisfies EgFieldInputRef)
+            : null;
+        }}
+        style={[
+          resolvedKind === 'textarea'
+            ? visual.input
+            : singleLineFieldEntryStyle(visual.input),
+          showInlineClear ? styles.inputWithClear : null,
+        ]}
         value={value ?? innerValue}
         placeholder={placeholder}
         placeholderTextColor={visual.placeholderColor}
@@ -191,6 +265,9 @@ export function EgFieldBase({
           setFocused(false);
           onBlur?.();
         }}
+        accessibilityLabel={accessibilityLabel}
+        {...(keyboardType != null ? ({ keyboardType } as object) : null)}
+        {...(inputAccessoryViewID != null ? ({ inputAccessoryViewID } as object) : null)}
       />
     );
 
@@ -198,14 +275,31 @@ export function EgFieldBase({
     <View style={[visual.container, style]} testID={testID} accessibilityLabel={accessibilityLabel}>
       {leading}
       {fieldText}
-      {showInlineClear ? <FieldInlineClear mode={mode} onPress={frozen ? undefined : handleClear} /> : null}
-      {showPaste ? <FieldPasteAction mode={mode} onPress={onPaste} /> : null}
+      {showInlineClear ? (
+        <FieldInlineClear
+          mode={mode}
+          enabled={currentValue.length > 0}
+          onPress={frozen ? undefined : handleClear}
+        />
+      ) : null}
+      {showPaste ? (
+        <FieldPasteAction
+          mode={mode}
+          label={pasteLabel}
+          onPress={pasteEnabled ? handlePaste : undefined}
+        />
+      ) : null}
       {showUnit ? <FieldUnitLabel mode={mode} size={size} label={unit} /> : null}
       {showMax ? <FieldMaxAction mode={mode} onPress={onMax} /> : null}
       {trailing}
       {showChevron ? <FieldChevron mode={mode} disabled={disabled} /> : null}
     </View>
   );
+
+  const focusNativeInput = () => {
+    if (disabled || frozen || kind !== 'input') return;
+    nativeInputRef.current?.focus?.();
+  };
 
   if (kind === 'dropdown' || onPress) {
     return (
@@ -216,6 +310,20 @@ export function EgFieldBase({
         onPressOut={() => setPressed(false)}
         accessibilityRole="button"
         style={styles.pressableHost}
+      >
+        {shell}
+      </Pressable>
+    );
+  }
+
+  if (kind === 'input' && !frozen) {
+    return (
+      <Pressable
+        disabled={disabled}
+        onPress={focusNativeInput}
+        style={styles.pressableHost}
+        accessibilityRole="none"
+        pointerEvents="box-none"
       >
         {shell}
       </Pressable>
@@ -239,6 +347,10 @@ const styles = StyleSheet.create({
   },
   docText: {
     flexShrink: 1,
+    minWidth: 0,
+  },
+  docTextFade: {
+    flex: 1,
     minWidth: 0,
   },
   inputWithClear: {

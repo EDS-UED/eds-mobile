@@ -7,6 +7,7 @@ import type {
   EgGlassCapsuleIconCount,
   EgGlassCapsuleKind,
 } from '../EgGlassCapsule.types.js';
+import { mergeEgGlassCapsuleHostStyle } from './mergeEgGlassCapsuleHostStyle.js';
 import {
   resolveEgGlassCapsuleNativeContainerStyle,
   resolveEgGlassCapsuleNativePressableStyle,
@@ -54,7 +55,7 @@ export function resolveEgGlassCapsuleNativeLayout(input: {
 
   return {
     shape,
-    containerStyle: StyleSheet.flatten([container, style]) as ViewStyle,
+    containerStyle: mergeEgGlassCapsuleHostStyle(container, style),
     contentStyle,
   };
 }

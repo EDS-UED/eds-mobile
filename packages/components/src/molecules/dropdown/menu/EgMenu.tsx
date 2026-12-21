@@ -1,3 +1,5 @@
+import type { ViewProps } from 'react-native';
+
 import type { EgMenuProps } from './EgMenu.types.js';
 import { EgMenuNative } from './EgMenuNative.js';
 import { EgMenuRn } from './EgMenuRn.js';
@@ -10,9 +12,15 @@ export {
 } from './_shared/resolveEgMenuStack.js';
 export { EG_MENU_DEMO_SECTIONS } from './_shared/egMenuModel.js';
 
-/** 分组浮层菜单 — iOS 26+ / RN 同视觉；触发器 + 锚定 blur 面板。 */
-export function EgMenu(props: EgMenuProps) {
-  if (!props.forceRnImplementation && resolveEgMenuRenderStack() === 'native') {
+/**
+ * 分组浮层菜单 — iOS 26+ **列表** `MenuView`；**Confirmation** 各端 RN 锚定浮层（含 iOS 26+）。
+ */
+export function EgMenu(props: EgMenuProps & Pick<ViewProps, 'style'>) {
+  const useNativeListMenu =
+    props.confirmation == null &&
+    !props.forceRnImplementation &&
+    resolveEgMenuRenderStack() === 'native';
+  if (useNativeListMenu) {
     return <EgMenuNative {...props} />;
   }
   return <EgMenuRn {...props} />;

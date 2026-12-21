@@ -8,7 +8,6 @@ export type VerifyDemoParams = {
   state: EgVerifyState;
   defaultValue?: string;
   verification?: string;
-  passwordErrorText?: string;
   countdownSeconds: number | null;
 };
 
@@ -21,10 +20,8 @@ export function buildVerifyDemoParams(state: Record<string, unknown>): Record<st
   };
   const defaultValue = String(merged.defaultValue ?? '').trim();
   const verification = String(merged.verification ?? '').trim();
-  const passwordErrorText = String(merged.passwordErrorText ?? '').trim();
   if (defaultValue) out.defaultValue = defaultValue;
   if (verification) out.verification = verification;
-  if (passwordErrorText) out.passwordErrorText = passwordErrorText;
   if (merged.countdownSeconds !== '' && merged.countdownSeconds != null) {
     out.countdownSeconds = String(merged.countdownSeconds);
   }
@@ -46,7 +43,6 @@ export function parseVerifyDemoParams(
     state: (Array.isArray(params.state) ? params.state[0] : params.state ?? 'idle') as EgVerifyState,
     defaultValue: readOptional(params.defaultValue),
     verification: readOptional(params.verification),
-    passwordErrorText: readOptional(params.passwordErrorText),
     countdownSeconds: Number.isFinite(countdownSeconds) ? countdownSeconds : 60,
   };
 }

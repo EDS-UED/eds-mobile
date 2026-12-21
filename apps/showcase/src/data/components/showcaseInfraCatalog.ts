@@ -27,10 +27,13 @@ export const SHOWCASE_ITEM_BODY_SLUG = 'item-body';
 export const SHOWCASE_TAB_BAR_TEXT_SLUG = 'tab-bar-text';
 
 export const SHOWCASE_LINK_BODY_SLUG = 'link-body';
+export const SHOWCASE_INPUT_CONTROL_BODY_SLUG = 'input-control-body';
 
 export const SHOWCASE_BUTTON_BODY_SLUG = 'button-body';
 
 export const SHOWCASE_INPUT_BODY_SLUG = 'input-body';
+
+export const SHOWCASE_INPUT_CODE_BODY_SLUG = 'input-code-body';
 
 export const SHOWCASE_SEARCH_BODY_SLUG = 'search-body';
 
@@ -156,6 +159,16 @@ export const SHOWCASE_INFRA_CATALOG: ShowcaseInfraEntry[] = [
     kind: 'component',
   },
   {
+    figmaName: 'EgInputCode',
+    showcaseLabel: 'Input Code',
+    exportName: 'EgInputCode',
+    tier: 'molecules',
+    family: 'input-code',
+    slug: SHOWCASE_INPUT_CODE_BODY_SLUG,
+    figmaPage: INFRA_PAGE,
+    kind: 'component',
+  },
+  {
     figmaName: 'EgSearch',
     showcaseLabel: 'Search',
     exportName: 'EgSearch',
@@ -186,12 +199,12 @@ export const SHOWCASE_INFRA_CATALOG: ShowcaseInfraEntry[] = [
     kind: 'component',
   },
   {
-    figmaName: 'EgGlassCapsule',
-    showcaseLabel: 'Glass Button',
-    exportName: 'EgGlassCapsule',
+    figmaName: 'EgInputControl',
+    showcaseLabel: '键盘附加条 · Glass Box',
+    exportName: 'EgInputControl',
     tier: 'molecules',
-    family: 'glass-button',
-    slug: SHOWCASE_GLASS_BUTTON_BODY_SLUG,
+    family: 'input-control',
+    slug: SHOWCASE_INPUT_CONTROL_BODY_SLUG,
     figmaPage: INFRA_PAGE,
     kind: 'component',
   },

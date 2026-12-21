@@ -26,22 +26,27 @@ export function FieldChevron({ mode = 'light', disabled = false }: { mode?: Them
   );
 }
 
-/** Figma Input Entering — 16px eds-close，无圆形底。 */
+/** 与 {@link EgSearch} 一致 · `eds-close-circle-fill` · sm。 */
 export function FieldInlineClear({
   mode = 'light',
+  enabled = true,
   onPress,
 }: {
   mode?: ThemeMode;
+  /** 有内容时可点 · 否则 `status-disable-base` 展示。 */
+  enabled?: boolean;
   onPress?: () => void;
 }) {
+  const clearColorToken = enabled ? 'text-base-primary' : 'status-disable-base';
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Clear"
+      disabled={!enabled}
       onPress={onPress}
       style={styles.inlineClear}
     >
-      <EgSymbol name="eds-close" size="xs" mode={mode} />
+      <EgSymbol name="eds-close-circle-fill" size="sm" mode={mode} strokeColorToken={clearColorToken} />
     </Pressable>
   );
 }

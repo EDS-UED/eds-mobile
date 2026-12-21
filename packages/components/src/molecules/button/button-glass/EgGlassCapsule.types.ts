@@ -50,4 +50,6 @@ export type EgGlassCapsuleProps = {
   testID?: string;
   accessibilityLabel?: string;
   style?: ViewStyle;
+  /** 仅短按松手触发 `onPress`（Search 关闭钮等）。 */
+  pressOnQuickTapOnly?: boolean;
 };

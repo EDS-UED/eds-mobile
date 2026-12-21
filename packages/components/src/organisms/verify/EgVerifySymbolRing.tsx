@@ -8,6 +8,7 @@ import {
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { EgSymbol } from '../../atoms/_shared/symbol/EgSymbol.js';
+import { resolveColor } from '../../shared/resolveColor.js';
 import { getThemeColors, mobileTheme } from '../../theme/index.js';
 import type { ThemeMode } from '../../theme/index.js';
 import type { EgVerifyState } from './EgVerify.types.js';
@@ -17,6 +18,8 @@ export type EgVerifySymbolRingProps = {
   /** 追光 · 默认 `state === 'verifying'`。 */
   ringActive?: boolean;
   iconName: string;
+  /** 非 success / locked 时内圈底 · 缺省 `material-brand-weaken`。 */
+  innerSurfaceToken?: string;
   mode?: ThemeMode;
   testID?: string;
   style?: StyleProp<ViewStyle>;
@@ -27,6 +30,7 @@ export function EgVerifySymbolRing({
   state,
   ringActive,
   iconName,
+  innerSurfaceToken,
   mode = 'light',
   testID = 'eg-verify-symbol-ring',
   style,
@@ -40,22 +44,34 @@ export function EgVerifySymbolRing({
   const successMild = colors['status-success-mild'] as string;
 
   const showSuccessTick = state === 'success';
+  const showLocked = state === 'locked';
   const dotsActive = ringActive ?? state === 'verifying';
   const waitingTone = state === 'idle' || state === 'error';
+  const dangerMild = colors['status-danger-mild'] as string;
+  const dangerWeaken = colors['status-danger-weaken'] as string;
 
-  const ringDotColor = showSuccessTick
-    ? successMild
-    : waitingTone
-      ? disableBrand
-      : brandPrimary;
-  const ringDotIdleColor = showSuccessTick
-    ? successMild
-    : waitingTone
-      ? disableBrand
-      : brandTertiary;
-  const innerBackground = showSuccessTick
-    ? successWeaken
-    : (colors['material-brand-weaken'] as string);
+  const ringDotColor = showLocked
+    ? dangerMild
+    : showSuccessTick
+      ? successMild
+      : waitingTone
+        ? disableBrand
+        : brandPrimary;
+  const ringDotIdleColor = showLocked
+    ? dangerMild
+    : showSuccessTick
+      ? successMild
+      : waitingTone
+        ? disableBrand
+        : brandTertiary;
+  const innerBackground = showLocked
+    ? dangerWeaken
+    : showSuccessTick
+      ? successWeaken
+      : innerSurfaceToken
+        ? resolveColor(colors, innerSurfaceToken)
+        : (colors['material-brand-weaken'] as string);
+  const symbolStroke = showLocked ? 'status-danger' : 'material-brand';
 
   return (
     <View testID={testID} style={StyleSheet.flatten([styles.host, style])}>
@@ -65,7 +81,7 @@ export function EgVerifySymbolRing({
         ringSize={VERIFY_RING_DEFAULT_SIZE}
         color={ringDotColor}
         idleColor={ringDotIdleColor}
-        idleOpacity={showSuccessTick ? 1 : undefined}
+        idleOpacity={showSuccessTick || showLocked ? 1 : undefined}
         style={StyleSheet.absoluteFill}
       />
       <View
@@ -87,7 +103,7 @@ export function EgVerifySymbolRing({
             name={iconName}
             displayPx={VERIFY_RING_ICON_PX}
             mode={mode}
-            strokeColorToken="material-brand"
+            strokeColorToken={symbolStroke}
           />
         )}
       </View>

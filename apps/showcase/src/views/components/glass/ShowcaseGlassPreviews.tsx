@@ -12,6 +12,10 @@ import {
   readGlassBlurTier,
   readGlassFaceTier,
   readGlassShadowTier,
+  readGlassBoxRadiusToken,
+  readGlassPressLightTier,
+  readGlassPressScaleTier,
+  readNativeLiquidGlassStyle,
 } from '@/data/tokens/glassEffectCustomizeModel';
 import { useShowcaseColors } from '@/hooks/useShowcaseColors';
 import { GlassBoxEffectPreview } from '@/views/tokens/GlassBoxEffectPreview';
@@ -43,6 +47,11 @@ export function ShowcaseEgGlassPreview(props: ShowcaseEgGlassPreviewProps) {
   const glassFace = readGlassFaceTier(props);
   const glassShadow = glassShadowProp ?? readGlassShadowTier(props);
   const glassBlur = glassBlurProp ?? readGlassBlurTier(props);
+  const nativeLiquidGlassStyle = readNativeLiquidGlassStyle(props);
+  const pressLightTier = box === 'glass-box' ? readGlassPressLightTier(props) : undefined;
+  const pressScaleTier = box === 'glass-box' ? readGlassPressScaleTier(props) : undefined;
+  const glassBoxRadius = box === 'glass-box' ? readGlassBoxRadiusToken(props) : undefined;
+  const useNativeLiquidTuning = box === 'glass-box' || box === 'glass-gray-box';
 
   return (
     <View style={styles.stageWrap} testID={testID}>
@@ -55,6 +64,11 @@ export function ShowcaseEgGlassPreview(props: ShowcaseEgGlassPreviewProps) {
             glassFace={box === 'glass-box' ? glassFace : undefined}
             glassShadow={box === 'glass-box' ? glassShadow : undefined}
             glassBlur={box === 'glass-box' ? glassBlur : undefined}
+            nativeLiquidGlassStyle={useNativeLiquidTuning ? nativeLiquidGlassStyle : undefined}
+            interactive={useNativeLiquidTuning && box === 'glass-box' ? true : undefined}
+            pressLightTier={pressLightTier}
+            pressScaleTier={pressScaleTier}
+            glassBoxRadius={glassBoxRadius}
           />
         </View>
       </GlassBlurScope>

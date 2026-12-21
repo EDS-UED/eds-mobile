@@ -1,5 +1,5 @@
 export { EgPage } from './EgPage.js';
-export type { EgPageProps, EgPageScrollViewHandle } from './EgPage.types.js';
+export type { EgPageProps, EgPageNavBar, EgPageScrollViewHandle } from './EgPage.types.js';
 export {
   EG_PAGE_CONTENT_PADDING_HORIZONTAL,
   EG_PAGE_CONTENT_PADDING_TOP,

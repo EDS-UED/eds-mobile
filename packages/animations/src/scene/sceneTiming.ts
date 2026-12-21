@@ -1,11 +1,11 @@
 /** Desktop eds-* / @keyframes 时序 — RN 1:1（ms）。 */
-export const VERIFY_RING_DOT_COUNT = 48;
+export const VERIFY_RING_DOT_COUNT = 40;
 export const VERIFY_RING_DOT_STEP_DEG = 360 / VERIFY_RING_DOT_COUNT;
-export const VERIFY_RING_DOT_SIZE = 3;
+export const VERIFY_RING_DOT_SIZE = 4;
 /** 外圈点阵容器直径（px）。 */
 export const VERIFY_RING_DEFAULT_SIZE = 104;
 /** 内圈背景圆直径（px）· 与点阵同心叠放。 */
-export const VERIFY_RING_INNER_SIZE = 91;
+export const VERIFY_RING_INNER_SIZE = 88;
 /** 内圈 symbol 绘制边长（px）· Figma 硬编码。 */
 export const VERIFY_RING_ICON_PX = 42;
 export const VERIFY_RING_PULSE_MS = 1400;

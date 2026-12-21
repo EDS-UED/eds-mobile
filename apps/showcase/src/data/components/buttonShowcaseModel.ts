@@ -1,6 +1,10 @@
 import { SHOWCASE_SIZE_OPTIONS_LG_TO_XS } from './showcaseSizeOptions.js';
 
-export type ButtonShowcaseTone = 'brand' | 'decor' | 'danger' | 'option';
+export type ButtonShowcaseTone = 'brand' | 'decor' | 'danger' | 'subtle' | 'option';
+
+export function isButtonShowcaseSubtleTone(tone: string): boolean {
+  return tone === 'subtle' || tone === 'option';
+}
 export type ButtonShowcaseFigmaType = 'primary' | 'secondary' | 'tertiary';
 export type ButtonShowcaseVariant = 'solid' | 'outline' | 'text';
 export type ButtonShowcaseWidth = 'hug' | 'fill';
@@ -10,6 +14,7 @@ export const BUTTON_SHOWCASE_TONES = [
   { value: 'brand', label: '品牌' },
   { value: 'decor', label: '装饰' },
   { value: 'danger', label: '危险' },
+  { value: 'subtle', label: '浅' },
   { value: 'option', label: '边框' },
 ] as const;
 
@@ -70,6 +75,7 @@ const EXPORT_BY_TONE: Record<ButtonShowcaseTone, string> = {
   brand: 'EgBrandButton',
   decor: 'EgDecorButton',
   danger: 'EgDangerButton',
+  subtle: 'EgOptionButton',
   option: 'EgOptionButton',
 };
 

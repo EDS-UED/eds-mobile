@@ -1,6 +1,7 @@
 import {
   EgNavBar,
   type EgNavBarAction,
+  type EgNavBarBackground,
   type EgNavBarScrollEdgeEffect,
   type ThemeMode,
 } from '@eds/mobile-components';
@@ -19,6 +20,7 @@ type ShowcaseRnEgNavBarOverlayProps = {
   right?: EgNavBarAction;
   chromeContext?: 'stack' | 'overlay';
   scrollEdgeEffect?: EgNavBarScrollEdgeEffect;
+  background?: EgNavBarBackground;
   /** 仅显式联调 — 默认 iOS 26+ 走系统栏 hidden/soft，勿在 showcase 内页默认开启。 */
   forceRnOnIos26?: boolean;
   onBack?: () => void;
@@ -41,6 +43,7 @@ export function ShowcaseRnEgNavBarOverlay({
   right,
   chromeContext = 'stack',
   scrollEdgeEffect,
+  background = 'auto',
   forceRnOnIos26 = false,
   onBack,
   leftNavAction,
@@ -65,12 +68,12 @@ export function ShowcaseRnEgNavBarOverlay({
       forceRnImplementation={forceRnOnIos26}
       scrollEdgeEffect={scrollEdgeEffect}
       showLeft={showLeft}
-      showRight={showRight}
-      showTitle={showTitle}
-      background="auto"
-      scrollOffset={scrollOffset}
       left={left}
+      showRight={showRight}
       right={right}
+      showTitle={showTitle}
+      background={background}
+      scrollOffset={background === 'auto' ? scrollOffset : undefined}
     />
   );
 }

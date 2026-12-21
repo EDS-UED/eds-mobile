@@ -17,12 +17,14 @@ function preset(sizeKey: keyof typeof base, lineKey: keyof typeof base, weightKe
 }
 
 const BODY_LARGE_STRONG = preset('size-body-large', 'line-height-body-large', 'weight-medium');
+const BODY_MEDIUM = preset('size-body-medium', 'line-height-body-medium', 'weight-regular');
 const BODY_MEDIUM_STRONG = preset('size-body-medium', 'line-height-body-medium', 'weight-medium');
 const TITLE = preset('size-title', 'line-height-title', 'weight-semibold');
 const HEADLINE = preset('size-headline', 'line-height-headline', 'weight-bold');
 const HERO = preset('size-hero', 'line-height-hero', 'weight-bold');
 const DISPLAY = preset('size-display', 'line-height-display', 'weight-bold');
 const FOOTNOTE_STRONG_TYPO = preset('size-footnote', 'line-height-footnote', 'weight-medium');
+const FOOTNOTE_REGULAR = preset('size-footnote', 'line-height-footnote', 'weight-regular');
 
 /** Body Large Strong · 19 / 26 · `eds-body-large-strong-weight` → weight-medium（500）。 */
 export function presetBodyLargeStrong(): TextPreset {
@@ -49,6 +51,11 @@ export function presetDisplay(): TextPreset {
   return DISPLAY;
 }
 
+/** Footnote · 13 / 16 · 400 — Input Control 中间文案。 */
+export function inputControlValueTypography(): TextPreset {
+  return FOOTNOTE_REGULAR;
+}
+
 /** Footnote Strong · 13 / 16 · `typography-footnote-strong` · weight-medium（500）。 */
 export function presetFootnoteStrong(): TextPreset {
   return FOOTNOTE_STRONG_TYPO;
@@ -62,6 +69,12 @@ export function presetBar(): TextPreset {
 }
 const BODY_SMALL_STRONG = preset('size-body-small', 'line-height-body-small', 'weight-medium');
 
+/** Body Medium · 17 / 24 · `typography-body-medium` · weight-regular（400）。 */
+export function presetBodyMedium(): TextPreset {
+  return BODY_MEDIUM;
+}
+
+/** Body Medium Strong · 17 / 24 · weight-medium（500）。 */
 export function presetBodyMediumStrong(): TextPreset {
   return BODY_MEDIUM_STRONG;
 }

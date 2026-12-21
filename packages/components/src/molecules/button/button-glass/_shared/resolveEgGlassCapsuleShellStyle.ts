@@ -262,3 +262,5 @@ export function resolveEgGlassCapsuleNativeContainerStyle(
     flexShrink: 0,
   };
 }
+
+export { mergeEgGlassCapsuleHostStyle } from './mergeEgGlassCapsuleHostStyle.js';

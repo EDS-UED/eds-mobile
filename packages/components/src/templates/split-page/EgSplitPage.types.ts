@@ -96,7 +96,7 @@ export type EgSplitPageNavBar = {
   pinned?: boolean;
   /** 返回（`eds-arrow-left-ios`）。无工具栏时在栏内最前。 */
   back?: EgSplitPageNavBarSystemAction;
-  /** 关闭（`eds-close`）。无工具栏时在栏内最后。 */
+  /** 关闭（`eds-close`）。无工具栏时：仅关闭在栏左；与返回同屏时在栏右。 */
   close?: EgSplitPageNavBarSystemAction;
   /** 其他操作（保存 / 更多 …）。 */
   actions?: EgSplitPageNavBarAction[];

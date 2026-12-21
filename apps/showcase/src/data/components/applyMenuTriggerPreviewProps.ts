@@ -18,7 +18,9 @@ function isMenuPreviewEntry(
     entry.family === 'dropdown' ||
     entry.exportName === 'EgMenu' ||
     entry.exportName === 'EgMenuTrigger' ||
-    MENU_PREVIEW_SLUGS.has(entry.slug)
+    entry.exportName === 'EgMenuConfirmation' ||
+    MENU_PREVIEW_SLUGS.has(entry.slug) ||
+    entry.slug === 'dropdown-confirmation'
   );
 }
 
@@ -41,6 +43,28 @@ export function applyMenuTriggerPreviewProps(
     return props;
   }
 
+  if (entry.exportName === 'EgMenuConfirmation' || entry.slug === 'dropdown-confirmation') {
+    const {
+      triggerVariant: _tv,
+      triggerIcon: _ti,
+      triggerSlotLabel = '打开确认菜单',
+      buttonPreset: _bp,
+      size: _sz,
+      disabled: _dis,
+      ...rest
+    } = props;
+    const label =
+      typeof triggerSlotLabel === 'string' && triggerSlotLabel.length > 0
+        ? triggerSlotLabel
+        : '打开确认菜单';
+    return coerceMenuLayoutProps({
+      ...stripMenuCustomizeMeta(rest),
+      sections: [],
+      trigger: (ctx: { open: () => void; disabled: boolean; nativeMenuHost?: boolean }) =>
+        createElement(ShowcaseMenuSlotTrigger, { ...ctx, label }),
+    });
+  }
+
   const { triggerVariant = 'capsule', triggerSlotLabel = '自定义触发器', ...rest } = props;
   const sections = buildMenuSectionsFromCustomize(props);
   const defaultSelectedId = resolveMenuDefaultSelectedId(props, sections);
@@ -56,7 +80,7 @@ export function applyMenuTriggerPreviewProps(
     const label = typeof triggerSlotLabel === 'string' ? triggerSlotLabel : '自定义触发器';
     return {
       ...withSections,
-      trigger: (ctx: { open: () => void; disabled: boolean }) =>
+      trigger: (ctx: { open: () => void; disabled: boolean; nativeMenuHost?: boolean }) =>
         createElement(ShowcaseMenuSlotTrigger, { ...ctx, label }),
     };
   }

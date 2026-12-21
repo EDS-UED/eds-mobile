@@ -1,9 +1,12 @@
 import { mobileTheme } from '../../../theme/index.js';
 
+import { egSegmentedControlLabelTypography } from './egTabTypography.js';
+
 export type EgSegmentedControlSize = 'lg' | 'md' | 'sm';
 
 const spacing = mobileTheme.spacing;
 const footnoteLineHeight = mobileTheme.typography.base['line-height-footnote'] as number;
+const footnoteFontSize = mobileTheme.typography.base['size-footnote'] as number;
 
 /**
  * 轨道与分段/指示胶囊的间距 · 四向 `spacing-05`（2px）。
@@ -55,4 +58,25 @@ export function egSegmentedControlSegmentMinHeight(size: EgSegmentedControlSize)
 export function egSegmentedControlTrackMinHeight(size: EgSegmentedControlSize): number {
   const inset = egSegmentedControlTrackPadding();
   return inset * 2 + egSegmentedControlSegmentMinHeight(size);
+}
+
+/**
+ * iOS SwiftUI segmented `Host` 仅纵向 `matchContents` 时，RN 父级须给出横向提议宽度，否则 0 宽空白。
+ * 按 Footnote 字阶粗算各段最小宽（偏保守，避免裁切）。
+ */
+export function egSegmentedControlNativeHugMinWidth(
+  labels: readonly string[],
+  size: EgSegmentedControlSize = 'lg',
+): number {
+  const { paddingHorizontal } = egSegmentedControlSegmentPadding(size);
+  const labelType = egSegmentedControlLabelTypography();
+  const glyph = (labelType.fontSize as number | undefined) ?? footnoteFontSize;
+  const perChar = glyph * 0.62;
+  const segmentFloor = glyph * 3.2;
+  const inset = egSegmentedControlTrackPadding() * 2;
+  const segmentsTotal = labels.reduce((sum, label) => {
+    const textWidth = Math.max(label.length * perChar, segmentFloor);
+    return sum + textWidth + paddingHorizontal * 2;
+  }, 0);
+  return Math.ceil(inset + segmentsTotal);
 }

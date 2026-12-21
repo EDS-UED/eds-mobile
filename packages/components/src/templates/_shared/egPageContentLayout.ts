@@ -34,6 +34,22 @@ export function resolveEgPageContentPaddingTopFromPreset(
   return EG_PAGE_CONTENT_PADDING_TOP_PRESETS[preset] ?? EG_PAGE_CONTENT_PADDING_TOP_PRESETS.lg;
 }
 
+/** `never` 模式下顶栏占位（不含 `contentPaddingTop`）；`automatic` 为 0。 */
+export function resolveEgPageNavContentInsetTop({
+  contentInsetAdjustmentBehavior,
+  topInset = 0,
+  scrollTopInset,
+}: {
+  contentInsetAdjustmentBehavior: 'automatic' | 'never';
+  topInset?: number;
+  scrollTopInset?: number;
+}): number {
+  if (contentInsetAdjustmentBehavior === 'automatic') {
+    return 0;
+  }
+  return scrollTopInset ?? (topInset > 0 ? topInset : 0);
+}
+
 export function resolveEgPageScrollPaddingTop({
   contentInsetAdjustmentBehavior,
   topInset = 0,

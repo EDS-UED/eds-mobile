@@ -42,6 +42,9 @@ export type EgSlideTrackOptions = {
   disabled?: boolean;
   /** 按下整条缩放（glass press · sm）。默认 true。 */
   pressScale?: boolean;
+  /** 整条按下 / 抬手 — 供 Glass Box 按压提亮（`EgGlassBoxFieldPressLayer`）等。 */
+  onTrackPressIn?: () => void;
+  onTrackPressOut?: () => void;
   /** 拖动时滑块跟手；关闭后只在松手位置弹簧滑入。默认 true。 */
   followDrag?: boolean;
   haptic?: boolean;

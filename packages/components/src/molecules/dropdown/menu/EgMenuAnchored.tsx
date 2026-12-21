@@ -29,17 +29,25 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { EgSymbol } from '../../../atoms/_shared/symbol/EgSymbol.js';
 import { EgDivider } from '../../../atoms/divider/divider/EgDivider.js';
+import { resolveEgGlassBoxNativeInteractive } from '../../../atoms/glass/glassBoxInteractive.js';
 import { EgGlass } from '../../../atoms/glass/EgGlass.js';
-import { EG_GLASS_BOX_PANEL } from '../../../atoms/glass/egGlassBoxPresets.js';
+import {
+  EG_GLASS_BOX_PANEL,
+  resolveGlassBoxCompositionFromPreset,
+} from '../../../atoms/glass/egGlassBoxPresets.js';
+import {
+  EgGlassBoxFieldPressLayer,
+  type useEgGlassBoxFieldPress,
+} from '../../input/_shared/egGlassBoxFieldPress.js';
 import {
   GlassBoxEdgeOuterLayers,
   isGlassBoxEdgeOuterLayer,
 } from '../../../atoms/glass/GlassBoxEdgeLayers.js';
 import { resolveGlassBoxSmoothCurve } from '../../../atoms/glass/glassBoxSmoothPath.js';
-import { getNativeGlassView } from '../../../atoms/glass/nativeLiquidGlass.js';
+import { getNativeGlassView, isNativeLiquidGlassAvailable } from '../../../atoms/glass/nativeLiquidGlass.js';
+import { isIos26OrLater } from '../../../shared/iosVersion.js';
 import { shouldUseEgGlassNativeStack } from '../../../atoms/glass/resolveEgGlassStack.js';
 import { rnGlassBoxOuterShadowHostStyle } from '../../../atoms/glass/glassBoxRnStyle.js';
-import { resolveGlassBoxComposition } from '../../../atoms/glass/resolveGlassBox.js';
 import { edsFontStyle } from '../../../shared/fontFamily.js';
 import { EG_SCROLL_INDICATOR_HIDDEN } from '../../../shared/scrollIndicator.js';
 import { SmoothCornerView } from '../../../shared/smoothCorner/SmoothCornerView.js';
@@ -60,6 +68,10 @@ import {
   menuTriggerLift,
   menuTriggerStyle,
 } from '../../../shared/motion/menuMotion.js';
+import {
+  countEgMenuConfirmationRevealRows,
+  EgMenuConfirmationPanel,
+} from './_shared/egMenuConfirmationPanel.js';
 import {
   partitionMenuItemHitRects,
   type EgMenuItemHitRect,
@@ -92,7 +104,12 @@ import {
   resolveEgMenuPanelFrame,
   type EgMenuAnchorRect,
 } from './_shared/resolveEgMenuPanelFrame.js';
-import type { EgMenuItem, EgMenuProps, EgMenuSection } from './EgMenu.types.js';
+import type {
+  EgMenuConfirmationContent,
+  EgMenuItem,
+  EgMenuProps,
+  EgMenuSection,
+} from './EgMenu.types.js';
 import {
   useEgMenuTrackInteraction,
   type EgMenuStretchState,
@@ -114,12 +131,17 @@ type MeasurableNode = {
   measureInWindow: (callback: (x: number, y: number, width: number, height: number) => void) => void;
 };
 
-/** 逐行显出的行数：分组标题与条目各占一行（分隔线随其后一行）。 */
-function countEgMenuRevealRows(sections: EgMenuSection[]) {
-  return sections.reduce(
+/** 逐行显出的行数：Confirmation 文案/按钮 + 分组标题与条目各占一行。 */
+function countEgMenuRevealRows(
+  sections: EgMenuSection[],
+  confirmation?: EgMenuConfirmationContent,
+) {
+  const confirmationRows = countEgMenuConfirmationRevealRows(confirmation);
+  const sectionRows = sections.reduce(
     (count, section) => count + (section.title ? 1 : 0) + section.items.length,
     0,
   );
+  return confirmationRows + sectionRows;
 }
 
 type EgMenuRevealClock = {
@@ -147,6 +169,9 @@ function EgMenuRevealRow({
 
 type EgMenuPanelProps = {
   sections: EgMenuSection[];
+  confirmation?: EgMenuConfirmationContent;
+  onConfirmationConfirm?: () => void;
+  onConfirmationCancel?: () => void;
   selectedId?: string;
   mode: NonNullable<EgMenuProps['mode']>;
   onPick: (item: EgMenuItem) => void;
@@ -165,6 +190,9 @@ type EgMenuPanelProps = {
 
 function EgMenuPanel({
   sections,
+  confirmation,
+  onConfirmationConfirm,
+  onConfirmationCancel,
   selectedId,
   mode,
   onPick,
@@ -179,6 +207,9 @@ function EgMenuPanel({
   const colors = getThemeColors(mode);
   const containerPadH = egMenuContainerPaddingHorizontalPx();
   const containerPadV = egMenuContainerPaddingVerticalPx();
+  const confirmationOnly = Boolean(confirmation) && sections.length === 0;
+  const scrollPadH = confirmationOnly ? 0 : containerPadH;
+  const scrollPadV = confirmationOnly ? 0 : containerPadV;
   const itemPadV = egMenuItemPaddingVerticalPx();
   const itemPadStart = egMenuItemPaddingStartPx();
   const itemPadEnd = egMenuItemPaddingEndPx();
@@ -196,6 +227,8 @@ function EgMenuPanel({
   const [contentHeight, setContentHeight] = useState(0);
   const [trackActive, setTrackActive] = useState(false);
   const needsScroll = contentHeight > maxScrollHeight;
+  /** Glass Box 按压变亮 · {@link EgGlassBoxFieldPressLayer} 在每帧写入。 */
+  const glassPressBindingsRef = useRef<ReturnType<typeof useEgGlassBoxFieldPress>>({});
 
   const flatItems = useMemo(
     () => sections.flatMap((section) => section.items),
@@ -315,6 +348,16 @@ function EgMenuPanel({
     [itemById, onPick],
   );
 
+  const onTrackActiveChange = useCallback((active: boolean) => {
+    setTrackActive(active);
+    const bindings = glassPressBindingsRef.current;
+    if (active) {
+      bindings.onPressIn?.();
+    } else {
+      bindings.onPressOut?.();
+    }
+  }, []);
+
   const { gesture, hoverItemId } = useEgMenuTrackInteraction({
     disabled: false,
     layoutsShared,
@@ -322,11 +365,19 @@ function EgMenuPanel({
     scrollOffsetY,
     isItemDisabled,
     onTapItem: handleTapItem,
-    onTrackActiveChange: setTrackActive,
+    onTrackActiveChange,
     stretch,
     menuPanelBounds,
     hitTestUsesLocalY: true,
   });
+
+  const syncGlassPressIn = useCallback(() => {
+    glassPressBindingsRef.current.onPressIn?.();
+  }, []);
+
+  const syncGlassPressOut = useCallback(() => {
+    glassPressBindingsRef.current.onPressOut?.();
+  }, []);
 
   const selectionIconName = egMenuItemSelectionIconName();
   const selectionIconPx = egMenuItemSelectionIconDisplayPx();
@@ -341,6 +392,9 @@ function EgMenuPanel({
         },
         glassHost: {
           overflow: 'hidden',
+        },
+        glassHostNativeLiquid: {
+          overflow: 'visible',
         },
         scroll: {
           maxHeight: maxScrollHeight,
@@ -427,21 +481,21 @@ function EgMenuPanel({
   );
 
   const sectionRevealStart = useMemo(() => {
-    let next = 0;
+    let next = countEgMenuConfirmationRevealRows(confirmation);
     return sections.map((section) => {
       const start = next;
       next += (section.title ? 1 : 0) + section.items.length;
       return start;
     });
-  }, [sections]);
+  }, [confirmation, sections]);
 
   const menuScroll = (
     <View collapsable={false} style={styles.innerTrack}>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={{
-          paddingHorizontal: containerPadH,
-          paddingVertical: containerPadV,
+          paddingHorizontal: scrollPadH,
+          paddingVertical: scrollPadV,
         }}
         keyboardShouldPersistTaps="handled"
         nestedScrollEnabled
@@ -465,6 +519,14 @@ function EgMenuPanel({
             collapsable={false}
             onLayout={scheduleRebuildHitRects}
           >
+          {confirmation ? (
+            <EgMenuConfirmationPanel
+              confirmation={confirmation}
+              mode={mode}
+              onConfirm={() => onConfirmationConfirm?.()}
+            />
+          ) : null}
+          {confirmation && sections.length > 0 ? <View style={{ height: sectionGap }} /> : null}
           {sections.map((section, sectionIndex) => {
             const revealStart = sectionRevealStart[sectionIndex] ?? 0;
             const itemRevealStart = revealStart + (section.title ? 1 : 0);
@@ -508,6 +570,8 @@ function EgMenuPanel({
                       <GesturePressable
                         disabled={item.disabled}
                         onPress={() => handleTapItem(item.id)}
+                        onPressIn={item.disabled ? undefined : syncGlassPressIn}
+                        onPressOut={item.disabled ? undefined : syncGlassPressOut}
                         accessibilityRole="menuitem"
                         accessibilityState={{ selected, disabled: item.disabled }}
                       >
@@ -566,14 +630,37 @@ function EgMenuPanel({
     </View>
   );
 
+  const nativeMenuLiquidGlass =
+    Platform.OS === 'ios' &&
+    isIos26OrLater() &&
+    isNativeLiquidGlassAvailable() &&
+    shouldUseEgGlassNativeStack(EG_GLASS_BOX_PANEL.box);
+
+  const glassNativeInteractive = resolveEgGlassBoxNativeInteractive({ interactive: true });
+
   return (
-    <View style={[styles.glass, styles.glassHost]}>
-      {/* 玻璃须在内容之下：iOS BlurView 会模糊其背后的一切；内容留在布局流中撑开面板高度。 */}
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <EgGlass {...EG_GLASS_BOX_PANEL} mode={mode} style={StyleSheet.absoluteFill} />
-      </View>
-      <Animated.View style={contentAnimatedStyle}>{menuScroll}</Animated.View>
-    </View>
+    <EgGlassBoxFieldPressLayer enabled pressScaleTier="sm" pressLightTier="low">
+      {({ bindings }) => {
+        glassPressBindingsRef.current = bindings;
+        return (
+          <View
+            style={[styles.glass, nativeMenuLiquidGlass ? styles.glassHostNativeLiquid : styles.glassHost]}
+          >
+            {/* 玻璃须在内容之下：iOS BlurView 会模糊其背后的一切；内容留在布局流中撑开面板高度。 */}
+            <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+              <EgGlass
+                {...EG_GLASS_BOX_PANEL}
+                mode={mode}
+                interactive={glassNativeInteractive}
+                borderRadiusOverride={itemRadius}
+                style={StyleSheet.absoluteFill}
+              />
+            </View>
+            <Animated.View style={contentAnimatedStyle}>{menuScroll}</Animated.View>
+          </View>
+        );
+      }}
+    </EgGlassBoxFieldPressLayer>
   );
 }
 
@@ -595,6 +682,7 @@ export function EgMenuAnchored(props: EgMenuProps) {
     align = 'start',
     menuWidth = EG_MENU_DEFAULT_WIDTH_PX,
     menuMaxHeight = EG_MENU_DEFAULT_MAX_HEIGHT_PX,
+    confirmation,
   } = props;
 
   const sections = normalizeEgMenuSections({ sections: sectionsProp, items });
@@ -614,7 +702,7 @@ export function EgMenuAnchored(props: EgMenuProps) {
   const stretchAmountY = useSharedValue(0);
   const stretchDirX = useSharedValue(1);
   const stretchDirY = useSharedValue(1);
-  const revealRowCount = countEgMenuRevealRows(sections);
+  const revealRowCount = countEgMenuRevealRows(sections, confirmation);
   const revealTotalMs = menuContentRevealTotalMs(revealRowCount);
   const maxScrollHeight = resolveEgMenuMaxScrollHeight(menuMaxHeight);
   const [measureToken, setMeasureToken] = useState(0);
@@ -689,6 +777,9 @@ export function EgMenuAnchored(props: EgMenuProps) {
           overflow: 'hidden',
           borderCurve: 'continuous',
         },
+        shellNativeLiquid: {
+          overflow: 'visible',
+        },
         shadow: {
           ...StyleSheet.absoluteFill,
           borderCurve: 'continuous',
@@ -727,6 +818,16 @@ export function EgMenuAnchored(props: EgMenuProps) {
     }
   };
 
+  const handleConfirmationConfirm = () => {
+    confirmation?.onConfirm?.();
+    closeMenu();
+  };
+
+  const handleConfirmationCancel = () => {
+    confirmation?.onCancel?.();
+    closeMenu();
+  };
+
   const frame =
     anchor != null
       ? resolveEgMenuPanelFrame({
@@ -744,22 +845,33 @@ export function EgMenuAnchored(props: EgMenuProps) {
     placement === 'top' ? 'bottom' : 'top'
   }`;
 
-  const panelAnimatedStyle = useAnimatedStyle(() =>
-    menuContainerStyle(
+  const useNativeMenuLiquidGlass = useMemo(
+    () =>
+      Platform.OS === 'ios' &&
+      isIos26OrLater() &&
+      isNativeLiquidGlassAvailable() &&
+      shouldUseEgGlassNativeStack(EG_GLASS_BOX_PANEL.box),
+    [],
+  );
+
+  const panelAnimatedStyle = useAnimatedStyle(() => {
+    const motion = menuContainerStyle(
       progress.value,
       reduceMotion,
       menuOriginScale,
       closing.value,
-    ),
-  );
+    );
+    if (!useNativeMenuLiquidGlass) {
+      return motion;
+    }
+    return {
+      opacity: 1,
+      transform: motion.transform ?? [],
+    };
+  }, [useNativeMenuLiquidGlass]);
 
   const glassComposition = useMemo(
-    () =>
-      resolveGlassBoxComposition(EG_GLASS_BOX_PANEL.box, mode, {
-        glassFace: EG_GLASS_BOX_PANEL.glassFace,
-        glassShadow: EG_GLASS_BOX_PANEL.glassShadow,
-        glassBlur: EG_GLASS_BOX_PANEL.glassBlur,
-      }),
+    () => resolveGlassBoxCompositionFromPreset(EG_GLASS_BOX_PANEL, mode),
     [mode],
   );
   const panelRadius = glassComposition.borderRadius ?? (mobileTheme.spacing['radius-lg'] as number);
@@ -961,10 +1073,19 @@ export function EgMenuAnchored(props: EgMenuProps) {
                       />
                     </Animated.View>
                   ) : null}
-                  <Animated.View style={[shellStyles.shell, shellAnimatedStyle]}>
+                  <Animated.View
+                    style={[
+                      shellStyles.shell,
+                      shellAnimatedStyle,
+                      useNativeMenuLiquidGlass ? shellStyles.shellNativeLiquid : null,
+                    ]}
+                  >
                     <EgMenuPanel
                       measureToken={measureToken}
                       sections={sections}
+                      confirmation={confirmation}
+                      onConfirmationConfirm={handleConfirmationConfirm}
+                      onConfirmationCancel={handleConfirmationCancel}
                       selectedId={selectedId}
                       mode={mode}
                       menuWidth={menuWidth}

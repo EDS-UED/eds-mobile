@@ -45,14 +45,17 @@ export function useShowcaseStackNav(title: string, navExtras?: UseShowcaseStackN
   const showRight = navExtras?.showRight ?? false;
   const right = navExtras?.right;
   const inlineLargeTitle = navExtras?.inlineLargeTitle ?? false;
-  const leftNavAction =
-    navExtras?.leftNavAction ??
-    ({
-      kind: 'icon',
-      icon: 'eds-arrow-left-ios',
-      accessibilityLabel: '返回',
-      onPress: () => navigation.goBack(),
-    } satisfies EgNavBarAction);
+  const defaultBackAction = useMemo(
+    () =>
+      ({
+        kind: 'icon',
+        icon: 'eds-arrow-left-ios',
+        accessibilityLabel: '返回',
+        onPress: () => navigation.goBack(),
+      }) satisfies EgNavBarAction,
+    [navigation],
+  );
+  const leftNavAction = navExtras?.leftNavAction ?? defaultBackAction;
   const showNavTitle =
     navExtras?.showNavTitle === false
       ? false
@@ -63,7 +66,8 @@ export function useShowcaseStackNav(title: string, navExtras?: UseShowcaseStackN
 
   const stackScreenOptions = useMemo(() => {
     if (native) {
-      return {
+      /** 默认返回走栈级 `egNavBarNativeStackScreenOptions`（`canGoBack`）；仅 `leftNavAction` 覆盖时传 `left`。 */
+      return ({ navigation: stackNav }: { navigation: { goBack: () => void } }) => ({
         ...egNavBarNativeStackOptions({
           title,
           showLeft: true,
@@ -73,11 +77,16 @@ export function useShowcaseStackNav(title: string, navExtras?: UseShowcaseStackN
           scrollEdgeActive,
           deferScrollEdgeToScrollHandler: false,
           mode: colorTheme,
-          left: leftNavAction,
+          left: navExtras?.leftNavAction
+            ? {
+                ...navExtras.leftNavAction,
+                onPress: navExtras.leftNavAction.onPress ?? (() => stackNav.goBack()),
+              }
+            : undefined,
           right,
         }),
         contentStyle: { backgroundColor: pageBackground },
-      };
+      });
     }
 
     return {
@@ -86,10 +95,8 @@ export function useShowcaseStackNav(title: string, navExtras?: UseShowcaseStackN
     };
   }, [
     colorTheme,
-    inlineLargeTitle,
     native,
-    leftNavAction,
-    navigation,
+    navExtras?.leftNavAction,
     pageBackground,
     right,
     scrollEdgeActive,

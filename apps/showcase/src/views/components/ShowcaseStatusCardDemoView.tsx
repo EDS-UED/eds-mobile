@@ -1,4 +1,5 @@
-import { EG_TOAST_BOTTOM_INSET, EgButton, EgStatusCard } from '@eds/mobile-components';
+import { mobileTheme } from '@eds/mobile-tokens/theme';
+import { EgButton, EgStatusCard } from '@eds/mobile-components';
 import { Stack } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -16,7 +17,7 @@ const DEMO_LABEL = '成功';
 export function ShowcaseStatusCardDemoView() {
   const colors = useShowcaseColors();
   const insets = useSafeAreaInsets();
-  const bottomPad = EG_TOAST_BOTTOM_INSET + Math.max(insets.bottom, 0);
+  const bottomPad = (mobileTheme.spacing['spacing-16'] as number) + Math.max(insets.bottom, 0);
   const background = showcaseDetailScreenBackgroundColor(colors);
   const { stackScreenOptions, rnNavBar } = useShowcaseStackNav(DEMO_TITLE);
   const [visible, setVisible] = useState(true);

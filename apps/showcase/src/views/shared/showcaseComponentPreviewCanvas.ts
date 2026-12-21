@@ -34,6 +34,16 @@ export const showcaseSplitPreviewContentStyle: ViewStyle = {
   overflow: 'visible',
 };
 
+/** EgSegmentedControl — 水平 · 垂直居中（系统 / RN 轨均在屏中展示）。 */
+export const showcaseSegmentedControlPreviewContentStyle: ViewStyle = {
+  alignSelf: 'stretch',
+  width: '100%',
+  minHeight: 120,
+  padding: theme.layout.previewContentPadding,
+  alignItems: 'center',
+  justifyContent: 'center',
+};
+
 /** EgSwitch / EgDataList — 左对齐拉伸；居中会把轨宽收成「像 MD」。 */
 export const showcaseTogglePreviewContentStyle: ViewStyle = {
   alignSelf: 'stretch',

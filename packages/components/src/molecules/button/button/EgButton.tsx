@@ -16,6 +16,7 @@ export function EgButton({ tone = 'brand', testID, ...props }: EgButtonProps) {
       return <EgDecorButton {...common} testID={testID ?? 'button-decor'} />;
     case 'danger':
       return <EgDangerButton {...common} testID={testID ?? 'button-danger'} />;
+    case 'subtle':
     case 'option':
       return <EgOptionButton {...common} testID={testID ?? 'button-option'} />;
     case 'brand':

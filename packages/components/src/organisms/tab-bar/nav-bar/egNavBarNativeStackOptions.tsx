@@ -161,7 +161,7 @@ export function egNavBarNativeStackOptions(input: EgNavBarNativeStackOptionsInpu
       ? { fontWeight: '600' }
       : (edsFontStyle('600') as { fontFamily?: string });
 
-  return {
+  const options: EgNavBarNativeStackOptions = {
     headerShown: true,
     headerTransparent: true,
     headerShadowVisible: false,
@@ -175,18 +175,25 @@ export function egNavBarNativeStackOptions(input: EgNavBarNativeStackOptionsInpu
     headerBackVisible: showLeft && left == null,
     headerLeft: undefined,
     headerRight: undefined,
-    unstable_headerLeftItems:
-      showLeft && left
-        ? () => [egNavBarNativeStackHeaderGlassItem(<NativeBarItem action={left} mode={mode} />)]
-        : showLeft
-          ? undefined
-          : () => [],
-    unstable_headerRightItems:
-      showRight && right
-        ? () => [egNavBarNativeStackHeaderGlassItem(<NativeBarItem action={right} mode={mode} />)]
-        : undefined,
     ...(scrollEdgeEffects ? { scrollEdgeEffects } : null),
   };
+
+  if (showLeft && left) {
+    options.unstable_headerLeftItems = () => [
+      egNavBarNativeStackHeaderGlassItem(<NativeBarItem action={left} mode={mode} />),
+    ];
+  } else if (!showLeft) {
+    options.unstable_headerLeftItems = () => [];
+  }
+  /** `showLeft && !left` — 不写 `unstable_headerLeftItems`，保留栈级 `egNavBarNativeStackScreenOptions` 的 `canGoBack` 返回钮。 */
+
+  if (showRight && right) {
+    options.unstable_headerRightItems = () => [
+      egNavBarNativeStackHeaderGlassItem(<NativeBarItem action={right} mode={mode} />),
+    ];
+  }
+
+  return options;
 }
 
 export type EgNavBarNativeStackScreenOptionsInput = Pick<

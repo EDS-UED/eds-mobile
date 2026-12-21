@@ -25,7 +25,8 @@ export function normalizeEgMenuSections(input: {
   sections?: EgMenuSection[];
   items?: EgMenuItem[];
 }): EgMenuSection[] {
-  if (input.sections && input.sections.length > 0) {
+  /** 显式 `[]` — Confirmation 等仅文案/按钮，不回落 demo 列表。 */
+  if (input.sections !== undefined) {
     return input.sections;
   }
   if (input.items && input.items.length > 0) {

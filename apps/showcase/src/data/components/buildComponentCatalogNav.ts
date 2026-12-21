@@ -42,7 +42,9 @@ export const FAMILY_LABELS: Record<string, string> = {
   'glass-button': 'Glass Button 玻璃按钮',
   'symbol-button': 'Symbol Button 符号按钮',
   link: 'Link 链接',
+  'input-control': 'Input Control 输入附加',
   input: 'Input 输入',
+  'input-code': 'Input Code 验证码',
   search: 'Search 搜索',
   textarea: 'Textarea 文本域',
   tag: 'Tag 标签',
@@ -124,6 +126,11 @@ const SHOWCASE_NAV_PROMOTE_BY_SLUG: Record<
     tier: 'organisms',
     directory: 'packages/components/src/molecules/dropdown/menu',
   },
+  'dropdown-confirmation': {
+    family: 'menu',
+    tier: 'organisms',
+    directory: 'packages/components/src/molecules/dropdown/menu/confirmation',
+  },
   'tab-segmented-control': {
     family: 'segmented-control',
     directory: 'packages/components/src/molecules/tab/segmented-control',
@@ -152,6 +159,10 @@ const SHOWCASE_NAV_PROMOTE_BY_SLUG: Record<
     family: 'link',
     directory: 'packages/components/src/molecules/button/link',
   },
+  'input-control-body': {
+    family: 'input-control',
+    directory: 'packages/components/src/molecules/button/link/input-control',
+  },
   'button-body': {
     family: 'button',
     directory: 'packages/components/src/molecules/button/button',
@@ -176,6 +187,10 @@ const SHOWCASE_NAV_PROMOTE_BY_SLUG: Record<
     family: 'input',
     directory: 'packages/components/src/molecules/input/input',
   },
+  'input-code-body': {
+    family: 'input-code',
+    directory: 'packages/components/src/molecules/input/input-code',
+  },
   'search-body': {
     family: 'search',
     directory: 'packages/components/src/molecules/input/search',
@@ -199,6 +214,10 @@ const SHOWCASE_NAV_PROMOTE_BY_SLUG: Record<
   'input-quick-input': {
     family: 'input-compose',
     directory: 'packages/components/src/molecules/input/quick-input',
+  },
+  'input-code': {
+    family: 'input-code',
+    directory: 'packages/components/src/molecules/input/input-code',
   },
   'input-pointer': {
     family: 'input-compose',
@@ -374,8 +393,8 @@ export const MOLECULES_TIER_SECTION_CHOICE = '选择';
 
 /** 顺序：输入 → 输出 → 反馈 → 标记 → 切换 → 选择 */
 export const MOLECULES_TIER_SECTIONED_FAMILIES: Record<string, readonly string[]> = {
-  [MOLECULES_TIER_SECTION_INPUT]: ['input', 'search', 'textarea'],
-  [MOLECULES_TIER_SECTION_OUTPUT]: ['button', 'glass-button', 'symbol-button', 'link'],
+  [MOLECULES_TIER_SECTION_INPUT]: ['input', 'input-code', 'search', 'textarea'],
+  [MOLECULES_TIER_SECTION_OUTPUT]: ['button', 'glass-button', 'symbol-button', 'link', 'input-control'],
   [MOLECULES_TIER_SECTION_FEEDBACK]: [
     'toast',
     'form-submission',
@@ -421,6 +440,8 @@ const FAMILY_EG_EXPORT_OVERRIDES: Record<string, string> = {
   'glass-button': 'EgGlassCapsule',
   'symbol-button': 'EgSymbolAction',
   link: 'EgLink',
+  'input-control': 'EgInputControl',
+  'input-code': 'EgInputCode',
   search: 'EgSearch',
   textarea: 'EgTextarea',
   toast: 'EgToast',
@@ -474,6 +495,7 @@ const FAMILY_TIER_ROW_HINT_OVERRIDES: Record<string, string> = {
   streamer: '横幅',
   glass: '容器材质',
   input: '文本输入',
+  'input-code': '六位验证码',
   search: '搜索框',
   textarea: '文本域',
   popovers: '浮层',
@@ -488,6 +510,7 @@ const FAMILY_TIER_ROW_HINT_OVERRIDES: Record<string, string> = {
   'toggle-block': '胶囊切换',
   symbol: '图形解析器、含Icon与Crypto',
   link: '文字链接',
+  'input-control': '键盘玻璃附加条',
   'glass-button': '玻璃胶囊',
   'symbol-button': '符号圆钮',
   menu: '触发与下拉',
@@ -524,11 +547,13 @@ const FAMILY_TIER_DIRECT_DETAIL_SLUG: Partial<Record<string, string>> = {
   'scroll-edge': 'glass-scroll-edge',
   'nav-bar': 'tab-bar-nav-bar',
   'segmented-control': 'tab-segmented-control',
+  link: 'link-body',
   button: 'button-body',
+  'input-control': 'input-control-body',
+  input: 'input-input',
   'glass-button': 'button-glass',
   'symbol-button': 'button-icon-container',
-  link: 'link-body',
-  input: 'input-body',
+  'input-code': 'input-code-body',
   search: 'search-body',
   textarea: 'textarea-body',
   toast: 'feedback-toast',
@@ -546,7 +571,6 @@ const FAMILY_TIER_DIRECT_DETAIL_SLUG: Partial<Record<string, string>> = {
   'toggle-block': 'tab-block',
   tab: 'tab-tabs',
   menu: 'menu-body',
-  sheets: 'sheets-body',
   verify: 'verify-body',
   page: 'page-body',
   'page-shot': 'page-shot-body',

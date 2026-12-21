@@ -5,6 +5,10 @@ import {
 } from '@eds/mobile-components';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 
+import {
+  BUTTON_GLASS_SIZE_MODE_STANDARD,
+  resolveShowcaseGlassCapsuleCustomStyle,
+} from '@/data/components/buttonGlassCustomizeModel';
 import { useShowcaseColors } from '@/hooks/useShowcaseColors';
 import { GlassBoxPreviewBackdropGradient } from '@/views/tokens/glassBoxPreviewBackdrop';
 import { GLASS_BOX_BACKDROP_ORB_PX } from '@/views/tokens/glassBoxPreviewMetrics';
@@ -20,6 +24,7 @@ type ShowcaseGlassButtonPreviewProps = Record<string, unknown> & {
   showAvatarSlot?: boolean;
   direction?: 'horizontal' | 'vertical';
   disabled?: boolean;
+  customSize?: string;
   style?: ViewStyle;
 };
 
@@ -61,6 +66,8 @@ export function ShowcaseGlassButtonPreview(props: ShowcaseGlassButtonPreviewProp
     showAvatarSlot = false,
     direction = 'horizontal',
     disabled = false,
+    sizeMode = BUTTON_GLASS_SIZE_MODE_STANDARD,
+    customSize,
     style,
   } = props;
 
@@ -75,12 +82,23 @@ export function ShowcaseGlassButtonPreview(props: ShowcaseGlassButtonPreviewProp
   const iconAltName = String(iconAlt ?? '').trim() || undefined;
   const iconThirdName = String(iconThird ?? '').trim() || undefined;
   const splitGap = egButtonGlassSplitPairGapPx();
-  const previewButtonStyle = styles.previewButtonAlign;
+  const iconCustomShellStyle = isIcon
+    ? resolveShowcaseGlassCapsuleCustomStyle({
+        kind: 'icon',
+        sizeMode,
+        customSize,
+      })
+    : undefined;
+  const iconButtonStyle = (
+    iconCustomShellStyle
+      ? StyleSheet.flatten([styles.previewButtonAlign, iconCustomShellStyle])
+      : styles.previewButtonAlign
+  ) as ViewStyle;
   const sharedIconButtonProps = {
     kind: 'icon' as const,
     mode,
     disabled,
-    style: previewButtonStyle,
+    style: iconButtonStyle,
   };
 
   const noop = () => {};
@@ -126,7 +144,7 @@ export function ShowcaseGlassButtonPreview(props: ShowcaseGlassButtonPreviewProp
       label={label}
       mode={mode}
       disabled={disabled}
-      style={previewButtonStyle}
+      style={styles.previewButtonAlign}
     />
   );
 

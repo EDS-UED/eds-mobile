@@ -33,7 +33,7 @@ const SCENE_ANIMATION_DOC: Record<SceneAnimationSlug, SceneAnimationDoc> = {
         type: 'boolean',
         defaultValue: 'false',
         description:
-          '为 true 时 48 点追光（primary · 3px）；false 时静止（tertiary · opacity 0.48）。',
+          '为 true 时 40 点追光（primary · 4px）；false 时静止（tertiary · opacity 0.48）。',
       },
       {
         name: 'ringSize',

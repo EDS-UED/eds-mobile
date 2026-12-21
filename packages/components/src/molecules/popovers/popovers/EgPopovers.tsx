@@ -1,8 +1,10 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import { LayoutChangeEvent, StyleSheet, View, type ViewProps, type ViewStyle } from 'react-native';
+import { LayoutChangeEvent, Pressable, StyleSheet, View, type ViewProps, type ViewStyle } from 'react-native';
 import { Path, Svg } from 'react-native-svg';
 
 import { GlassBoxEffectLayers } from '../../../atoms/glass/GlassBoxEffectLayers.js';
+import { GlassRnPressLightVeil } from '../../../atoms/glass/GlassRnPressLightVeil.js';
+import { EgGlassBoxFieldPressLayer } from '../../input/_shared/egGlassBoxFieldPress.js';
 import { getMaskedView } from '../../../atoms/glass/nativeMaskedView.js';
 import { resolveGlassBoxComposition } from '../../../atoms/glass/resolveGlassBox.js';
 import {
@@ -13,7 +15,12 @@ import {
   resolvePopoverPanelMins,
 } from '../_shared/popoverShape.js';
 import { resolveEgPopoversPlacement } from '../_shared/resolveEgPopoversPlacement.js';
-import { EG_POPOVERS_GLASS, EG_POPOVERS_RADIUS, EG_POPOVERS_SLOT_PADDING } from './egPopoversMetrics.js';
+import {
+  EG_POPOVERS_GLASS,
+  EG_POPOVERS_PRESS_LIGHT_TIER,
+  EG_POPOVERS_RADIUS,
+  EG_POPOVERS_SLOT_PADDING,
+} from './egPopoversMetrics.js';
 import {
   EgPopoversShellLayers,
   EgPopoversSoftShadow,
@@ -94,55 +101,66 @@ export function EgPopovers({
   const outline = geometry ? buildPopoverOutlinePath(geometry) : '';
 
   return (
-    <View
-      style={StyleSheet.flatten([styles.host, hostInset, geometry ? undefined : styles.unmeasured, style])}
-      testID={testID ?? 'popovers'}
+    <EgGlassBoxFieldPressLayer
+      enabled
+      pressScaleTier="none"
+      pressLightTier={EG_POPOVERS_PRESS_LIGHT_TIER}
     >
-      {geometry ? (
-        <View
-          pointerEvents="none"
-          style={[styles.backdrop, { width: geometry.width, height: geometry.height }]}
+      {({ bindings }) => (
+        <Pressable
+          onPressIn={bindings.onPressIn}
+          onPressOut={bindings.onPressOut}
+          style={StyleSheet.flatten([styles.host, hostInset, geometry ? undefined : styles.unmeasured, style])}
+          testID={testID ?? 'popovers'}
         >
-          <EgPopoversSoftShadow
-            geometry={geometry}
-            shadows={softOuterShadows}
-            MaskedView={MaskedView}
-          />
-          {MaskedView ? (
-            <MaskedView
-              style={StyleSheet.absoluteFill}
-              maskElement={
-                <Svg width={geometry.width} height={geometry.height}>
-                  <Path d={outline} fill="#ffffff" />
-                </Svg>
-              }
+          {geometry ? (
+            <View
+              pointerEvents="none"
+              style={[styles.backdrop, { width: geometry.width, height: geometry.height }]}
             >
-              <View style={StyleSheet.absoluteFill}>
-                <GlassBoxEffectLayers mode={mode} composition={composition} />
-              </View>
-            </MaskedView>
+              <EgPopoversSoftShadow
+                geometry={geometry}
+                shadows={softOuterShadows}
+                MaskedView={MaskedView}
+              />
+              {MaskedView ? (
+                <MaskedView
+                  style={StyleSheet.absoluteFill}
+                  maskElement={
+                    <Svg width={geometry.width} height={geometry.height}>
+                      <Path d={outline} fill="#ffffff" />
+                    </Svg>
+                  }
+                >
+                  <View style={StyleSheet.absoluteFill}>
+                    <GlassBoxEffectLayers mode={mode} composition={composition} />
+                    <GlassRnPressLightVeil mode={mode} cornerStyle={cornerStyle} />
+                  </View>
+                </MaskedView>
+              ) : null}
+              <EgPopoversShellLayers
+                geometry={geometry}
+                composition={composition}
+                tokenFill={!MaskedView}
+              />
+            </View>
           ) : null}
-          <EgPopoversShellLayers
-            geometry={geometry}
-            composition={composition}
-            tokenFill={!MaskedView}
-          />
-        </View>
-      ) : null}
-      <View
-        testID={testID ? `${testID}-slot` : 'popovers-slot'}
-        collapsable={false}
-        onLayout={onPanelLayout}
-        style={StyleSheet.flatten([
-          styles.panel,
-          { minWidth: panelMinWidth, minHeight: panelMinHeight, maxWidth },
-          padded ? styles.padded : styles.clip,
-          padded ? undefined : cornerStyle,
-        ]) as ViewStyle}
-      >
-        {content as ReactNode}
-      </View>
-    </View>
+          <View
+            testID={testID ? `${testID}-slot` : 'popovers-slot'}
+            collapsable={false}
+            onLayout={onPanelLayout}
+            style={StyleSheet.flatten([
+              styles.panel,
+              { minWidth: panelMinWidth, minHeight: panelMinHeight, maxWidth },
+              padded ? styles.padded : styles.clip,
+              padded ? undefined : cornerStyle,
+            ]) as ViewStyle}
+          >
+            {content as ReactNode}
+          </View>
+        </Pressable>
+      )}
+    </EgGlassBoxFieldPressLayer>
   );
 }
 

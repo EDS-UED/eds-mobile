@@ -3562,20 +3562,20 @@
       },
       "motion-sheets": {
         "file": "semantic.css",
-        "startLine": 197,
-        "endLine": 204,
+        "startLine": 198,
+        "endLine": 205,
         "snippet": ".motion-sheets\ntransition: var(--motion-recipe-sheets);\ntransform: translateY(0);\nleft: var(--motion-offset-sheets-inset);\nright: var(--motion-offset-sheets-inset);\nbottom: var(--motion-offset-sheets-inset);\nborder-radius: var(--motion-radius-sheets-floating);"
       },
       "motion-page": {
         "file": "semantic.css",
-        "startLine": 231,
-        "endLine": 234,
+        "startLine": 232,
+        "endLine": 235,
         "snippet": ".motion-page\ntransition: var(--motion-recipe-page);\ntransform: translateX(0);"
       },
       "motion-page-shot": {
         "file": "semantic.css",
-        "startLine": 259,
-        "endLine": 263,
+        "startLine": 260,
+        "endLine": 264,
         "snippet": ".motion-page-shot\ntransition: var(--motion-recipe-page-shot);\ntransform: none;\nborder-radius: 0;"
       },
       "motion-none": {

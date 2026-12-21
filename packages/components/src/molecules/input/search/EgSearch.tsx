@@ -1,9 +1,4 @@
-import {
-  forwardRef,
-  useCallback,
-  useImperativeHandle,
-  useState,
-} from 'react';
+import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
 import {
   Keyboard,
   Pressable,
@@ -17,9 +12,10 @@ import {
 import Animated from 'react-native-reanimated';
 
 import { EgSymbol } from '../../../atoms/_shared/symbol/EgSymbol.js';
-import { EgGrayGlassBox } from '../../../atoms/glass/EgGrayGlassBox.js';
+import { EgGlassCapsule } from '../../button/button-glass/EgGlassCapsule.js';
+import { EgGlassBoxFieldCapsule } from '../_shared/egGlassBoxFieldChrome.js';
+import { useEgGlassBoxFieldPress } from '../_shared/egGlassBoxFieldPress.js';
 import type { FieldEvent } from '../../../shared/types.js';
-import { mobileTheme } from '../../../theme/index.js';
 import { EgInputPointer } from '../_shared/EgInputPointer.js';
 import { createFieldStyles } from '../_shared/fieldStyles.js';
 import {
@@ -35,9 +31,6 @@ const ICON_SEARCH = 'eds-search';
 const ICON_CLEAR = 'eds-close-circle-fill';
 const ICON_CLOSE = 'eds-close';
 const SEARCH_SIZE = 'md' as const;
-
-const spacing = mobileTheme.spacing;
-const RADIUS_FULL = spacing['radius-full'] as number;
 
 function resolveSearchEvent(
   disabled: boolean,
@@ -88,6 +81,116 @@ function showCloseCapsule(
   return false;
 }
 
+type EgSearchFieldBodyProps = {
+  mode: EgSearchProps['mode'];
+  frozen: boolean;
+  resolved: FieldEvent;
+  disabled: boolean;
+  text: string;
+  placeholder: string;
+  visual: ReturnType<typeof createFieldStyles>;
+  clearEnabled: boolean;
+  showClearAffordance: boolean;
+  clearColorToken: 'text-base-primary' | 'status-disable-base';
+  autoFocus: boolean;
+  testID?: string;
+  onSetText: (next: string) => void;
+  onClearText: () => void;
+  onFocus: () => void;
+  onBlur: () => void;
+};
+
+/** 须在 {@link EgGlassBoxFieldCapsule} 子树内 — `useEgGlassBoxFieldPress`。 */
+function EgSearchFieldBody({
+  mode,
+  frozen,
+  resolved,
+  disabled,
+  text,
+  placeholder,
+  visual,
+  clearEnabled,
+  showClearAffordance,
+  clearColorToken,
+  autoFocus,
+  testID,
+  onSetText,
+  onClearText,
+  onFocus,
+  onBlur,
+}: EgSearchFieldBodyProps) {
+  const { onPressIn: onFieldPressIn, onPressOut: onFieldPressOut } = useEgGlassBoxFieldPress();
+  const searchIcon = <EgSymbol name={ICON_SEARCH} size="sm" mode={mode} />;
+
+  const clearButton = showClearAffordance ? (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Clear search"
+      disabled={!clearEnabled}
+      onPress={onClearText}
+      onPressIn={clearEnabled ? onFieldPressIn : undefined}
+      onPressOut={clearEnabled ? onFieldPressOut : undefined}
+      testID={`${testID ?? 'input-search'}-clear`}
+      style={styles.clearHit}
+    >
+      <EgSymbol name={ICON_CLEAR} size="sm" mode={mode} strokeColorToken={clearColorToken} />
+    </Pressable>
+  ) : null;
+
+  const searchIconNode =
+    onFieldPressIn && onFieldPressOut ? (
+      <Pressable
+        onPressIn={onFieldPressIn}
+        onPressOut={onFieldPressOut}
+        accessibilityRole="image"
+        accessibilityLabel="Search"
+      >
+        {searchIcon}
+      </Pressable>
+    ) : (
+      searchIcon
+    );
+
+  if (frozen) {
+    return (
+      <>
+        {searchIconNode}
+        {resolved === 'tap' ? <EgInputPointer mode={mode} /> : null}
+        <Text style={[visual.input, styles.fieldText]} numberOfLines={1}>
+          {text || placeholder}
+        </Text>
+        {resolved === 'entering' ? <EgInputPointer mode={mode} /> : null}
+        {showClearAffordance ? (
+          <View pointerEvents="none">
+            <EgSymbol name={ICON_CLEAR} size="sm" mode={mode} strokeColorToken={clearColorToken} />
+          </View>
+        ) : null}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {searchIconNode}
+      <TextInput
+        style={searchEntryStyle(visual.input)}
+        value={text}
+        placeholder={placeholder}
+        placeholderTextColor={visual.placeholderColor}
+        editable={!disabled}
+        autoFocus={autoFocus}
+        returnKeyType="search"
+        onChangeText={onSetText}
+        onPressIn={onFieldPressIn}
+        onPressOut={onFieldPressOut}
+        onFocus={onFocus}
+        onBlur={onBlur}
+      />
+      {clearButton}
+    </>
+  );
+}
+
 export const EgSearch = forwardRef<EgSearchHandle, EgSearchProps & Pick<ViewProps, 'style'>>(
   function EgSearch(
     {
@@ -122,6 +225,7 @@ export const EgSearch = forwardRef<EgSearchHandle, EgSearchProps & Pick<ViewProp
       !frozen,
     );
 
+    const liveInteraction = !disabled && !frozen;
     const clearColorToken = clearEnabled ? 'text-base-primary' : 'status-disable-base';
 
     const visual = createFieldStyles({
@@ -159,60 +263,6 @@ export const EgSearch = forwardRef<EgSearchHandle, EgSearchProps & Pick<ViewProp
 
     useImperativeHandle(ref, () => ({ dismiss: dismissSearch }), [dismissSearch]);
 
-    const searchIcon = <EgSymbol name={ICON_SEARCH} size="sm" mode={mode} />;
-
-    const clearButton = showClearAffordance ? (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Clear search"
-        disabled={!clearEnabled}
-        onPress={clearText}
-        testID={`${testID ?? 'input-search'}-clear`}
-        style={styles.clearHit}
-      >
-        <EgSymbol name={ICON_CLEAR} size="sm" mode={mode} strokeColorToken={clearColorToken} />
-      </Pressable>
-    ) : null;
-
-    const fieldContent = frozen ? (
-      <>
-        {searchIcon}
-        {resolved === 'tap' ? <EgInputPointer mode={mode} /> : null}
-        <Text style={[visual.input, styles.fieldText]} numberOfLines={1}>
-          {text || placeholder}
-        </Text>
-        {resolved === 'entering' ? <EgInputPointer mode={mode} /> : null}
-        {showClearAffordance ? (
-          <View pointerEvents="none">
-            <EgSymbol name={ICON_CLEAR} size="sm" mode={mode} strokeColorToken={clearColorToken} />
-          </View>
-        ) : null}
-      </>
-    ) : (
-      <>
-        {searchIcon}
-        <TextInput
-          style={searchEntryStyle(visual.input)}
-          value={text}
-          placeholder={placeholder}
-          placeholderTextColor={visual.placeholderColor}
-          editable={!disabled}
-          autoFocus={autoFocus}
-          returnKeyType="search"
-          onChangeText={setText}
-          onFocus={() => {
-            setFocused(true);
-            onFocus?.();
-          }}
-          onBlur={() => {
-            setFocused(false);
-            onBlur?.();
-          }}
-        />
-        {clearButton}
-      </>
-    );
-
     const closeCapsuleNode = closeMounted ? (
       <Animated.View style={[styles.closeSlot, slotStyle]} testID={`${testID ?? 'input-search'}-close-slot`}>
         <Animated.View
@@ -226,22 +276,18 @@ export const EgSearch = forwardRef<EgSearchHandle, EgSearchProps & Pick<ViewProp
             },
           ]}
         >
-          <EgGrayGlassBox
-            interactive
-            shape="circle"
+          <EgGlassCapsule
+            kind="icon"
+            icon={ICON_CLOSE}
+            size="md"
             mode={mode}
             disabled={frozen}
+            pressOnQuickTapOnly={liveInteraction}
             onPress={dismissSearch}
             testID={`${testID ?? 'input-search'}-close`}
             accessibilityLabel="Close search"
-            style={{
-              width: closeCapsuleSize,
-              height: closeCapsuleSize,
-              borderRadius: RADIUS_FULL,
-            }}
-          >
-            <EgSymbol name={ICON_CLOSE} size="md" mode={mode} />
-          </EgGrayGlassBox>
+            style={{ width: closeCapsuleSize, height: closeCapsuleSize }}
+          />
         </Animated.View>
       </Animated.View>
     ) : null;
@@ -261,18 +307,41 @@ export const EgSearch = forwardRef<EgSearchHandle, EgSearchProps & Pick<ViewProp
       >
         <View style={[styles.row, { minHeight: EG_SEARCH_FIELD_HEIGHT }]}>
           <View style={styles.fieldShiftWrap}>
-            <EgGrayGlassBox
-              interactive
-              shape="capsule"
+            <EgGlassBoxFieldCapsule
               mode={mode}
+              minHeight={EG_SEARCH_FIELD_HEIGHT}
+              style={styles.fieldGlass}
+              interactive={liveInteraction}
+              pressScaleTier="sm"
               disabled={disabled || frozen}
-              style={[
-                styles.fieldGlass,
-                { minHeight: EG_SEARCH_FIELD_HEIGHT, borderRadius: RADIUS_FULL },
-              ]}
             >
-              <View style={visual.container}>{fieldContent}</View>
-            </EgGrayGlassBox>
+              <View style={visual.container}>
+                <EgSearchFieldBody
+                  mode={mode}
+                  frozen={frozen}
+                  resolved={resolved}
+                  disabled={disabled}
+                  text={text}
+                  placeholder={placeholder}
+                  visual={visual}
+                  clearEnabled={clearEnabled}
+                  showClearAffordance={showClearAffordance}
+                  clearColorToken={clearColorToken}
+                  autoFocus={autoFocus}
+                  testID={testID}
+                  onSetText={setText}
+                  onClearText={clearText}
+                  onFocus={() => {
+                    setFocused(true);
+                    onFocus?.();
+                  }}
+                  onBlur={() => {
+                    setFocused(false);
+                    onBlur?.();
+                  }}
+                />
+              </View>
+            </EgGlassBoxFieldCapsule>
           </View>
           {closeCapsuleNode}
         </View>
@@ -322,5 +391,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
+    overflow: 'visible',
   },
 });

@@ -88,11 +88,11 @@ const SELF_BY_SLUG: Record<string, ComponentSelfAnnotationSpec | ((exportName: s
   },
   'tab-segmented-control': {
     style: [
-      '段未选 `text-base-secondary` · 选中 `text-face-primary`。',
-      '指示器底 `material-brand` / 胶囊底 `material-card-shallow`。',
+      'RN：段未选 `text-base-secondary` · 选中 `text-base-primary` · 轨 `material-card-moderate`。',
+      'iOS 26+：`@expo/ui` SwiftUI 分段 · 选中/聚焦系统绘制（无 RN 指示器横移 · 无 tint 覆盖）。UIKit 仅兜底。',
     ],
-    layout: ['段内边距 `spacing-1` · 外框 `radius-full`；项间 `spacing-1`。'],
-    motion: ['选中指示 `EdsSemanticAnima(\'layout-content\')` 横移。'],
+    layout: ['RN 轨 inset `spacing-05` · 胶囊 `radius-full`；size lg/md/sm 定轨高。'],
+    motion: ['RN：指示器 `layout-content` 横移；系统分段走原生交互。'],
   },
   'tab-tabs': {
     style: ['标签未选 `text-base-secondary` · 选中 `text-face-primary` · `typography-body-medium`。'],
@@ -111,13 +111,13 @@ const SELF_BY_SLUG: Record<string, ComponentSelfAnnotationSpec | ((exportName: s
   },
   'feedback-toast': {
     style: [
-      '类型标准：`material-base-primary` + `text-face-primary`；危险：`status-danger` + `text-same-white`。',
-      '字 `typography-body-small-heavy`。',
+      '容器 Effect `glass-box`（渐变面 · 表面描边 · 阴影浅 · blur shallow）；标准 / 危险仅文案色区分。',
+      '字 `typography-body-small-heavy` · 标准 `text-base-primary` · 危险 `status-danger`。',
     ],
     layout: [
       '胶囊 `radius-full`；内边距 `spacing-2` × `spacing-4`。',
-      '最大左右留白 `spacing-10` · 底 `spacing-16`；宽随内容 · 超长换行 · 水平居中。',
-      '显隐 `EdsSemanticAnima(\'float\')` · 默认停留 3s（按住暂停）· 点按 md 放大。',
+      '左右外边距 `spacing-10`（40px）· 最大宽 490px · 顶距 `spacing-1` + safe top；`overlay` z-index 1000。',
+      '显隐 `EdsSemanticAnima(\'float\')` 自顶浮入 · 默认停留 3s（按住暂停）· 点按 md 放大。',
     ],
   },
   'feedback-status-card': {
@@ -154,6 +154,10 @@ const SELF_BY_SLUG: Record<string, ComponentSelfAnnotationSpec | ((exportName: s
     ],
     layout: ['高度 `input-md` 等档；水平内边距 `spacing-4` · `spacing-5`。'],
     motion: ['focus / blur 走 `event-focus` token（无整页 semantic）。'],
+    other: [
+      '默认 `inputControl` · **仅聚焦输入时**挂载 `EgInputControl`（iOS accessory · Android 贴键盘）· `false` 关闭。',
+      'Showcase 预览区不常驻附加条 — 点进输入框后看键盘区域。',
+    ],
   },
   'input-search': {
     style: [

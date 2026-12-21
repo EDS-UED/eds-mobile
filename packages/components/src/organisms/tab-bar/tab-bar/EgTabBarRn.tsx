@@ -1,3 +1,4 @@
+import { useCallback, useRef } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';

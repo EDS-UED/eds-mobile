@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useShowcaseColors } from '@/hooks/useShowcaseColors';
 
@@ -6,26 +6,49 @@ type ShowcaseMenuSlotTriggerProps = {
   open: () => void;
   disabled: boolean;
   label: string;
+  nativeMenuHost?: boolean;
 };
 
 /** Showcase「插槽」演示 — 定制面板自由文案。 */
-export function ShowcaseMenuSlotTrigger({ open, disabled, label }: ShowcaseMenuSlotTriggerProps) {
+export function ShowcaseMenuSlotTrigger({
+  open,
+  disabled,
+  label,
+  nativeMenuHost = false,
+}: ShowcaseMenuSlotTriggerProps) {
   const colors = useShowcaseColors();
+  const shellStyle = [
+    styles.shell,
+    {
+      backgroundColor: colors['material-card-moderate'] as string,
+      opacity: disabled ? 0.45 : 1,
+    },
+  ];
+  const labelNode = (
+    <Text style={[styles.label, { color: colors['text-brand'] as string }]}>{label}</Text>
+  );
+
+  if (nativeMenuHost) {
+    return (
+      <View
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        style={shellStyle}
+      >
+        {labelNode}
+      </View>
+    );
+  }
+
   return (
     <Pressable
       disabled={disabled}
       onPress={open}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [
-        styles.shell,
-        {
-          backgroundColor: colors['material-card-moderate'] as string,
-          opacity: disabled ? 0.45 : pressed ? 0.85 : 1,
-        },
-      ]}
+      style={({ pressed }) => [...shellStyle, { opacity: disabled ? 0.45 : pressed ? 0.85 : 1 }]}
     >
-      <Text style={[styles.label, { color: colors['text-brand'] as string }]}>{label}</Text>
+      {labelNode}
     </Pressable>
   );
 }

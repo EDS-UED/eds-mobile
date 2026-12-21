@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import {
   buttonShowcaseVariantToFigmaType,
   buttonShowcaseWidthStyle,
+  isButtonShowcaseSubtleTone,
   type ButtonShowcaseTone,
 } from '@/data/components/buttonShowcaseModel';
 
@@ -36,7 +37,7 @@ export function ShowcaseButtonPreview(props: ShowcaseButtonPreviewProps) {
     labelStyle = 'standard',
   } = props;
 
-  const isBorderTone = tone === 'option';
+  const isBorderTone = isButtonShowcaseSubtleTone(tone);
   const figmaType = isBorderTone
     ? 'primary'
     : buttonShowcaseVariantToFigmaType(String(variant));

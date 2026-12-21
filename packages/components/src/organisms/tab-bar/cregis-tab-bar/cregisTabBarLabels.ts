@@ -23,14 +23,14 @@ export const CREGIS_TAB_BAR_LABELS: Record<
   'zh-Hans': {
     home: '主页',
     wallet: '钱包',
-    collaboration: '任务',
-    'transaction-records': '报表',
+    collaboration: '协作',
+    'transaction-records': '交易记录',
   },
   'zh-Hant': {
     home: '首頁',
     wallet: '錢包',
-    collaboration: '任務',
-    'transaction-records': '報表',
+    collaboration: '協作',
+    'transaction-records': '交易記錄',
   },
 };
 

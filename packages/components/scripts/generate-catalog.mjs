@@ -53,6 +53,7 @@ const CATALOG = [
   { figmaName: 'Search', exportName: 'EgSearch', tier: 'molecules', family: 'input', slug: 'search', figmaPage: 'Input 输入框✅', kind: 'set', variantCount: 4, figmaId: '149:4197' },
   { figmaName: 'Textarea', exportName: 'EgTextarea', tier: 'molecules', family: 'input', slug: 'textarea', figmaPage: 'Input 输入框✅', kind: 'set', variantCount: 5, figmaId: '210:1512' },
   { figmaName: 'Quick Input', exportName: 'EgQuickInput', tier: 'molecules', family: 'input', slug: 'quick-input', figmaPage: 'Input 输入框✅', kind: 'set', variantCount: 2, figmaId: '300:4662' },
+  { figmaName: 'Input/Code', exportName: 'EgInputCode', tier: 'molecules', family: 'input', slug: 'code', figmaPage: 'Input 输入框✅', kind: 'set', variantCount: 4, figmaId: 'input-code:otp' },
   { figmaName: 'Input/Pointer', exportName: 'EgInputPointer', tier: 'molecules', family: 'input', slug: 'input-pointer', figmaPage: 'Input 输入框✅', kind: 'component', figmaId: '149:2516' },
   { figmaName: 'Combo/Input Group', exportName: 'EgInputGroup', tier: 'molecules', family: 'input', slug: 'input-group', figmaPage: 'Input 输入框✅', kind: 'component', figmaId: '272:2699' },
   { figmaName: 'Combo/Text Input', exportName: 'EgTextInputCombo', tier: 'molecules', family: 'input', slug: 'text-input-combo', figmaPage: 'Input 输入框✅', kind: 'component', figmaId: '272:2645' },
@@ -79,6 +80,7 @@ const CATALOG = [
 
   // —— Molecules · Drop-Down ——
   { figmaName: 'Trigger', exportName: 'EgMenuTrigger', tier: 'molecules', family: 'dropdown', slug: 'dropdown-trigger', figmaPage: 'Drop-Down 下拉✅', kind: 'set', variantCount: 15, figmaId: '297:3791' },
+  { figmaName: 'Confirmation', exportName: 'EgMenuConfirmation', tier: 'molecules', family: 'dropdown', slug: 'dropdown-confirmation', figmaPage: 'Drop-Down 下拉✅', kind: 'set', variantCount: 4 },
 
   // —— Molecules · Feedback ——
   { figmaName: 'Form Submission', exportName: 'EgFormSubmission', tier: 'molecules', family: 'feedback', slug: 'form-submission', figmaPage: 'Feedback 反馈 ✅ 🕒', kind: 'set', variantCount: 2, figmaId: '203:1064' },
@@ -194,6 +196,7 @@ const EXPORT_OVERRIDES = {
   'tab-bar:Apply_TabBar@UDun': 'EgUDunTabBar',
   'tab-bar:NavBar': 'EgNavBar',
   'popovers:Notes': 'EgNotesPopover',
+  'dropdown:Confirmation': 'EgMenuConfirmation',
   'feedback:Reddot': 'EgReddot',
   'feedback:Toast': 'EgToast',
   'feedback:Form Submission': 'EgFormSubmission',
@@ -313,6 +316,7 @@ const COMPONENT_DIR_OVERRIDES = {
   EgGlassCapsule: 'button-glass',
   EgSymbolAction: 'button-symbol',
   EgToggle: 'tab-block',
+  EgMenuConfirmation: 'menu/confirmation',
 };
 
 function componentDirFromExport(exportName) {
@@ -341,6 +345,7 @@ function removeOrphanComponentDirs(entries) {
   expected.add(join(srcDir, 'molecules', 'button', 'button-symbol'));
   expected.add(join(srcDir, 'molecules', 'button', 'link'));
   expected.add(join(srcDir, 'molecules', 'dropdown', 'menu'));
+  expected.add(join(srcDir, 'molecules', 'dropdown', 'menu', 'confirmation'));
   expected.add(join(srcDir, 'molecules', 'tab', 'tab-block'));
   expected.add(join(srcDir, 'organisms', 'data-list'));
   expected.add(join(srcDir, 'organisms', 'item'));
@@ -492,7 +497,7 @@ const exports = FINAL_CATALOG.filter(
   egButtonGlassAvatarElementMarginPx,
   egButtonGlassAvatarInsetPx,
   egButtonGlassSplitPairGapPx,
-  resolveEgGlassCapsulePressIntensity,
+  resolveEgGlassCapsulePressScaleTier,
   shouldUseEgGlassCapsuleNativeStack,
   resolveEgGlassCapsuleRenderStack,
   readEgGlassCapsuleStackDiagnostics,
@@ -618,8 +623,11 @@ export type { EgMessageProps, EgMessageTone } from './molecules/feedback/message
     return `export { EgToast } from './molecules/feedback/toast';
 export type { EgToastProps } from './molecules/feedback/toast';
 export {
-  EG_TOAST_BOTTOM_INSET,
+  EG_TOAST_TOP_INSET,
+  resolveEgToastOverlayTopInset,
+  EG_TOAST_OVERLAY_Z_INDEX,
   EG_TOAST_HORIZONTAL_INSET,
+  EG_TOAST_MAX_WIDTH,
   EG_TOAST_PAD_H,
   EG_TOAST_PAD_V,
 } from './molecules/feedback/toast';`;
@@ -664,6 +672,17 @@ export type { EgLocateProps } from './molecules/locate/locate';`;
 } from './molecules/input/search';
 export type { EgSearchHandle, EgSearchProps } from './molecules/input/search';`;
   }
+  if (e.exportName === 'EgMenuConfirmation') {
+    return `export {
+  EgMenuConfirmation,
+  EG_MENU_CONFIRMATION_CONTENT_DEFAULTS,
+  EG_MENU_CONFIRMATION_DEFAULT_CANCEL_LABEL,
+  EG_MENU_CONFIRMATION_DEFAULT_CONFIRM_LABEL,
+  EG_MENU_CONFIRMATION_DEFAULT_PRIMARY_TEXT,
+  EG_MENU_CONFIRMATION_DEFAULT_SECONDARY_TEXT,
+} from './molecules/dropdown/menu/confirmation';
+export type { EgMenuConfirmationProps } from './molecules/dropdown/menu/confirmation';`;
+  }
   return `export { ${e.exportName} } from './${e.tier}/${e.family}/${componentDirFromExport(e.exportName)}';`;
 });
 writeFileSync(
@@ -687,10 +706,20 @@ export type {
   EgMenuSection,
   EgMenuTriggerContext,
   EgMenuTriggerProps,
+  EgMenuConfirmationContent,
 } from './molecules/dropdown/menu';
-export { EgSheets } from './organisms/sheets';
+export {
+  EgEdsAnimaDeformSwap,
+  EgSheets,
+  egSheetsExpandContentActive,
+  useEgSheets,
+  useEgSheetsExpandContentActive,
+} from './organisms/sheets';
 export type {
+  EgEdsAnimaDeformSwapFlowMeasure,
+  EgEdsAnimaDeformSwapProps,
   EgSheetsActionsBlankCompensation,
+  EgSheetsContextValue,
   EgSheetsDetent,
   EgSheetsProps,
 } from './organisms/sheets';
@@ -699,11 +728,27 @@ export {
   EgVerifySymbolRing,
   getEgVerifyTypePreset,
   EG_VERIFY_TYPE_PRESETS,
+  EG_VERIFY_FORMAT_ERROR_TEXT,
+  EG_VERIFY_PASSWORD_ATTEMPTS_BEFORE_LOCK,
+  egVerifyContainsEmoji,
+  egVerifyLockWarningToastMessage,
   EG_VERIFY_PAGE_CONTENT_TOP_RATIO,
+  EG_VERIFY_PAGE_CONTENT_TOP_RATIO_FOCUSED,
+  EG_VERIFY_PAGE_MAX_CONTENT_WIDTH,
   egVerifyDismissNavAction,
+  egVerifyPageNavBar,
+  egVerifyScreenHeight,
+  egVerifyPageBodyPaddingTop,
+  egVerifyPageContentTopFromScreen,
   egVerifyPageContentTopInset,
+  egVerifyPageRootMarginTopFromScreen,
+  egVerifyPageScrollChromeReserve,
+  egVerifyPageEgPageProps,
+  egVerifyPageLayoutHeight,
+  egVerifyPageScrollProps,
 } from './organisms/verify';
 export type {
+  EgVerifyPageScrollProps,
   EgVerifyProps,
   EgVerifyState,
   EgVerifyType,
@@ -777,10 +822,19 @@ export {
 } from './organisms/tab-bar/tab-bar-text';
 export type { EgTabBarTextProps } from './organisms/tab-bar/tab-bar-text';
 export {
+  EgInputControl,
+  EgInputControlAccessory,
+  EG_INPUT_CONTROL_ACCESSORY_NATIVE_ID,
+} from './molecules/button/link/input-control';
+export type {
+  EgInputControlProps,
+  EgInputControlAccessoryProps,
+} from './molecules/button/link/input-control';
+export {
   EG_TOGGLE_MARK_DEFAULT_SIZE,
   egToggleMarkComponentDefaults,
 } from './molecules/toggle/_shared/toggleComponentDefaults.js';
-export { EgSymbol } from './atoms/_shared/symbol/EgSymbol.js';\nexport type { EgSymbolProps, EgSymbolSize } from './atoms/_shared/symbol/EgSymbol.js';\nexport {\n  cryptoAssetNames,\n  formatSymbolDisplayName,\n  iconAssetNames,\n  resolveSymbolKind,\n} from './atoms/_shared/symbol/index.js';\nexport type { SymbolKind } from './atoms/_shared/symbol/index.js';\nexport { preloadAllCryptoChunks } from './atoms/_shared/crypto/cryptoAssetLoader.js';\nexport { preloadAllIconChunks } from './atoms/_shared/icon/iconAssetLoader.js';\nexport {\n  EgGlass,\n  EgScrollEdgeEffect,\n  resolveEgScrollEdgeEffect,\n  GlassSurface,\n  GlassInteraction,\n  GlassContainer,\n  GlassControlShell,\n  GlassBlurScope,\n  GlassBlurBackdrop,\n  useGlassBlurTargetRef,\n  getNativeBlurView,\n  nativeBlurIntensity,\n  resolveAndroidBlurMethod,\n  getNativeLinearGradient,\n  getSkiaModule,\n  isSkiaGlassAvailable,\n  resolveGlassBoxComposition,\n  glassBoxViewStyle,\n  glassBoxNativeBlurIntensity,\n  EG_GLASS_BOX,\n  EG_GLASS_BOX_CAPSULE,\n  EG_GLASS_BOX_PANEL,\n  EG_GLASS_SHEETS_BOX,\n} from './atoms/glass/index.js';\nexport type {\n  EgGlassProps,\n  EgScrollEdgeEffectProps,\n  EgScrollEdgeEffectStyle,\n  EgScrollEdgeEffectEdge,\n  EgScrollEdgeEffectContainer,\n  GlassVariant,\n  GlassShape,\n  GlassSurfaceProps,\n  GlassInteractionProps,\n  GlassContainerProps,\n  GlassControlShape,\n  GlassControlShellProps,\n  GlassBoxClassName,\n  GlassBoxComposition,\n  GlassBoxLayer,\n  GlassBoxShadowLayer,\n  EgGlassShadowTier,\n  EgGlassFaceTier,\n  EgGlassBlurTier,\n  EgGlassBoxPreset,\n} from './atoms/glass/index.js';\nexport { figmaComponentCatalog, figmaComponentCount } from './catalog/figmaCatalog';\nexport type { FigmaComponentEntry } from './catalog/figmaCatalog';\nexport { implementedComponentSlugs, isImplementedCatalogEntry } from './catalog/implementedSlugs';\nexport { createCatalogPreviewProps } from './preview/createCatalogPreviewProps';\nexport type { CatalogPreviewProps } from './preview/createCatalogPreviewProps';\nexport { catalogPreviewCanvasStyle, catalogPreviewItemStyle } from './preview/catalogPreviewCanvas';\nexport { resolvePreviewComponent } from './preview/resolvePreviewComponent';\nexport { AtomGallery, atomGalleryFamily } from './preview/AtomGallery';\nexport type { AtomGalleryFamily } from './preview/AtomGallery';\nexport { PARITY_CONTAINER_WIDTH, ParityHarness, parityCatalogEntries } from './preview/ParityHarness';\nexport type { ParityMeasurement, ParityReport } from './preview/ParityHarness';\nexport { LiquidGlassDemo } from './preview/LiquidGlassDemo';\nexport { MotionDemo } from './preview/MotionDemo';\nexport { EgEdsAnimaPress } from './shared/motion/EgEdsAnimaPress.js';\nexport type { EgEdsAnimaPressProps } from './shared/motion/EgEdsAnimaPress.js';\nexport { useEgSlideTrack } from './shared/motion/useEgSlideTrack.js';\nexport type { EgSlideTrackOptions } from './shared/motion/useEgSlideTrack.js';\nexport { EgEdsAnimaSlide } from './shared/motion/EgEdsAnimaSlide.js';\nexport type { EgEdsAnimaSlideItem, EgEdsAnimaSlideProps } from './shared/motion/EgEdsAnimaSlide.js';\nexport {\n  EgEdsAnimaPage,\n  createEgEdsAnimaPageNavigator,\n  shouldUseEgEdsAnimaNativePage,\n} from './shared/motion/EgEdsAnimaPage.js';\nexport type { EgEdsAnimaPageDirection, EgEdsAnimaPageOptions } from './shared/motion/EgEdsAnimaPage.js';\nexport { EgEdsAnimaPageShot, EgEdsAnimaPageShotTrigger } from './shared/motion/EgEdsAnimaPageShot.js';\nexport type {\n  EgEdsAnimaPageShotPageApi,\n  EgEdsAnimaPageShotProps,\n  EgEdsAnimaPageShotRootApi,\n  EgEdsAnimaPageShotSource,\n  EgEdsAnimaPageShotTriggerProps,\n} from './shared/motion/EgEdsAnimaPageShot.js';\nexport {\n  EgPage,\n  createEgPageNavigator,\n  egPageScreenOptions,\n  shouldUseEgPageNativeStack,\n  EG_PAGE_CONTENT_PADDING_HORIZONTAL,\n  EG_PAGE_CONTENT_PADDING_TOP,\n  EG_PAGE_CONTENT_PADDING_BOTTOM,\n  egPageScrollContentStyle,\n  resolveEgPageScrollPaddingTop,\n  resolveEgPageScrollContentStyle,\n  resolveEgPageContentPaddingTopFromPreset,\n  EG_PAGE_CONTENT_PADDING_TOP_PRESETS,\n  EG_PAGE_CONTENT_WAVE_OPTION,\n  EgPageContentRevealRow,\n  EgPageContentWaveProvider,\n  EgPageContentWaveScopeProvider,\n  useEgPageContentWaveOption,\n  useEgPageContentRevealClock,\n} from './templates/page/index.js';\nexport type { EgPageProps, EgPageScrollViewHandle, EgPageDirection, EgPageScreenOptions, EgPageContentPaddingTopPreset } from './templates/page/index.js';\nexport { EgPageShot, EgPageShotTrigger, EgPageShotContent } from './templates/page-shot/index.js';\nexport type {\n  EgPageShotProps,\n  EgPageShotTriggerProps,\n  EgPageShotSource,\n  EgPageShotRootApi,\n  EgPageShotPageApi,\n} from './templates/page-shot/index.js';\nexport * from './templates/split-page/index.js';\nexport { EgEdsAnimaLayoutContent } from './shared/motion/EgEdsAnimaLayoutContent.js';\nexport type { EgEdsAnimaLayoutContentProps } from './shared/motion/EgEdsAnimaLayoutContent.js';\nexport { EgEdsAnimaFade } from './shared/motion/EgEdsAnimaFade.js';\nexport type { EgEdsAnimaFadeProps } from './shared/motion/EgEdsAnimaFade.js';\nexport { useMotionPressScale } from './shared/useMotionPressScale.js';\nexport type { MotionPressRecipe, UseMotionPressScaleOptions } from './shared/useMotionPressScale.js';\nexport { EdsSansText } from './shared/EdsSansText.js';\nexport type { EdsSansTextProps } from './shared/EdsSansText.js';\nexport { EG_SCROLL_INDICATOR_HIDDEN } from './shared/scrollIndicator.js';\nexport * from './theme';\n`,
+export { EgSymbol } from './atoms/_shared/symbol/EgSymbol.js';\nexport type { EgSymbolProps, EgSymbolSize } from './atoms/_shared/symbol/EgSymbol.js';\nexport {\n  cryptoAssetNames,\n  formatSymbolDisplayName,\n  iconAssetNames,\n  resolveSymbolKind,\n} from './atoms/_shared/symbol/index.js';\nexport type { SymbolKind } from './atoms/_shared/symbol/index.js';\nexport { preloadAllCryptoChunks } from './atoms/_shared/crypto/cryptoAssetLoader.js';\nexport { preloadAllIconChunks } from './atoms/_shared/icon/iconAssetLoader.js';\nexport {\n  EgGlass,\n  EgScrollEdgeEffect,\n  resolveEgScrollEdgeEffect,\n  GlassSurface,\n  GlassInteraction,\n  GlassContainer,\n  GlassControlShell,\n  GlassBlurScope,\n  GlassBlurBackdrop,\n  useGlassBlurTargetRef,\n  getNativeBlurView,\n  nativeBlurIntensity,\n  resolveAndroidBlurMethod,\n  getNativeLinearGradient,\n  getSkiaModule,\n  isSkiaGlassAvailable,\n  resolveGlassBoxComposition,\n  glassBoxViewStyle,\n  glassBoxNativeBlurIntensity,\n  EG_GLASS_BOX,\n  EG_GLASS_BOX_CAPSULE,\n  EG_GLASS_BOX_PANEL,\n  EG_GLASS_SHEETS_BOX,\n} from './atoms/glass/index.js';\nexport type {\n  EgGlassProps,\n  EgScrollEdgeEffectProps,\n  EgScrollEdgeEffectStyle,\n  EgScrollEdgeEffectEdge,\n  EgScrollEdgeEffectContainer,\n  GlassVariant,\n  GlassShape,\n  GlassSurfaceProps,\n  GlassInteractionProps,\n  GlassContainerProps,\n  GlassControlShape,\n  GlassControlShellProps,\n  GlassBoxClassName,\n  GlassBoxComposition,\n  GlassBoxLayer,\n  GlassBoxShadowLayer,\n  EgGlassShadowTier,\n  EgGlassFaceTier,\n  EgGlassPressLightTier,\n  EgGlassPressScaleTier,\n  EgGlassBlurTier,\n  EgGlassBoxPreset,\n} from './atoms/glass/index.js';\nexport { figmaComponentCatalog, figmaComponentCount } from './catalog/figmaCatalog';\nexport type { FigmaComponentEntry } from './catalog/figmaCatalog';\nexport { implementedComponentSlugs, isImplementedCatalogEntry } from './catalog/implementedSlugs';\nexport { createCatalogPreviewProps } from './preview/createCatalogPreviewProps';\nexport type { CatalogPreviewProps } from './preview/createCatalogPreviewProps';\nexport { catalogPreviewCanvasStyle, catalogPreviewItemStyle } from './preview/catalogPreviewCanvas';\nexport { resolvePreviewComponent } from './preview/resolvePreviewComponent';\nexport { AtomGallery, atomGalleryFamily } from './preview/AtomGallery';\nexport type { AtomGalleryFamily } from './preview/AtomGallery';\nexport { PARITY_CONTAINER_WIDTH, ParityHarness, parityCatalogEntries } from './preview/ParityHarness';\nexport type { ParityMeasurement, ParityReport } from './preview/ParityHarness';\nexport { LiquidGlassDemo } from './preview/LiquidGlassDemo';\nexport { MotionDemo } from './preview/MotionDemo';\nexport { EgEdsAnimaPress } from './shared/motion/EgEdsAnimaPress.js';\nexport type { EgEdsAnimaPressProps } from './shared/motion/EgEdsAnimaPress.js';\nexport { useEgSlideTrack } from './shared/motion/useEgSlideTrack.js';\nexport type { EgSlideTrackOptions } from './shared/motion/useEgSlideTrack.js';\nexport { EgEdsAnimaSlide } from './shared/motion/EgEdsAnimaSlide.js';\nexport type { EgEdsAnimaSlideItem, EgEdsAnimaSlideProps } from './shared/motion/EgEdsAnimaSlide.js';\nexport {\n  EgEdsAnimaPage,\n  createEgEdsAnimaPageNavigator,\n  shouldUseEgEdsAnimaNativePage,\n} from './shared/motion/EgEdsAnimaPage.js';\nexport type { EgEdsAnimaPageDirection, EgEdsAnimaPageOptions } from './shared/motion/EgEdsAnimaPage.js';\nexport { EgEdsAnimaPageShot, EgEdsAnimaPageShotTrigger } from './shared/motion/EgEdsAnimaPageShot.js';\nexport type {\n  EgEdsAnimaPageShotPageApi,\n  EgEdsAnimaPageShotProps,\n  EgEdsAnimaPageShotRootApi,\n  EgEdsAnimaPageShotSource,\n  EgEdsAnimaPageShotTriggerProps,\n} from './shared/motion/EgEdsAnimaPageShot.js';\nexport {\n  EgPage,\n  createEgPageNavigator,\n  egPageScreenOptions,\n  shouldUseEgPageNativeStack,\n  EG_PAGE_CONTENT_PADDING_HORIZONTAL,\n  EG_PAGE_CONTENT_PADDING_TOP,\n  EG_PAGE_CONTENT_PADDING_BOTTOM,\n  egPageScrollContentStyle,\n  resolveEgPageScrollPaddingTop,\n  resolveEgPageScrollContentStyle,\n  resolveEgPageContentPaddingTopFromPreset,\n  EG_PAGE_CONTENT_PADDING_TOP_PRESETS,\n  EG_PAGE_CONTENT_WAVE_OPTION,\n  EgPageContentRevealRow,\n  EgPageContentWaveProvider,\n  EgPageContentWaveScopeProvider,\n  useEgPageContentWaveOption,\n  useEgPageContentRevealClock,\n} from './templates/page/index.js';\nexport type { EgPageProps, EgPageScrollViewHandle, EgPageDirection, EgPageScreenOptions, EgPageContentPaddingTopPreset } from './templates/page/index.js';\nexport {\n  EgVerifyPage,\n  egVerifyScreenOptions,\n} from './templates/verify/index.js';\nexport type {\n  EgVerifyPageProps,\n  EgVerifyScreenOptionsArgs,\n} from './templates/verify/index.js';\nexport { EgPageShot, EgPageShotTrigger, EgPageShotContent } from './templates/page-shot/index.js';\nexport type {\n  EgPageShotProps,\n  EgPageShotTriggerProps,\n  EgPageShotSource,\n  EgPageShotRootApi,\n  EgPageShotPageApi,\n} from './templates/page-shot/index.js';\nexport * from './templates/split-page/index.js';\nexport { EgEdsAnimaLayoutContent } from './shared/motion/EgEdsAnimaLayoutContent.js';\nexport type { EgEdsAnimaLayoutContentProps } from './shared/motion/EgEdsAnimaLayoutContent.js';\nexport { EgEdsAnimaFade } from './shared/motion/EgEdsAnimaFade.js';\nexport type { EgEdsAnimaFadeProps } from './shared/motion/EgEdsAnimaFade.js';\nexport { useMotionPressScale } from './shared/useMotionPressScale.js';\nexport type { MotionPressRecipe, UseMotionPressScaleOptions } from './shared/useMotionPressScale.js';\nexport { EdsSansText } from './shared/EdsSansText.js';\nexport type { EdsSansTextProps } from './shared/EdsSansText.js';\nexport { EG_SCROLL_INDICATOR_HIDDEN } from './shared/scrollIndicator.js';\nexport * from './theme';\n`,
 );
 
 console.log(`✓ Generated ${FINAL_CATALOG.length} components in packages/components/src`);

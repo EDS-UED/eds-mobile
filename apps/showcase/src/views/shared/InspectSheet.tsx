@@ -155,8 +155,8 @@ export function InspectSheet() {
           ) : (
             <>
               <Text style={styles.nodeLabel}>{pinned.label}</Text>
-              <Section title="Layout" lines={pinned.layoutLines} styles={styles} />
-              <Section title="Styles" lines={pinned.styleLines} styles={styles} />
+              <Section title="Layout" lines={pinned.layoutLines ?? []} styles={styles} />
+              <Section title="Styles" lines={pinned.styleLines ?? []} styles={styles} />
               <Section title="Motion" lines={pinned.motionLines ?? []} styles={styles} />
             </>
           )}

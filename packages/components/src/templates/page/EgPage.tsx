@@ -1,17 +1,20 @@
 import type { ComponentProps } from 'react';
 import { useCallback, useContext } from 'react';
-import { ScrollView, type StyleProp, type ViewStyle } from 'react-native';
+import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { useEgSplitPagePane } from '../split-page/EgSplitPage.js';
+import { EgPageNavChrome } from '../_shared/EgPageNavChrome.js';
 
 import { useEgNavBarScroll } from '../../organisms/tab-bar/nav-bar/useEgNavBarScroll.js';
 import { EG_SCROLL_INDICATOR_HIDDEN } from '../../shared/scrollIndicator.js';
 import { getThemeColors } from '../../theme/index.js';
+import { EgPageChromeInsetProvider } from '../_shared/egPageChromeInset.js';
 import {
   EG_PAGE_CONTENT_PADDING_BOTTOM,
   EG_PAGE_CONTENT_PADDING_HORIZONTAL,
   EG_PAGE_CONTENT_PADDING_TOP,
+  resolveEgPageNavContentInsetTop,
   resolveEgPageScrollContentStyle,
   resolveEgPageScrollPaddingTop,
 } from '../_shared/egPageContentLayout.js';
@@ -28,6 +31,7 @@ import type { EgPageProps } from './EgPage.types.js';
  */
 export function EgPage({
   mode = 'light',
+  navBar,
   children,
   style,
   contentContainerStyle,
@@ -43,10 +47,126 @@ export function EgPage({
   contentPaddingBottom,
   contentWave = false,
   contentWaveBlockCount,
+  scrollEnabled = true,
+  testID,
   ...rest
 }: EgPageProps) {
   const colors = getThemeColors(mode);
   const navScroll = useEgNavBarScroll({ nativeScrollEdge });
+  const inSplitPane = useEgSplitPagePane() != null;
+  const usePageNavChrome = navBar != null && !inSplitPane;
+
+  const renderPageBody = ({
+    paddingTop,
+    rootStyle,
+    contentStyle,
+    handleScroll,
+    insetBehavior,
+    throttle,
+    navContentInsetTop,
+  }: {
+    paddingTop: number;
+    rootStyle: StyleProp<ViewStyle>;
+    contentStyle: StyleProp<ViewStyle>;
+    handleScroll: ComponentProps<typeof ScrollView>['onScroll'];
+    insetBehavior: 'automatic' | 'never';
+    throttle: number | undefined;
+    navContentInsetTop: number;
+  }) => {
+    const waveActive = contentWave && contentWaveBlockCount != null && contentWaveBlockCount > 0;
+    const inner = waveActive ? (
+      <EgPageContentWaveProvider enabled blockCount={contentWaveBlockCount}>
+        {children}
+      </EgPageContentWaveProvider>
+    ) : (
+      children
+    );
+    const body = (
+      <EgPageChromeInsetProvider value={{ navContentInsetTop }}>{inner}</EgPageChromeInsetProvider>
+    );
+
+    if (scrollEnabled === false) {
+      return (
+        <View style={rootStyle}>
+          <View style={[contentStyle, { flex: 1 }] as StyleProp<ViewStyle>}>{body}</View>
+        </View>
+      );
+    }
+
+    return (
+      <ScrollView
+        ref={scrollViewRef as ComponentProps<typeof ScrollView>['ref']}
+        style={rootStyle}
+        contentContainerStyle={contentStyle}
+        contentInsetAdjustmentBehavior={insetBehavior}
+        onScroll={handleScroll}
+        scrollEventThrottle={throttle ?? navScroll.scrollEventThrottle}
+        scrollEnabled={scrollEnabled}
+        {...rest}
+        {...EG_SCROLL_INDICATOR_HIDDEN}
+      >
+        {body}
+      </ScrollView>
+    );
+  };
+
+  if (usePageNavChrome && navBar) {
+    return (
+      <EgPageNavChrome navBar={navBar} mode={mode} nativeScrollEdge={nativeScrollEdge} testID={testID}>
+        {(chrome) => {
+          const resolvedTop = contentPaddingTop ?? EG_PAGE_CONTENT_PADDING_TOP;
+          /**
+           * 显式 `scrollTopInset`（含 0）表示业务自己排顶距 — 不再把导航栏高度垫进内容。
+           * 未传则仍用顶栏占位（状态栏 + 栏高）。
+           */
+          const pageReserve =
+            scrollTopInset !== undefined ? scrollTopInset : chrome.navContentInsetTop;
+          const insetBehavior =
+            scrollTopInset !== undefined
+              ? contentInsetAdjustmentBehavior
+              : chrome.contentInsetAdjustmentBehavior;
+          const paddingTop = resolveEgPageScrollPaddingTop({
+            contentInsetAdjustmentBehavior: insetBehavior,
+            topInset: 0,
+            scrollTopInset: pageReserve,
+            contentPaddingTop: resolvedTop,
+          });
+          const appliedNavInset = resolveEgPageNavContentInsetTop({
+            contentInsetAdjustmentBehavior: insetBehavior,
+            scrollTopInset: pageReserve,
+          });
+          const rootStyle = [
+            { flex: 1, backgroundColor: colors['box-page'] as string },
+            style,
+            chrome.contentSideStyle,
+          ] as StyleProp<ViewStyle>;
+          const contentStyle = [
+            resolveEgPageScrollContentStyle({
+              contentPaddingHorizontal:
+                contentPaddingHorizontal ?? EG_PAGE_CONTENT_PADDING_HORIZONTAL,
+              contentPaddingBottom: contentPaddingBottom ?? EG_PAGE_CONTENT_PADDING_BOTTOM,
+            }),
+            { paddingTop },
+            contentContainerStyle,
+          ] as StyleProp<ViewStyle>;
+          const handleScroll: ComponentProps<typeof ScrollView>['onScroll'] = (event) => {
+            chrome.onScroll(event);
+            onScroll?.(event);
+          };
+          return renderPageBody({
+            paddingTop,
+            rootStyle,
+            contentStyle,
+            handleScroll,
+            insetBehavior,
+            throttle: chrome.scrollEventThrottle,
+            navContentInsetTop: appliedNavInset,
+          });
+        }}
+      </EgPageNavChrome>
+    );
+  }
+
   const handleScroll = useCallback(
     (event: Parameters<NonNullable<EgPageProps['onScroll']>>[0]) => {
       navScroll.onScroll(event);
@@ -54,8 +174,7 @@ export function EgPage({
     },
     [navScroll.onScroll, onScroll],
   );
-  const resolvedTop =
-    contentPaddingTop ?? EG_PAGE_CONTENT_PADDING_TOP;
+  const resolvedTop = contentPaddingTop ?? EG_PAGE_CONTENT_PADDING_TOP;
   const paddingTop = resolveEgPageScrollPaddingTop({
     contentInsetAdjustmentBehavior,
     topInset,
@@ -63,12 +182,7 @@ export function EgPage({
     contentPaddingTop: resolvedTop,
   });
 
-  /**
-   * 单页内容禁止贯穿侧边控制区（折叠屏横向系统 Tab / 工具栏 · 刘海 / 摄像头）：滚动区左右收进安全区，
-   * 页底色由 navigator `contentStyle` 铺满全屏。置于 EgSplitPage 栏内时由壳层让位，不重复扣。
-   */
   const safeArea = useContext(SafeAreaInsetsContext);
-  const inSplitPane = useEgSplitPagePane() != null;
   const sideInsets: ViewStyle = inSplitPane
     ? {}
     : { marginLeft: safeArea?.left ?? 0, marginRight: safeArea?.right ?? 0 };
@@ -86,28 +200,19 @@ export function EgPage({
     { paddingTop },
     contentContainerStyle,
   ] as StyleProp<ViewStyle>;
+  const navContentInsetTop = resolveEgPageNavContentInsetTop({
+    contentInsetAdjustmentBehavior,
+    topInset,
+    scrollTopInset,
+  });
 
-  const waveActive = contentWave && contentWaveBlockCount != null && contentWaveBlockCount > 0;
-  const body = waveActive ? (
-    <EgPageContentWaveProvider enabled blockCount={contentWaveBlockCount}>
-      {children}
-    </EgPageContentWaveProvider>
-  ) : (
-    children
-  );
-
-  return (
-    <ScrollView
-      ref={scrollViewRef as ComponentProps<typeof ScrollView>['ref']}
-      style={rootStyle}
-      contentContainerStyle={contentStyle}
-      contentInsetAdjustmentBehavior={contentInsetAdjustmentBehavior}
-      onScroll={handleScroll}
-      scrollEventThrottle={scrollEventThrottle ?? navScroll.scrollEventThrottle}
-      {...rest}
-      {...EG_SCROLL_INDICATOR_HIDDEN}
-    >
-      {body}
-    </ScrollView>
-  );
+  return renderPageBody({
+    paddingTop,
+    rootStyle,
+    contentStyle,
+    handleScroll,
+    insetBehavior: contentInsetAdjustmentBehavior,
+    throttle: scrollEventThrottle,
+    navContentInsetTop,
+  });
 }

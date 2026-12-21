@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { useCallback, useRef, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, type ViewStyle } from 'react-native';
+import { shouldFirePressOnQuickTap } from '../../shared/motion/pressQuickTap.js';
 import { triggerGlassPressHaptic } from './glassPressHaptic.js';
 import { GlassInteraction } from './GlassInteraction.js';
 import { GlassSurface } from './GlassSurface.js';
@@ -83,8 +84,9 @@ function FallbackGlassControl({
   testID,
   accessibilityLabel,
   haptic,
-  pressIntensity,
+  pressScaleTier = 'sm',
   pressDragStretch,
+  pressOnQuickTapOnly,
   style,
   contentStyle,
   children,
@@ -99,7 +101,7 @@ function FallbackGlassControl({
   return (
     <GlassInteraction
       press
-      pressIntensity={pressIntensity}
+      pressScaleTier={pressScaleTier}
       haptic={haptic}
       disabled={disabled}
       onPress={onPress}
@@ -109,6 +111,7 @@ function FallbackGlassControl({
       accessibilityLabel={accessibilityLabel}
       style={shellLayout === 'component' ? undefined : style}
       pressDragStretch={pressDragStretch}
+      pressOnQuickTapOnly={pressOnQuickTapOnly}
     >
       <GlassSurface
         variant={variant}

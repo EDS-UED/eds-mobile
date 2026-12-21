@@ -26,7 +26,15 @@ export const DEFAULT_TAB_BAR_ITEMS: EgTabBarItemData[] = [
   { key: '5', label: 'Label' },
 ];
 
-export function useEgTabBarController(props: EgTabBarProps) {
+export type EgTabBarTrackPressHandlers = {
+  onTrackPressIn?: () => void;
+  onTrackPressOut?: () => void;
+};
+
+export function useEgTabBarController(
+  props: EgTabBarProps,
+  trackPress?: EgTabBarTrackPressHandlers,
+) {
   const {
     items: itemsProp,
     selectedIndex: selectedIndexProp,

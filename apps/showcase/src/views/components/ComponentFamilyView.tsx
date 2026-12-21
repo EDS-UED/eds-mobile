@@ -17,7 +17,11 @@ import {
   showcaseFamilyEntryHint,
   showcaseFamilyEntryTitle,
 } from '@/data/components/componentFamilyListModel';
-import { familyEgComponentName, findFamilyNav } from '@/data/components/buildComponentCatalogNav';
+import {
+  familyEgComponentName,
+  familyTierPressHref,
+  findFamilyNav,
+} from '@/data/components/buildComponentCatalogNav';
 import { ShowcaseCardRow } from '@/views/shared/ShowcaseCardRow';
 import { ShowcaseSectionCard } from '@/views/shared/ShowcaseSectionCard';
 import { ShowcaseStackScreen } from '@/views/shared/ShowcaseStackScreen';
@@ -31,15 +35,22 @@ export function ComponentFamilyView() {
   const screenStyles = useShowcaseScreenStyles();
   const { tier: tierParam, family } = useLocalSearchParams<{ tier: string; family: string }>();
   const tier = tierParam as FigmaComponentEntry['tier'];
+  const mergedSymbolFamily = family === 'icon' || family === 'crypto';
+  const familyNav = findFamilyNav(tier, mergedSymbolFamily ? 'symbol' : (family ?? ''));
 
   useEffect(() => {
     if (family === 'icon' || family === 'crypto') {
       router.replace(`/(components)/family/${tier}/symbol`);
+      return;
     }
-  }, [family, tier]);
-
-  const mergedSymbolFamily = family === 'icon' || family === 'crypto';
-  const familyNav = findFamilyNav(tier, mergedSymbolFamily ? 'symbol' : (family ?? ''));
+    if (!familyNav) {
+      return;
+    }
+    const href = familyTierPressHref(familyNav);
+    if (href.startsWith('/(components)/detail/')) {
+      router.replace(href);
+    }
+  }, [family, tier, familyNav]);
   const pageTitle = familyNav ? resolveFamilyPageTitle(familyNav) : (family ?? tier);
   const {
     onScroll,

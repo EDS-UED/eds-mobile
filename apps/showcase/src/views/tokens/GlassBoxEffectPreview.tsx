@@ -2,6 +2,8 @@ import {
   EgGlass,
   type EgGlassBlurTier,
   type EgGlassFaceTier,
+  type EgGlassPressLightTier,
+  type EgGlassPressScaleTier,
   type EgGlassProps,
   type EgGlassShadowTier,
   type GlassBoxClassName,
@@ -11,8 +13,10 @@ import { StyleSheet, View } from 'react-native';
 import type { ShowcaseColorMap } from '@/hooks/useShowcaseColors';
 import type { EffectPreviewThemeMode } from '@/views/tokens/effectTokenPreviewStyle';
 import { GlassBoxPreviewBackdropGradient } from '@/views/tokens/glassBoxPreviewBackdrop';
+import type { GlassBoxRadiusToken } from '@/data/tokens/glassEffectCustomizeModel';
 import {
   GLASS_BOX_PREVIEW_SIZE_PX,
+  glassBoxCustomizeRadiusStyle,
   glassBoxPreviewRadiusStyle,
   glassBoxPreviewShadowBleed,
   glassBoxPreviewSizePx,
@@ -26,6 +30,11 @@ type GlassBoxEffectPreviewProps = {
   glassFace?: EgGlassFaceTier;
   glassShadow?: EgGlassShadowTier;
   glassBlur?: EgGlassBlurTier;
+  nativeLiquidGlassStyle?: EgGlassProps['nativeLiquidGlassStyle'];
+  interactive?: EgGlassProps['interactive'];
+  pressLightTier?: EgGlassPressLightTier;
+  pressScaleTier?: EgGlassPressScaleTier;
+  glassBoxRadius?: GlassBoxRadiusToken;
 };
 
 export function GlassBoxEffectPreview({
@@ -35,20 +44,27 @@ export function GlassBoxEffectPreview({
   glassFace,
   glassShadow,
   glassBlur,
+  nativeLiquidGlassStyle,
+  interactive,
+  pressLightTier,
+  pressScaleTier,
+  glassBoxRadius,
 }: GlassBoxEffectPreviewProps) {
   const tiers =
     className === 'glass-box' ? { glassFace, glassShadow, glassBlur } : undefined;
   const previewSize = glassBoxPreviewSizePx();
   const shadowBleed = glassBoxPreviewShadowBleed(className, mode, tiers);
   const composition = resolveGlassBoxPreviewComposition(className, mode, tiers);
-  const radiusStyle = glassBoxPreviewRadiusStyle(className, composition.borderRadius);
+  const radiusStyle =
+    className === 'glass-box' && glassBoxRadius != null
+      ? glassBoxCustomizeRadiusStyle(glassBoxRadius)
+      : glassBoxPreviewRadiusStyle(className, composition.borderRadius);
   const orb = <GlassBoxPreviewBackdropGradient colors={colors} />;
 
   const glassStyle = {
     ...radiusStyle,
     width: previewSize,
     height: previewSize,
-    zIndex: 2,
   } satisfies EgGlassProps['style'];
 
   return (
@@ -60,6 +76,10 @@ export function GlassBoxEffectPreview({
           glassFace={className === 'glass-box' ? glassFace : undefined}
           glassShadow={className === 'glass-box' ? glassShadow : undefined}
           glassBlur={className === 'glass-box' ? glassBlur : undefined}
+          nativeLiquidGlassStyle={nativeLiquidGlassStyle}
+          interactive={interactive}
+          pressLightTier={pressLightTier}
+          pressScaleTier={pressScaleTier}
           style={glassStyle}
           previewBackdrop={orb}
           maskModuleDivider={className === 'glass-mask-box'}
@@ -79,7 +99,6 @@ const styles = StyleSheet.create({
     overflow: 'visible',
   },
   glassPanelShell: {
-    zIndex: 2,
     overflow: 'visible',
   },
 });

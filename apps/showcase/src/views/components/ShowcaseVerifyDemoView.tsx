@@ -1,109 +1,84 @@
 import {
-  EgPage,
-  EgVerify,
-  egNavBarScrollContentReserve,
-  egVerifyDismissNavAction,
-  egVerifyPageContentTopInset,
+  EG_VERIFY_PASSWORD_ATTEMPTS_BEFORE_LOCK,
+  EgVerifyPage,
   getEgVerifyTypePreset,
-  shouldUseEgPageNativeStack,
+  type EgVerifyState,
   type ThemeMode,
 } from '@eds/mobile-components';
-import { Stack, useLocalSearchParams, useNavigation } from 'expo-router';
-import { useMemo } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { VERIFY_RING_VERIFYING_DWELL_MS } from '@eds/mobile-animations';
+import { useLocalSearchParams, useNavigation } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { parseVerifyDemoParams } from '@/data/components/verifyDemoParams';
-import { useShowcaseStackNav } from '@/hooks/useShowcaseStackNav';
-import { ShowcaseNavBlurBackdrop } from '@/navigation/ShowcaseNavBlurBackdrop';
 import { ShowcaseStackScreen } from '@/views/shared/ShowcaseStackScreen';
 
-/** EgVerify 全屏演示 — 栏关闭 · 无栏标题 · 内容顶 12% · 主操作贴底。 */
+/** Showcase 演示用口令 · 六位 `111111` 成功，其余失败。 */
+const SHOWCASE_VERIFY_DEMO_SECRET = '111111';
+
+/** EgVerify 全屏演示 — 与业务相同 `EgVerifyPage` 入口。 */
 export function ShowcaseVerifyDemoView() {
   const params = useLocalSearchParams<Record<string, string | undefined>>();
   const demo = parseVerifyDemoParams(params);
   const mode = demo.mode as ThemeMode;
   const preset = getEgVerifyTypePreset(demo.type);
   const navigation = useNavigation();
-  const { height: windowHeight } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
-  const nativeStack = shouldUseEgPageNativeStack();
-  const contentTopInset = egVerifyPageContentTopInset(windowHeight);
-  const dismissNav = useMemo(
-    () => egVerifyDismissNavAction(() => navigation.goBack()),
-    [navigation],
+  const dismiss = useCallback(() => navigation.goBack(), [navigation]);
+
+  const [verifyState, setVerifyState] = useState<EgVerifyState>(demo.state);
+  const [value, setValue] = useState('');
+  const [failureCount, setFailureCount] = useState(0);
+  const dwellTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (dwellTimer.current != null) {
+        clearTimeout(dwellTimer.current);
+      }
+    },
+    [],
   );
-  const {
-    onScroll,
-    scrollEventThrottle,
-    stackScreenOptions,
-    nativeStackNav,
-    rnNavBar,
-    rnScrollPaddingTop,
-  } = useShowcaseStackNav('', {
-    showNavTitle: false,
-    leftNavAction: dismissNav,
-  });
-  const scrollTopInset = nativeStack ? 0 : egNavBarScrollContentReserve(insets.top);
-  const pageContentMinHeight = nativeStackNav
-    ? windowHeight
-    : Math.max(0, windowHeight - rnScrollPaddingTop);
+
+  const handleConfirm = useCallback((text: string) => {
+    if (dwellTimer.current != null) {
+      clearTimeout(dwellTimer.current);
+    }
+    setVerifyState('verifying');
+    const ok = text === SHOWCASE_VERIFY_DEMO_SECRET;
+    dwellTimer.current = setTimeout(() => {
+      if (ok) {
+        setFailureCount(0);
+        setVerifyState('success');
+      } else {
+        setFailureCount((prev) => {
+          const nextFailures = prev + 1;
+          if (nextFailures >= EG_VERIFY_PASSWORD_ATTEMPTS_BEFORE_LOCK) {
+            setVerifyState('locked');
+          } else {
+            setVerifyState('error');
+          }
+          return nextFailures;
+        });
+      }
+      dwellTimer.current = null;
+    }, VERIFY_RING_VERIFYING_DWELL_MS);
+  }, []);
 
   return (
     <ShowcaseStackScreen>
-      <Stack.Screen options={stackScreenOptions} />
-      {rnNavBar}
-      <ShowcaseNavBlurBackdrop>
-        <EgPage
-          mode={mode}
-          topInset={scrollTopInset}
-          scrollTopInset={nativeStack ? undefined : scrollTopInset}
-          contentInsetAdjustmentBehavior={nativeStack ? 'automatic' : 'never'}
-          nativeScrollEdge={false}
-          onScroll={onScroll}
-          scrollEventThrottle={scrollEventThrottle}
-          contentPaddingHorizontal={0}
-          contentPaddingTop={0}
-          contentPaddingBottom={0}
-          keyboardShouldPersistTaps="handled"
-          style={styles.pageRoot}
-          contentContainerStyle={[
-            styles.pageContent,
-            { minHeight: pageContentMinHeight },
-          ]}
-        >
-          <View style={[styles.verifyStage, { paddingTop: contentTopInset }]}>
-            <EgVerify
-              key={`${demo.type}-${demo.state}`}
-              type={demo.type}
-              state={demo.state}
-              defaultValue={demo.defaultValue}
-              verification={demo.verification}
-              passwordErrorText={demo.passwordErrorText}
-              countdownSeconds={demo.countdownSeconds}
-              title={preset.title}
-              mode={mode}
-              layout="page"
-            />
-          </View>
-        </EgPage>
-      </ShowcaseNavBlurBackdrop>
+      <EgVerifyPage
+        key={demo.type}
+        mode={mode}
+        onDismiss={dismiss}
+        type={demo.type}
+        state={verifyState}
+        failureCount={failureCount}
+        value={value}
+        onChangeText={setValue}
+        onConfirm={handleConfirm}
+        verification={demo.verification}
+        countdownSeconds={demo.countdownSeconds}
+        title={preset.title}
+      />
     </ShowcaseStackScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  pageRoot: {
-    flex: 1,
-  },
-  pageContent: {
-    flexGrow: 1,
-    alignItems: 'stretch',
-  },
-  verifyStage: {
-    flex: 1,
-    width: '100%',
-    maxWidth: 420,
-    alignSelf: 'center',
-  },
-});

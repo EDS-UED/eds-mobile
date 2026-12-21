@@ -18,6 +18,7 @@ export const SHOWCASE_FAMILY_SECTION_EMPTY = '等待添加';
 /** 构成本体的子项 — 按族 slug 白名单（非场景业务组合）。 */
 const SHOWCASE_FAMILY_COMPOSITION_SLUGS: Record<string, readonly string[]> = {
   'tab-bar': ['tab-bar-item'],
+  menu: ['dropdown-trigger'],
 };
 
 /** Button 色调已由 EgButton 本体定制；不再单独列场景页。 */
@@ -69,6 +70,22 @@ export function resolveFamilyBodyEntry(
   /** Popovers · 箭头壳体是本体 · Notes 是场景。 */
   if (nav.family === 'popovers') {
     return nav.entries.find((entry) => entry.slug === 'popovers');
+  }
+
+  /** Link · `link-body` 即 EgLink 本体。 */
+  if (nav.family === 'link') {
+    return (
+      nav.entries.find((entry) => entry.slug === 'link-body') ??
+      nav.entries.find((entry) => entry.exportName === 'EgLink')
+    );
+  }
+
+  /** Menu · showcase 基础设施 `menu-body` 即 EgMenu 本体。 */
+  if (nav.family === 'menu') {
+    return (
+      nav.entries.find((entry) => entry.slug === 'menu-body') ??
+      nav.entries.find((entry) => entry.exportName === 'EgMenu')
+    );
   }
 
   return undefined;
@@ -137,16 +154,15 @@ export function showcaseSceneListTitle(family: string, exportName: string): stri
     return `EgPopover${popover[1]}`;
   }
 
-  const tag = /^Eg(.+)Tag(Alt)?$/.exec(exportName);
-  if (tag?.[1] && family === 'tag') {
-    const suffix = tag[2] ?? '';
-    return `EgTag${tag[1]}${suffix}`;
+  const menu = /^EgMenu(.+)$/.exec(exportName);
+  if (menu?.[1] && family === 'menu') {
+    return `EgMenu${menu[1]}`;
   }
 
   return exportName;
 }
 
-/** 族场景列表标题 — infra 用 figmaName（Eg*），Figma 项用场景化标题。 */
+/** 族列表主标题 — infra 用 Figma 名，其余走场景化标题。 */
 export function showcaseFamilyEntryTitle(family: string, entry: ShowcaseCatalogEntry): string {
   if (isShowcaseInfraEntry(entry)) {
     return entry.figmaName;

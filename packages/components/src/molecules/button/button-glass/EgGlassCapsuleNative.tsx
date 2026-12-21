@@ -10,6 +10,7 @@ import {
 import { resolveEgGlassCapsuleSlots } from './_shared/resolveEgGlassCapsuleSlots.js';
 import { EgGlassCapsuleRn } from './EgGlassCapsuleRn.js';
 import type { EgGlassCapsuleProps } from './EgGlassCapsule.types.js';
+import { resolveEgGlassCapsulePressScaleTier } from './_shared/resolveEgGlassCapsulePressIntensity.js';
 
 /** iOS 26+ — 系统 Liquid Glass（`GlassView`）；运行时不可用则回退 {@link EgGlassCapsuleRn}。 */
 export function EgGlassCapsuleNative(props: EgGlassCapsuleProps & Pick<ViewProps, 'style'>) {
@@ -36,7 +37,9 @@ export function EgGlassCapsuleNative(props: EgGlassCapsuleProps & Pick<ViewProps
     testID,
     accessibilityLabel,
     style,
+    pressOnQuickTapOnly: _pressOnQuickTapOnly,
   } = props;
+  void _pressOnQuickTapOnly;
 
   const resolvedIconCount = kind === 'icon' ? iconCount : 1;
   const slots = resolveEgGlassCapsuleSlots({
@@ -76,6 +79,7 @@ export function EgGlassCapsuleNative(props: EgGlassCapsuleProps & Pick<ViewProps
       testID={testID ?? (kind === 'icon' ? 'button-glass-icon' : 'button-glass-text')}
       accessibilityLabel={a11y}
       style={containerStyle}
+      pressScaleTier={resolveEgGlassCapsulePressScaleTier(kind, resolvedIconCount)}
       contentStyle={contentStyle}
       pressDragStretch
     >

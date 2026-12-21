@@ -7,6 +7,9 @@ import { cloneSpringConfig } from '../slideMotion.js';
 /** Sheet 呈现 · EdsSemanticAnima('sheets') → spring.sheets-present。 */
 export const sheetsPresentSpringConfig = cloneSpringConfig(EdsSemanticAnima('sheets').springConfig);
 
+/** 内容展开更多 · medium / adaptive → large · 同 EdsSemanticAnima('sheets') → spring.sheets-present。 */
+export const sheetsExpandSpringConfig = cloneSpringConfig(EdsSemanticAnima('sheets').springConfig);
+
 /** 档位吸附 · EdsRecipeAnima('sheets-detent') → spring.sheets-detent。 */
 export const sheetsDetentSpringConfig = cloneSpringConfig(EdsRecipeAnima('sheets-detent').springConfig);
 

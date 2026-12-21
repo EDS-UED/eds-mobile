@@ -80,9 +80,9 @@ export function parseActionsBlankCompensation(
   return ACTIONS_BLANK_COMPENSATION_KEYS.find((item) => item === key);
 }
 
-export type SheetsContentKind = 'slot' | 'long' | 'pages';
+export type SheetsContentKind = 'slot' | 'long' | 'expand' | 'pages';
 
-const SHEETS_CONTENT_KINDS: SheetsContentKind[] = ['slot', 'long', 'pages'];
+const SHEETS_CONTENT_KINDS: SheetsContentKind[] = ['slot', 'long', 'expand', 'pages'];
 
 export const sheetsCustomizeControls: DocCustomizeControl[] = [
   { kind: 'text', key: 'title', label: '标题', placeholder: '标题' },
@@ -117,9 +117,10 @@ export const sheetsCustomizeControls: DocCustomizeControl[] = [
     key: 'content',
     label: '内容插槽',
     options: [
-      { value: 'slot', label: '插槽占位' },
-      { value: 'long', label: '长文本（测滚动）' },
-      { value: 'pages', label: '下级 Sheet（A 隐藏 · B 显示 · sheets-page）' },
+      { value: 'slot', label: 'Slot（插槽占位）' },
+      { value: 'long', label: 'Long（测长文本滚动）' },
+      { value: 'expand', label: 'Expand（壳内形变：测展示更多）' },
+      { value: 'pages', label: 'Pages（跨壳交：测前隐藏、后显示）' },
     ],
   },
   { kind: 'boolean', key: 'showActions', label: '底部 Action' },
@@ -149,20 +150,28 @@ export type SheetsPreviewProps = {
 
 export function buildSheetsPropsFromCustomize(state: Record<string, unknown>): SheetsPreviewProps {
   const merged = { ...sheetsCustomizeDefaults, ...state };
+  const content = SHEETS_CONTENT_KINDS.find((item) => item === merged.content) ?? 'slot';
   const picked = DETENT_KEYS.filter(({ key }) => Boolean(merged[key])).map(({ detent }) => detent);
-  const detents: EgSheetsDetent[] = picked.length > 0 ? picked : ['medium', 'large'];
-  const initialRaw = String(merged.initialDetent) as EgSheetsDetent;
+  let detents: EgSheetsDetent[] = picked.length > 0 ? picked : ['medium', 'large'];
+  let initialDetent: EgSheetsDetent;
+  if (content === 'expand') {
+    detents = ['adaptive', 'large'];
+    initialDetent = 'adaptive';
+  } else {
+    const initialRaw = String(merged.initialDetent) as EgSheetsDetent;
+    initialDetent = detents.includes(initialRaw) ? initialRaw : detents[0]!;
+  }
   return {
     title: String(merged.title ?? ''),
     showTitle: Boolean(merged.showTitle),
     showLeft: Boolean(merged.showLeft),
     showRight: Boolean(merged.showRight),
     detents,
-    initialDetent: detents.includes(initialRaw) ? initialRaw : detents[0]!,
+    initialDetent,
     dismissible: Boolean(merged.dismissible),
     showDragIndicator: Boolean(merged.showDragIndicator),
     scrollEdgeEffect: parseScrollEdgeEffect(merged.scrollEdgeEffect) ?? 'soft',
-    content: SHEETS_CONTENT_KINDS.find((item) => item === merged.content) ?? 'slot',
+    content,
     showActions: Boolean(merged.showActions),
     actionsBlankCompensation: parseActionsBlankCompensation(merged.actionsBlankCompensation),
     flushToEdges: Boolean(merged.flushToEdges),
@@ -199,10 +208,14 @@ export function buildSheetsUsageSnippet(state: Record<string, unknown>): string 
     content === 'pages'
       ? '\n  // 下级：另写 <EgSheets visible={sub} onDismiss={() => setSub(false)}>，呈现时本 Sheet 隐藏、下级显示（默认 adaptive）'
       : '';
+  const slot =
+    content === 'expand'
+      ? '{/* EgEdsAnimaDeformSwap · useEgSheetsExpandContentActive() · expand() → lg · detents adaptive+large */}'
+      : '{/* 内容插槽 */}';
   return snippet
     .replace(
       '<EgSheets',
       `<EgSheets\n  visible={open}\n  onDismiss={() => setOpen(false)}${pageProp}${actionsProp}`,
     )
-    .replace(/\s*\/>\s*$/, '\n>\n  {/* 内容插槽 */}\n</EgSheets>');
+    .replace(/\s*\/>\s*$/, `\n>\n  ${slot}\n</EgSheets>`);
 }

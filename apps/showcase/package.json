@@ -13,6 +13,8 @@
     "verify:color-tokens": "node scripts/verify-color-token-catalog.mjs",
     "verify:tokens": "node scripts/verify-token-catalog.mjs",
     "verify:infra-coverage": "node scripts/verify-showcase-infra-coverage.mjs",
+    "verify:menu-family-nav": "node scripts/verify-menu-family-nav.mjs",
+    "verify:input-control-nav": "node scripts/verify-input-control-nav.mjs",
     "eas:init": "npx eas-cli@latest init",
     "eas:build": "npx eas-cli@latest build",
     "eas:update:configure": "npx eas-cli@latest update:configure",

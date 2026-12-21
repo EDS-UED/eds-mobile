@@ -35,9 +35,16 @@ const showcasePreviewLoaders: Record<string, ShowcasePreviewLoader> = {
   EgDividerEnd: () =>
     require('@/views/components/ShowcaseDividerEndPreview').ShowcaseDividerEndPreview,
   EgSearch: () => require('@/views/components/ShowcaseEgSearchPreview').ShowcaseEgSearchPreview,
+  EgInput: () => require('@/views/components/ShowcaseEgInputPreview').ShowcaseEgInputPreview,
   EgLocate: () => require('@/views/components/ShowcaseEgLocatePreview').ShowcaseEgLocatePreview,
   EgPopovers: () => require('@/views/components/ShowcaseEgPopoversPreview').ShowcaseEgPopoversPreview,
   EgTab: () => require('@/views/components/ShowcaseEgTabPreview').ShowcaseEgTabPreview,
+  EgSegmentedControl: () =>
+    require('@/views/components/ShowcaseEgSegmentedControlPreview').ShowcaseEgSegmentedControlPreview,
+  EgMenuConfirmation: () =>
+    require('@/views/components/ShowcaseEgMenuConfirmationPreview').ShowcaseEgMenuConfirmationPreview,
+  EgInputControl: () =>
+    require('@/views/components/ShowcaseEgInputControlPreview').ShowcaseEgInputControlPreview,
   EgToggle: () => require('@/views/components/ShowcaseEgTogglePreview').ShowcaseEgTogglePreview,
   EgTabBarText: () => require('@/views/components/ShowcaseEgTabBarTextPreview').ShowcaseEgTabBarTextPreview,
   EgSymbol: () => require('@/views/components/ShowcaseSymbolPreview').ShowcaseSymbolPreview,

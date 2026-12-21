@@ -81,7 +81,16 @@ export type EgSheetsProps = {
   mode?: ThemeMode;
   /** 内容插槽 ScrollView 的 contentContainerStyle（默认左右 / 底部 spacing-5）。 */
   contentStyle?: StyleProp<ViewStyle>;
-  /** 内容插槽 · 渲染于顶栏下方的滚动区；最高档可滚动，`adaptive` 档按其高度定档。 */
+  /**
+   * 内容插槽 · 渲染于顶栏下方的滚动区；最高档可滚动，`adaptive` 档按其高度定档。
+   *
+   * **展开更多（Showcase `content: 'expand'`）**
+   * - 档位：`detents` 含 `adaptive` + `large`（或 `expand()` 临时补 large）。
+   * - 容器：`useEgSheets().expand()` → lg（EdsSemanticAnima `sheets`）；`detent` / `onDetentChange` 受控可选。
+   * - 内容：`EgEdsAnimaDeformSwap`（deform 元素）· `from` 摘要 + `to` 展开；
+   *   `active={egSheetsExpandContentActive(detent)}` 或 `detent === 'large'`；
+   *   `flowMeasure="from"` 避免 lg 下拉直接 dismiss。
+   */
   children?: ReactNode;
   /**
    * 底部 action 插槽 · 始终贴当前档位可视底边。

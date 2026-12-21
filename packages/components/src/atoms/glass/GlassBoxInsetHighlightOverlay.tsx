@@ -83,10 +83,7 @@ export function GlassBoxInsetHighlightOverlay({
   }
 
   return (
-    <View
-      pointerEvents="none"
-      style={[styles.overlay, cornerStyle, insetStyle]}
-    />
+    <View pointerEvents="none" style={[styles.overlay, cornerStyle, insetStyle]} />
   );
 }
 

@@ -1,12 +1,14 @@
 import { StyleSheet, type ViewProps, type ViewStyle } from 'react-native';
 import { EgGlass } from '../../../atoms/glass/EgGlass.js';
 import { EG_GLASS_BOX_CAPSULE } from '../../../atoms/glass/egGlassBoxPresets.js';
+import { mobileTheme } from '../../../theme/index.js';
 import { GlassInteraction } from '../../../atoms/glass/GlassInteraction.js';
 import { EgGlassCapsuleContent } from './_shared/EgGlassCapsuleContent.js';
+import { mergeEgGlassCapsuleHostStyle } from './_shared/mergeEgGlassCapsuleHostStyle.js';
 import { resolveEgGlassCapsuleShellStyle } from './_shared/resolveEgGlassCapsuleShellStyle.js';
 import { resolveEgGlassCapsuleSlots } from './_shared/resolveEgGlassCapsuleSlots.js';
 import type { EgGlassCapsuleProps } from './EgGlassCapsule.types.js';
-import { resolveEgGlassCapsulePressIntensity } from './_shared/resolveEgGlassCapsulePressIntensity.js';
+import { resolveEgGlassCapsulePressScaleTier } from './_shared/resolveEgGlassCapsulePressIntensity.js';
 
 /** Android / iOS ≤25 — RN 栈 · `EgGlass` + `glass-button-box`；点按走 `GlassInteraction` → `EgEdsAnimaPress`（glass recipe）。 */
 export function EgGlassCapsuleRn(props: EgGlassCapsuleProps & Pick<ViewProps, 'style'>) {
@@ -28,6 +30,7 @@ export function EgGlassCapsuleRn(props: EgGlassCapsuleProps & Pick<ViewProps, 's
     testID,
     accessibilityLabel,
     style,
+    pressOnQuickTapOnly,
   } = props;
 
   const resolvedIconCount = kind === 'icon' ? iconCount : 1;
@@ -39,7 +42,7 @@ export function EgGlassCapsuleRn(props: EgGlassCapsuleProps & Pick<ViewProps, 's
     avatarSlot,
   });
 
-  const shellStyle = StyleSheet.flatten([
+  const shellStyle = mergeEgGlassCapsuleHostStyle(
     resolveEgGlassCapsuleShellStyle(
       kind,
       size,
@@ -48,7 +51,7 @@ export function EgGlassCapsuleRn(props: EgGlassCapsuleProps & Pick<ViewProps, 's
       direction,
     ),
     style,
-  ]) as ViewStyle;
+  );
 
   const a11y =
     accessibilityLabel ??
@@ -58,12 +61,12 @@ export function EgGlassCapsuleRn(props: EgGlassCapsuleProps & Pick<ViewProps, 's
         ? 'Menu'
         : icon ?? 'Menu');
 
-  const pressIntensity = resolveEgGlassCapsulePressIntensity(kind, resolvedIconCount);
+  const pressScaleTier = resolveEgGlassCapsulePressScaleTier(kind, resolvedIconCount);
 
   return (
     <GlassInteraction
       press
-      pressIntensity={pressIntensity}
+      pressScaleTier={pressScaleTier}
       haptic
       disabled={disabled}
       onPress={onPress}
@@ -76,6 +79,7 @@ export function EgGlassCapsuleRn(props: EgGlassCapsuleProps & Pick<ViewProps, 's
         {...EG_GLASS_BOX_CAPSULE}
         mode={mode}
         style={shellStyle}
+        borderRadiusOverride={mobileTheme.spacing['radius-full'] as number}
       >
         <EgGlassCapsuleContent
           kind={kind}

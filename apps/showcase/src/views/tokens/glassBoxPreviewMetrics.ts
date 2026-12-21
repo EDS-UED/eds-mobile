@@ -1,6 +1,8 @@
+import type { ViewStyle } from 'react-native';
 import mobileTheme from '@eds/mobile-tokens/theme';
 
-import { edsSmoothRadius } from '@/views/shared/resolveEdsTheme';
+import type { GlassBoxRadiusToken } from '@/data/tokens/glassEffectCustomizeModel';
+import { edsRadius, edsSmoothRadius } from '@/views/shared/resolveEdsTheme';
 import {
   resolveGlassBoxPreviewComposition,
   type GlassBoxClassName,
@@ -23,6 +25,10 @@ export function glassBoxPreviewRadiusStyle(className: string, compositionRadius?
   }
 
   const radiusXl = mobileTheme.spacing['radius-xl'] as number;
+  const radius2xl = mobileTheme.spacing['radius-2xl'] as number;
+  if (compositionRadius === radius2xl) {
+    return edsSmoothRadius('radius-2xl');
+  }
   if (compositionRadius === radiusXl) {
     return edsSmoothRadius('radius-xl');
   }
@@ -31,6 +37,18 @@ export function glassBoxPreviewRadiusStyle(className: string, compositionRadius?
     borderRadius: compositionRadius,
     borderCurve: 'continuous' as const,
   };
+}
+
+/** Glass Box 定制圆角 → `EgGlass` 宿主 `style`（`radius-full` 不加 `borderCurve`）。 */
+export function glassBoxCustomizeRadiusStyle(radiusToken: GlassBoxRadiusToken): ViewStyle {
+  if (radiusToken === 'radius-full') {
+    return { borderRadius: edsRadius('radius-full') };
+  }
+  return edsSmoothRadius(radiusToken);
+}
+
+export function glassBoxRadiusTokenPx(radiusToken: GlassBoxRadiusToken): number {
+  return edsRadius(radiusToken);
 }
 
 export function glassBoxPreviewBorderWidth(): number {

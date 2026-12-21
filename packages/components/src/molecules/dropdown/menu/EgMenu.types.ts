@@ -7,6 +7,8 @@ import type { ThemeMode } from '../../../theme/index.js';
 export type EgMenuTriggerContext = {
   open: () => void;
   disabled: boolean;
+  /** iOS 26+ `MenuView` — 由系统 Menu 响应点按，插槽勿再 `Pressable`。 */
+  nativeMenuHost?: boolean;
 };
 
 export type EgMenuPlacement = 'top' | 'bottom';
@@ -23,6 +25,19 @@ export type EgMenuItem = {
 export type EgMenuSection = {
   title?: string;
   items: EgMenuItem[];
+};
+
+/** Confirmation 场景 — 主/副文案与底栏按钮显隐由 {@link EgMenuConfirmation} 锁定 preset。 */
+export type EgMenuConfirmationContent = {
+  primaryText?: string;
+  secondaryText?: string;
+  showPrimaryText?: boolean;
+  showSecondaryText?: boolean;
+  showButtons?: boolean;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  onConfirm?: () => void;
+  onCancel?: () => void;
 };
 
 export type EgMenuProps = EgCommonProps & {
@@ -48,4 +63,8 @@ export type EgMenuProps = EgCommonProps & {
   menuWidth?: number;
   /** 浮层最大高度（px）— 内容自适应，默认 580。 */
   menuMaxHeight?: number;
+  /**
+   * Confirmation 场景 — 各端 RN 锚定浮层 {@link EgMenuConfirmationPanel}（iOS 26+ 亦不走系统 Menu）。
+   */
+  confirmation?: EgMenuConfirmationContent;
 };

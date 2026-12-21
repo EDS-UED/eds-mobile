@@ -26,6 +26,7 @@ import {
 } from './GlassBoxEdgeLayers.js';
 import { resolveGlassBoxSmoothCurve } from './glassBoxSmoothPath.js';
 import { GlassBoxInsetHighlightOverlay } from './GlassBoxInsetHighlightOverlay.js';
+import { GlassRnPressLightVeil } from './GlassRnPressLightVeil.js';
 import { rnGlassBoxOuterShadowHostStyle } from './glassBoxRnStyle.js';
 import {
   capGlassBoxBorderRadius,
@@ -49,6 +50,9 @@ import { rnColorFromHex } from './glassBoxRnStyle.js';
 import { formatRgba, parseHexColor } from './glassBoxColorUtils.js';
 import { useGlassMaskNativeEdge } from './GlassMaskScrollEdge.js';
 import { getBlurTargetView } from './nativeBlur.js';
+import { GlassInteraction } from './GlassInteraction.js';
+import type { EgGlassPressLightTier } from './glassRnPressLight.js';
+import type { EgGlassPressScaleTier } from './egGlassPressScale.js';
 import { getNativeGlassView } from './nativeLiquidGlass.js';
 import { shouldUseEgGlassNativeStack } from './resolveEgGlassStack.js';
 
@@ -111,6 +115,21 @@ export type EgGlassProps = {
   glassFace?: EgGlassFaceTier;
   /** 仅 `glass-box` — 背衬模糊：`none` 关 · `shallow` / `deep` 开（同为 `eds-blur-glass`）。 */
   glassBlur?: EgGlassBlurTier;
+  /** iOS 26+ `GlassView` 样式 · 菜单 / 面板常用 `clear`（默认 `regular`）。 */
+  nativeLiquidGlassStyle?: 'clear' | 'regular';
+  /**
+   * iOS 26+ `glass-box` · 外层 `GlassView` `isInteractive`（按压 / 形变对齐系统，同 `GlassControlShell`）。
+   * Android / iOS ≤25 不读此 prop — 按压由 `GlassInteraction` 或 `EgGlassBoxFieldCapsule` 兜底。
+   */
+  interactive?: boolean;
+  /** 仅 RN 按压提亮 veil · `interactive` / `GlassInteraction` 栈；默认 `high`。 */
+  pressLightTier?: EgGlassPressLightTier;
+  /** RN 点按缩放 · `interactive` + `GlassInteraction` / field press；默认 `sm`。 */
+  pressScaleTier?: EgGlassPressScaleTier;
+  /**
+   * 键盘附加条等：子节点 `box-none` 直触圆钮 · iOS 26+ 条体走原生 `GlassView isInteractive`；RN 栈壳层 `GlassInteraction`（`pressLightTier` / `pressScaleTier`）。
+   */
+  interactivePassthroughChildren?: boolean;
 };
 
 /**
@@ -147,6 +166,11 @@ export function EgGlass({
   glassShadow,
   glassFace,
   glassBlur,
+  nativeLiquidGlassStyle = 'regular',
+  interactive = false,
+  pressLightTier = 'high',
+  pressScaleTier = 'sm',
+  interactivePassthroughChildren = false,
 }: EgGlassProps) {
   const composition = useMemo(
     () => resolveGlassBoxComposition(box, mode, { glassShadow, glassFace, glassBlur }),
@@ -212,16 +236,76 @@ export function EgGlass({
   const NativeGlassView = useNativeLiquid ? getNativeGlassView() : null;
 
   if (useNativeLiquid && NativeGlassView) {
-    const nativeGlassStyle: ViewStyle = {
-      ...StyleSheet.absoluteFill,
-      ...cornerStyle,
-    };
     /** 系统玻璃自带边缘环 / 侧边；spec 中 0 模糊外阴影是 RN 栈对它的复刻，叠加会画两遍。 */
+    const nativeShadowLayers = interactive
+      ? []
+      : outerShadows.filter((layer) => layer.blurRadius > 0);
     const nativeShadowHostStyle: ViewStyle = {
       ...cornerStyle,
       backgroundColor: 'transparent',
       overflow: 'visible',
-      ...rnGlassBoxOuterShadowHostStyle(outerShadows.filter((layer) => layer.blurRadius > 0)),
+      ...rnGlassBoxOuterShadowHostStyle(nativeShadowLayers),
+    };
+
+    if (interactive) {
+      /** 子节点在 `GlassView` 内承接触摸形变；`previewBackdrop` 与静止态相同，绘在玻璃层背后（Showcase 色轮须被模糊采到）。 */
+      const interactiveHostStyle = StyleSheet.flatten([
+        styles.shadowHost,
+        styles.nativeInteractiveShell,
+        hostStyle,
+        cornerStyle,
+        nativeShadowHostStyle,
+      ]) as ViewStyle;
+      /** 勿 `absoluteFill` — 须随子节点撑高（如 Input Control 条）；形态仍由 `cornerStyle` 裁剪。 */
+      const interactiveGlassStyle: ViewStyle = {
+        alignSelf: 'stretch',
+        width: '100%',
+        ...cornerStyle,
+      };
+
+      return (
+        <View
+          style={StyleSheet.flatten([
+            interactiveHostStyle,
+            interactivePassthroughChildren ? styles.passthroughHost : null,
+          ]) as ViewStyle}
+          onLayout={onLayout}
+          testID={testID}
+        >
+          {previewBackdrop ? (
+            <View pointerEvents="none" style={styles.previewBackdrop}>
+              {previewBackdrop}
+            </View>
+          ) : null}
+          {interactivePassthroughChildren ? (
+            /** iOS 26+ 原生 `isInteractive`；子节点 `box-none` 直触（Input Control 圆钮 · 勿叠 RN `GlassInteraction`）。 */
+            <NativeGlassView
+              isInteractive
+              glassEffectStyle={nativeLiquidGlassStyle}
+              colorScheme={mode === 'dark' ? 'dark' : 'light'}
+              style={interactiveGlassStyle}
+            >
+              <View pointerEvents="box-none" style={styles.passthroughChildren}>
+                {children}
+              </View>
+            </NativeGlassView>
+          ) : (
+            <NativeGlassView
+              isInteractive
+              glassEffectStyle={nativeLiquidGlassStyle}
+              colorScheme={mode === 'dark' ? 'dark' : 'light'}
+              style={interactiveGlassStyle}
+            >
+              {children}
+            </NativeGlassView>
+          )}
+        </View>
+      );
+    }
+
+    const nativeGlassStyle: ViewStyle = {
+      ...StyleSheet.absoluteFill,
+      ...cornerStyle,
     };
 
     return (
@@ -238,7 +322,7 @@ export function EgGlass({
         <NativeGlassView
           pointerEvents="none"
           isInteractive={false}
-          glassEffectStyle="regular"
+          glassEffectStyle={nativeLiquidGlassStyle}
           colorScheme={mode === 'dark' ? 'dark' : 'light'}
           style={nativeGlassStyle}
         />
@@ -266,12 +350,22 @@ export function EgGlass({
     overflow: 'hidden',
   };
 
-  return (
-    <View
-      style={StyleSheet.flatten([styles.shadowHost, hostStyle, shadowHostStyle]) as ViewStyle}
-      onLayout={onLayout}
-      testID={testID}
-    >
+  const rnHostStyle = StyleSheet.flatten([
+    styles.shadowHost,
+    interactive ? styles.rnInteractiveHost : null,
+    hostStyle,
+    shadowHostStyle,
+  ]) as ViewStyle;
+
+  const maskModuleDividerNode =
+    maskBox && maskModuleDivider && !isIos26OrLater() ? (
+      <View style={styles.maskModuleDivider} pointerEvents="none" collapsable={false}>
+        <EgDivider variant="module" mode={mode} orientation="horizontal" />
+      </View>
+    ) : null;
+
+  const rnChromeLayers = (
+    <>
       {smoothCurve ? (
         <GlassBoxEdgeOuterLayers
           layers={edgeOuterShadows}
@@ -309,6 +403,7 @@ export function EgGlass({
           blurTargetRefOverride={PreviewBlurTargetView ? previewBlurTargetRef : undefined}
         />
         <GlassBoxInsetHighlightOverlay shadows={rnShadows} cornerStyle={cornerStyle} />
+        {interactive ? <GlassRnPressLightVeil mode={mode} cornerStyle={cornerStyle} /> : null}
         {smoothCurve ? (
           <GlassBoxEdgeInsetLayers
             layers={edgeInsetShadows}
@@ -320,14 +415,61 @@ export function EgGlass({
         ) : null}
       </SmoothCornerView>
       {rnBorder ? <View pointerEvents="none" style={strokeStyle} /> : null}
+      {maskModuleDividerNode}
+    </>
+  );
+
+  /** 键盘附加条：子钮直触 · 壳层仍 `GlassInteraction` 按压缩放/提亮，勿包进 Pressable 抢输入焦点。 */
+  if (interactive && interactivePassthroughChildren) {
+    const interactiveHitStyle = StyleSheet.flatten([
+      styles.passthroughPressHost,
+      hostStyle,
+    ]) as ViewStyle;
+    return (
+      <View style={[rnHostStyle, styles.passthroughHost]} onLayout={onLayout} testID={testID}>
+        <GlassInteraction
+          press
+          pressScaleTier={pressScaleTier}
+          pressLightTier={pressLightTier}
+          haptic
+          testID={testID ? `${testID}-press` : undefined}
+          style={interactiveHitStyle}
+        >
+          <View pointerEvents="none" style={styles.passthroughChromeUnderlay}>
+            {rnChromeLayers}
+          </View>
+          <View pointerEvents="box-none" style={styles.passthroughChildren}>
+            {children}
+          </View>
+        </GlassInteraction>
+      </View>
+    );
+  }
+
+  const rnTree = (
+    <View style={rnHostStyle} onLayout={onLayout} testID={interactive ? undefined : testID}>
+      {rnChromeLayers}
       {children}
-      {maskBox && maskModuleDivider && !isIos26OrLater() ? (
-        <View style={styles.maskModuleDivider} pointerEvents="none" collapsable={false}>
-          <EgDivider variant="module" mode={mode} orientation="horizontal" />
-        </View>
-      ) : null}
     </View>
   );
+
+  if (interactive) {
+    const interactiveHitStyle = StyleSheet.flatten([styles.rnInteractiveHit, hostStyle]) as ViewStyle;
+    return (
+      <GlassInteraction
+        press
+        pressScaleTier={pressScaleTier}
+        pressLightTier={pressLightTier}
+        haptic
+        testID={testID}
+        style={interactiveHitStyle}
+      >
+        {rnTree}
+      </GlassInteraction>
+    );
+  }
+
+  return rnTree;
 }
 
 const styles = StyleSheet.create({
@@ -339,6 +481,33 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 0,
+  },
+  /** 勿 `overflow: 'hidden'` — 会裁切 `isInteractive` 按压形变（对齐 `GlassControlShell`）。 */
+  nativeInteractiveShell: {
+    overflow: 'visible',
+  },
+  rnInteractiveHost: {
+    overflow: 'visible',
+  },
+  /** RN `interactive` 按压壳 — 尺寸由内层 `hostStyle`（`style` 宽高）决定，勿 `absoluteFill` 脱离预览盒。 */
+  rnInteractiveHit: {
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  passthroughHost: {
+    position: 'relative',
+  },
+  passthroughPressHost: {
+    alignSelf: 'stretch',
+    width: '100%',
+  },
+  passthroughChromeUnderlay: {
+    ...StyleSheet.absoluteFill,
+  },
+  passthroughChildren: {
+    alignSelf: 'stretch',
+    width: '100%',
   },
   maskModuleDivider: {
     position: 'absolute',

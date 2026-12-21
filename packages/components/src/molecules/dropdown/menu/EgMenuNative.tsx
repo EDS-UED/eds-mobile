@@ -8,7 +8,7 @@ import { renderEgMenuTrigger } from './_shared/renderEgMenuTrigger.js';
 import { EgMenuAnchored } from './EgMenuAnchored.js';
 import type { EgMenuProps } from './EgMenu.types.js';
 
-/** iOS 26+ — 系统 Menu（SwiftUI · 样式 / 交互 / 动效）；缺 `@expo/ui` 时回退 RN 浮层。 */
+/** iOS 26+ — 分组列表 · `@expo/ui` `MenuView`（Confirmation 由 {@link EgMenu} 走 RN）。 */
 export function EgMenuNative(props: EgMenuProps) {
   const MenuView = getNativeMenuView();
   if (!MenuView || !isNativeMenuViewAvailable()) {
@@ -59,7 +59,7 @@ export function EgMenuNative(props: EgMenuProps) {
     disabled,
     testID,
     accessibilityLabel,
-    ctx: { open: () => {}, disabled },
+    ctx: { open: () => {}, disabled, nativeMenuHost: true },
     nativeMenuHost: true,
   });
 

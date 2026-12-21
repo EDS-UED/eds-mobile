@@ -7,6 +7,10 @@ export type EgPageScrollViewHandle = {
 };
 
 import type { ThemeMode } from '../../theme/index.js';
+import type { EgSplitPageNavBar } from '../split-page/EgSplitPage.types.js';
+
+/** 单页顶栏（与 `EgSplitPage` 顶栏同型 · 侧栏工具栏规则一致）。 */
+export type EgPageNavBar = EgSplitPageNavBar;
 
 /** 滚动条恒隐（`EG_SCROLL_INDICATOR_HIDDEN`）— 不开放指示条相关 props。 */
 export type EgPageProps = Omit<
@@ -19,8 +23,9 @@ export type EgPageProps = Omit<
   | 'automaticallyAdjustsScrollIndicatorInsets'
 > & {
   mode?: ThemeMode;
-  children: ReactNode;
-  /** 页面根样式（`flex: 1` + `box-page` 底色默认已设）。 */
+  /** 页内顶栏 · 横向宽屏时关闭 / 返回等入侧边工具栏（无须包 `EgSplitPage`）。 */
+  navBar?: EgPageNavBar;
+  testID?: string;
   style?: StyleProp<ViewStyle>;
   contentContainerStyle?: StyleProp<ViewStyle>;
   /**
@@ -62,4 +67,5 @@ export type EgPageProps = Omit<
   contentWave?: boolean;
   /** `contentWave` 为 true 时必填 · 参与波浪的块数。 */
   contentWaveBlockCount?: number;
+  children?: ReactNode;
 };

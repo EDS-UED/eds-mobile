@@ -1,6 +1,10 @@
 export { EgGlass, EG_GLASS_SHEETS_BOX } from './EgGlass.js';
 export { EgGrayGlassBox, EG_GLASS_GRAY_BOX } from './EgGrayGlassBox.js';
 export type { EgGlassProps } from './EgGlass.js';
+export type { EgGlassPressLightTier } from './glassRnPressLight.js';
+export { resolveGlassRnPressLightBoost } from './glassRnPressLight.js';
+export type { EgGlassPressScaleTier } from './egGlassPressScale.js';
+export { resolveEgGlassPressScale } from './egGlassPressScale.js';
 export { GlassSurface } from './GlassSurface.js';
 export { GlassView } from './GlassView.js';
 export { GlassInteraction } from './GlassInteraction.js';
@@ -35,6 +39,14 @@ export { getSkiaModule, isSkiaGlassAvailable } from './nativeSkia.js';
 export { resolveGlassVariant, resolveGlassBorderRadius } from './resolveGlassSurfacePresets.js';
 export { shouldUseEgGlassNativeStack } from './resolveEgGlassStack.js';
 export {
+  resolveEgGlassNativeInteractive,
+  resolveEgGlassBoxNativeInteractive,
+  resolveEgGrayGlassBoxNativeInteractive,
+  shouldUseEgGlassNativePressStack,
+  shouldUseEgGlassBoxNativePressStack,
+  shouldUseEgGrayGlassBoxNativePressStack,
+} from './glassBoxInteractive.js';
+export {
   EG_GLASS_BOX,
   resolveGlassBoxComposition,
   glassBoxViewStyle,
@@ -51,8 +63,15 @@ export {
 export {
   EG_GLASS_BOX_CAPSULE,
   EG_GLASS_BOX_PANEL,
+  EG_GLASS_BOX_MENU,
+  EG_GLASS_BOX_TAB_BAR,
+  EG_GLASS_BOX_POPOVER,
+  EG_GLASS_BOX_TOAST,
   type EgGlassBoxPreset,
+  glassBoxOptionsFromPreset,
+  resolveGlassBoxCompositionFromPreset,
 } from './egGlassBoxPresets.js';
+export { EgGlassBoxCircleControl, type EgGlassBoxCircleControlProps } from './EgGlassBoxCircleControl.js';
 export { GlassBoxEffectLayers } from './GlassBoxEffectLayers.js';
 export { getNativeLinearGradient } from './nativeLinearGradient.js';
 export { resolveGlassControlMetrics } from './resolveGlassControlMetrics.js';

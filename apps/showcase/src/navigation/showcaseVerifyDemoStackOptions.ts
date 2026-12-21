@@ -1,8 +1,4 @@
-import {
-  EgEdsAnimaPage,
-  shouldUseEgPageNativeStack,
-  type ThemeMode,
-} from '@eds/mobile-components';
+import { egVerifyScreenOptions, type ThemeMode } from '@eds/mobile-components';
 
 import { showcaseStackRouteOptions } from '@/navigation/showcaseStackLayoutOptions';
 
@@ -11,22 +7,11 @@ type VerifyDemoStackArgs = {
   route: { key?: string; name?: string };
 };
 
-/** Verify 全屏演示 · motion-page 上下（自底推入）。 */
+/** Verify 全屏演示 · 与业务 `egVerifyScreenOptions` 同栈语义 + Showcase 栏标题。 */
 export function showcaseVerifyDemoScreenOptions(mode: ThemeMode) {
-  const nativePage = shouldUseEgPageNativeStack();
-  const pageFactory = EgEdsAnimaPage({
-    direction: 'vertical',
-    dragDismiss: true,
-    mode,
-    jsStack: !nativePage,
-    stackHeader: 'none',
-  });
-
+  const verifyOptions = egVerifyScreenOptions(mode);
   return (args: VerifyDemoStackArgs) => ({
     ...showcaseStackRouteOptions(''),
-    ...pageFactory({
-      navigation: args.navigation,
-      route: { key: args.route.key ?? args.route.name ?? 'verify-demo' },
-    }),
+    ...verifyOptions(args),
   });
 }

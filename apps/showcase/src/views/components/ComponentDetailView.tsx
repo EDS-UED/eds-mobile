@@ -11,6 +11,7 @@ import {
 } from '@/data/components/tabBarTextCustomizeModel';
 import { switchPreviewRemountSuffix } from '@/data/components/switchCustomizeModel';
 import { toggleMarkPreviewRemountSuffix } from '@/data/components/toggleMarkCustomizeModel';
+import { buttonGlassIconPreviewRemountSuffix } from '@/data/components/buttonGlassCustomizeModel';
 import { readTabSegmentCount } from '@/data/components/tabCustomizeModel';
 import { showcaseInfraPreviewDefaults } from '@/data/components/showcaseInfraPreviewDefaults';
 import type { EgNavBarAction } from '@eds/mobile-components';
@@ -40,6 +41,7 @@ import {
   showcaseComponentPreviewContentStyle,
   showcaseDataListPreviewContentStyle,
   showcasePopoverPreviewContentStyle,
+  showcaseSegmentedControlPreviewContentStyle,
   showcaseSplitPreviewContentStyle,
   showcaseTogglePreviewContentStyle,
 } from '@/views/shared/showcaseComponentPreviewCanvas';
@@ -50,6 +52,7 @@ function createComponentDetailStyles(
   colors: ShowcaseColorMap,
   nativeStackNav: boolean,
   dataListPreview: boolean,
+  segmentedControlPreview: boolean,
   togglePreview: boolean,
   popoverPreview: boolean,
   splitPreview: boolean,
@@ -65,11 +68,13 @@ function createComponentDetailStyles(
       ? showcaseDataListPreviewContentStyle
       : splitPreview
         ? showcaseSplitPreviewContentStyle
-        : togglePreview
-          ? showcaseTogglePreviewContentStyle
-          : popoverPreview
-            ? showcasePopoverPreviewContentStyle
-            : showcaseComponentPreviewContentStyle,
+        : segmentedControlPreview
+          ? showcaseSegmentedControlPreviewContentStyle
+          : togglePreview
+            ? showcaseTogglePreviewContentStyle
+            : popoverPreview
+              ? showcasePopoverPreviewContentStyle
+              : showcaseComponentPreviewContentStyle,
     missing: {
       fontSize: 14,
       color: colors['text-base-secondary'] as string,
@@ -83,8 +88,8 @@ export function ComponentDetailView() {
   const { slug: slugParam } = useLocalSearchParams<{ slug: string }>();
   const slug = slugParam ?? '';
   const entry = findShowcaseCatalogEntry(slug);
-  const exportName = entry?.exportName ?? slug;
-  const doc = resolveRnDocConfig(slug, exportName);
+  const doc = resolveRnDocConfig(slug, entry?.exportName);
+  const exportName = entry?.exportName ?? doc?.componentTag ?? slug;
   const displayName = doc?.componentTag ?? exportName;
   const { mode, setMode, clearPinned } = useShowcaseDev();
 
@@ -120,14 +125,17 @@ export function ComponentDetailView() {
       c,
       nativeStackNav,
       exportName === 'EgDataList',
-      exportName === 'EgTab' || exportName === 'EgToggle' || exportName === 'EgSegmentedControl',
+      exportName === 'EgSegmentedControl',
+      exportName === 'EgTab' || exportName === 'EgToggle' || exportName === 'EgInputCode',
       exportName === 'EgPopovers' || exportName === 'EgLocate',
-      exportName === 'EgSearch' ||
+      exportName === 'EgInput' ||
+        exportName === 'EgSearch' ||
         exportName === 'EgToast' ||
         exportName === 'EgStatusCard' ||
         exportName === 'EgNavBar' ||
         exportName === 'EgTabBar' ||
-        exportName === 'EgCregisTabBar',
+        exportName === 'EgCregisTabBar' ||
+        exportName === 'EgInputControl',
     ),
   );
   const scrollBottomExtra =
@@ -170,7 +178,9 @@ export function ComponentDetailView() {
       entry.exportName === 'EgToggle' ||
       entry.exportName === 'EgSegmentedControl'
     ) {
-      return `${entry.slug}-${readTabSegmentCount(customize)}-${String(customize.size ?? 'lg')}-${String(customize.widthMode ?? 'hug')}`;
+      return entry.exportName === 'EgSegmentedControl'
+        ? `${entry.slug}-${readTabSegmentCount(customize)}-${String(customize.size ?? 'lg')}-${String(customize.widthMode ?? 'hug')}-${String(customize.forceRnImplementation)}`
+        : `${entry.slug}-${readTabSegmentCount(customize)}-${String(customize.size ?? 'lg')}-${String(customize.widthMode ?? 'hug')}`;
     }
     if (entry.exportName === 'EgDataList') {
       return `${entry.slug}-${String(customize.rowCount ?? '1')}-${String(customize.graphicEnabled)}-${String(customize.graphicType)}-${String(customize.primaryWeight)}-${String(customize.primaryTagEnabled)}-${String(customize.subBoldSegment)}-${String(customize.widgetEnabled)}-${String(customize.widgetShowTime)}-${String(customize.widgetShowTag)}-${String(customize.widgetShowAmount)}-${String(customize.widgetSlotEnabled)}-${String(customize.widgetShowCustom)}-${String(customize.widgetShowSwitch)}-${String(customize.widgetShowArrow)}-${String(customize.widgetShowMessage)}-${String(customize.widgetShowRedDot)}-${String(customize.interactive)}-${String(customize.pressHapticEnabled)}-${String(customize.touchGestureEnabled)}`;
@@ -180,6 +190,9 @@ export function ComponentDetailView() {
     }
     if (entry.exportName === 'EgTabBarText') {
       return `${entry.slug}-${readTabBarTextTabCount(customize)}-${String(customize.defaultSelectedIndex ?? '0')}`;
+    }
+    if (entry.exportName === 'EgGlassCapsule') {
+      return `${entry.slug}-${buttonGlassIconPreviewRemountSuffix(customize)}`;
     }
     if (entry.exportName === 'EgSwitch') {
       return `${entry.slug}-${switchPreviewRemountSuffix(customize)}-${String(customize.forceRnImplementation)}`;
@@ -253,10 +266,8 @@ export function ComponentDetailView() {
                 }}
                 onMeasuredLayout={setMeasuredLayout}
               >
-                {PreviewComponent && entry ? (
+                {PreviewComponent ? (
                   <PreviewComponent key={previewRemountKey} {...previewProps} />
-                ) : PreviewComponent ? (
-                  <PreviewComponent testID={slug} {...customize} />
                 ) : (
                   <Text style={styles.missing}>No export registered for {exportName}</Text>
                 )}

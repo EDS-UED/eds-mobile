@@ -101,7 +101,7 @@ export function createCatalogPreviewProps(
       };
 
     case 'input-input':
-      return { ...base, placeholder: 'Input', size: 'xl' };
+      return { ...base, placeholder: 'Input', size: 'xl', inputControl: true };
     case 'input-search':
       return { ...base, placeholder: 'Search' };
     case 'textarea-body':
@@ -109,6 +109,8 @@ export function createCatalogPreviewProps(
       return { ...base, placeholder: '文本域' };
     case 'input-quick-input':
       return { ...base, placeholder: 'Quick input' };
+    case 'input-code':
+      return { ...base, state: 'idle', showPaste: true, autoFocus: true };
     case 'input-pointer':
       return base;
     case 'input-combo-input-group':
@@ -165,6 +167,22 @@ export function createCatalogPreviewProps(
         align: 'start',
         menuWidth: 268,
         menuMaxHeight: 580,
+      };
+
+    case 'dropdown-confirmation':
+      return {
+        ...base,
+        primaryText: '确认删除？',
+        secondaryText: '删除后无法恢复。',
+        showPrimaryText: true,
+        showSecondaryText: true,
+        showButtons: true,
+        confirmLabel: '确定',
+        cancelLabel: '取消',
+        triggerIcon: 'eds-more-ios',
+        size: 'md',
+        placement: 'bottom',
+        align: 'start',
       };
 
     case 'menu-body':

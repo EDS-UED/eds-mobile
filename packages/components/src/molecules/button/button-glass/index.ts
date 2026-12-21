@@ -11,7 +11,7 @@ export {
   egButtonGlassAvatarInsetPx,
   egButtonGlassSplitPairGapPx,
 } from './_shared/resolveEgGlassCapsuleShellStyle.js';
-export { resolveEgGlassCapsulePressIntensity } from './_shared/resolveEgGlassCapsulePressIntensity.js';
+export { resolveEgGlassCapsulePressScaleTier } from './_shared/resolveEgGlassCapsulePressIntensity.js';
 export type {
   EgGlassCapsuleProps,
   EgGlassCapsuleKind,

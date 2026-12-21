@@ -12,9 +12,14 @@ import {
   scrollEdgeCustomizeControls,
   readGlassBlurTier,
   readGlassFaceTier,
+  readGlassBoxRadiusToken,
+  readGlassPressLightTier,
+  readGlassPressScaleTier,
   readGlassShadowTier,
+  readNativeLiquidGlassStyle,
   resolveScrollEdgeStyle,
 } from '@/data/tokens/glassEffectCustomizeModel';
+import { glassBoxRadiusTokenPx } from '@/views/tokens/glassBoxPreviewMetrics';
 import { SHOWCASE_SCROLL_EDGE_EG_SLUG } from '@/data/components/showcaseInfraCatalog';
 
 import type { DocCustomizeControl, DocPropRow } from './types.js';
@@ -27,13 +32,21 @@ import {
   stripMenuCustomizeMeta,
 } from './menuCustomizeModel.js';
 import {
+  menuConfirmationCustomizeControls,
+  menuConfirmationCustomizeDefaults,
+} from './menuConfirmationCustomizeModel.js';
+import {
+  inputControlCustomizeControls,
+  inputControlCustomizeDefaults,
+} from './inputControlCustomizeModel.js';
+import {
   buildSheetsUsageSnippet,
   SCROLL_EDGE_EFFECT_OPTIONS,
   sheetsCustomizeControls,
   sheetsCustomizeDefaults,
 } from './sheetsCustomizeModel.js';
 import {
-  buildVerifyUsageSnippet,
+  buildVerifyPageUsageSnippet,
   verifyCustomizeControls,
   verifyCustomizeDefaults,
 } from './verifyCustomizeModel.js';
@@ -97,6 +110,10 @@ import {
   LINK_BUTTON_SHOWCASE_TONES,
   type ButtonShowcaseTone,
 } from './buttonShowcaseModel.js';
+import {
+  buttonGlassIconSizeCustomizeControls,
+  buttonGlassIconSizeCustomizeDefaults,
+} from './buttonGlassCustomizeModel.js';
 import {
   SHOWCASE_AVATAR_SIZE_OPTIONS,
   SHOWCASE_AVATAR_SIZE_OPTIONS_TO_2XL,
@@ -176,6 +193,56 @@ const fieldPropRows: DocPropRow[] = [
 
 const menuCustomizeDefaultsSnapshot = { ...menuCustomizeDefaults };
 
+function menuConfirmationDoc(): RnDocConfig {
+  const defaults = { ...menuConfirmationCustomizeDefaults };
+  return {
+    componentTag: 'EgMenuConfirmation',
+    previewSlug: 'dropdown-confirmation',
+    importCode: `import { EgMenuConfirmation } from '@eds/mobile-components';`,
+    customizeDefaults: defaults,
+    customizeControls: menuConfirmationCustomizeControls,
+    propRows: [
+      { name: 'primaryText', type: 'string', defaultValue: '确认删除？', description: '主文本' },
+      { name: 'secondaryText', type: 'string', defaultValue: '删除后无法恢复。', description: '副文本' },
+      { name: 'showPrimaryText', type: 'boolean', defaultValue: 'true', description: '显示主文本' },
+      { name: 'showSecondaryText', type: 'boolean', defaultValue: 'true', description: '显示副文本' },
+      { name: 'showButtons', type: 'boolean', defaultValue: 'true', description: '显示按钮组' },
+      {
+        name: 'confirmLabel',
+        type: 'string',
+        defaultValue: '确定',
+        description: '确定文案 · subtle 浅底 + labelStyle danger · Md 通栏',
+      },
+      { name: 'onConfirm', type: '() => void', defaultValue: 'undefined', description: '确定回调' },
+      {
+        name: 'trigger',
+        type: 'ReactNode | (ctx) => ReactNode',
+        defaultValue: '业务插槽',
+        description: '触发器插槽（Showcase 演示壳）',
+      },
+      { name: 'placement', type: "'top' | 'bottom'", defaultValue: "'bottom'", description: '出现方向' },
+      { name: 'align', type: "'start' | 'center' | 'end'", defaultValue: "'start'", description: '水平对齐' },
+      { name: 'forceRnImplementation', type: 'boolean', defaultValue: 'false', description: '强制 RN 浮层' },
+    ],
+    propQueryKeys: [
+      'showPrimaryText',
+      'showSecondaryText',
+      'showButtons',
+      'primaryText',
+      'secondaryText',
+      'buttonPreset',
+      'confirmLabel',
+      'triggerSlotLabel',
+      'placement',
+      'align',
+    ],
+    buildUsageSnippet: (state) => {
+      const merged = { ...defaults, ...state };
+      return buildRnSelfClosingSnippet('EgMenuConfirmation', merged, { defaults });
+    },
+  };
+}
+
 function menuBodyDoc(): RnDocConfig {
   const defaults = { ...menuCustomizeDefaultsSnapshot };
   return {
@@ -232,8 +299,9 @@ function verifyBodyDoc(): RnDocConfig {
   return {
     componentTag: 'EgVerify',
     previewSlug: 'verify-body',
-    importCode: `// EgVerifyRingDots · EgVerifySymbolRing · Security Verify
-import { EgVerify } from '@eds/mobile-components';`,
+    importCode: `// 业务全屏路由 · EgVerifyPage + egVerifyScreenOptions（与 Showcase verify-demo 一致）
+import { EgVerifyPage, egVerifyScreenOptions } from '@eds/mobile-components';
+// 详情内联 preview 才用 EgVerify layout="embedded"`,
     customizeDefaults: { ...verifyCustomizeDefaults },
     customizeControls: verifyCustomizeControls,
     propRows: [
@@ -242,16 +310,40 @@ import { EgVerify } from '@eds/mobile-components';`,
       { name: 'value', type: 'string', defaultValue: 'undefined', description: '受控口令 / 密码' },
       { name: 'defaultValue', type: 'string', defaultValue: "''", description: '非受控初始值' },
       { name: 'verification', type: 'string', defaultValue: 'undefined', description: '验证 · 副文本说明（缺省走类型 preset）' },
-      { name: 'passwordErrorText', type: 'string', defaultValue: "'密码有误，请重试'", description: '交易密码失败文案' },
-      { name: 'countdownSeconds', type: 'number | null', defaultValue: '60', description: '邮箱 / Google 等验证码倒计时' },
+      {
+        name: 'failureCount',
+        type: 'number',
+        defaultValue: 'undefined',
+        description: '已连续失败次数 · 自剩余 2 次起吐司预警 · 共 5 次机会',
+      },
+      {
+        name: 'passwordErrorText',
+        type: 'string',
+        defaultValue: "'密码有误，请重试'",
+        description: '交易密码失败 · 输入框下行内（typography-body-medium-strong · status-danger）',
+      },
+      {
+        name: 'countdownSeconds',
+        type: 'number | null',
+        defaultValue: '60',
+        description: '邮箱重发倒计时初值（秒）· 底栏「Ns｜粘贴」',
+      },
+      { name: 'onResend', type: '() => void', defaultValue: 'undefined', description: '邮箱验证码重发' },
+      { name: 'resendLabel', type: 'string', defaultValue: "'重发'", description: '倒计时结束后左侧操作文案' },
       { name: 'onConfirm', type: '(value) => void', defaultValue: 'undefined', description: '确定 · 通常在 success 后可用' },
       { name: 'onForgot', type: '() => void', defaultValue: 'undefined', description: '忘记密码' },
       { name: 'onSwitch', type: '() => void', defaultValue: 'undefined', description: '切换验证方式' },
       { name: 'onRetry', type: '() => void', defaultValue: 'undefined', description: '验证码失败重试' },
       { name: 'mode', type: "'light' | 'dark'", defaultValue: "'light'", description: '主题' },
+      {
+        name: 'onDismiss',
+        type: '() => void',
+        defaultValue: '—',
+        description: '全屏 `EgVerifyPage` 关闭 · 栈屏配 `egVerifyScreenOptions`',
+      },
     ],
     propQueryKeys: Object.keys(verifyCustomizeDefaults),
-    buildUsageSnippet: buildVerifyUsageSnippet,
+    buildUsageSnippet: buildVerifyPageUsageSnippet,
   };
 }
 
@@ -866,7 +958,7 @@ const buttonCustomizeControls: DocCustomizeControl[] = [
     key: 'labelStyle',
     label: '风格',
     options: [...BUTTON_OPTION_LABEL_STYLES],
-    visibleWhen: (state) => state.tone === 'option',
+    visibleWhen: (state) => state.tone === 'option' || state.tone === 'subtle',
   },
   {
     kind: 'select',
@@ -874,7 +966,7 @@ const buttonCustomizeControls: DocCustomizeControl[] = [
     label: '风格',
     options: [...BUTTON_SHOWCASE_VARIANTS],
     resolveOptions: (state) => [...resolveButtonShowcaseVariantOptions(String(state.tone ?? 'brand'))],
-    visibleWhen: (state) => state.tone !== 'option',
+    visibleWhen: (state) => state.tone !== 'option' && state.tone !== 'subtle',
   },
   {
     kind: 'select',
@@ -895,7 +987,7 @@ const buttonCustomizeControls: DocCustomizeControl[] = [
     kind: 'boolean',
     key: 'active',
     label: '选中',
-    visibleWhen: (state) => state.tone === 'option',
+    visibleWhen: (state) => state.tone === 'option' || state.tone === 'subtle',
   },
 ];
 
@@ -1371,11 +1463,17 @@ function toastDoc(): RnDocConfig {
         name: 'variant',
         type: "'standard' | 'danger'",
         defaultValue: "'standard'",
-        description: '类型 · 标准 / 危险（status-danger · text-same-white）',
+        description: '类型 · 标准 `text-base-primary` / 危险 `status-danger`（容器均为 glass-box）',
       },
       { name: 'label', type: 'string', defaultValue: "'中文English'", description: '吐司文案' },
       { name: 'visible', type: 'boolean', defaultValue: 'true', description: '浮入浮出显隐（motion-float）' },
-      { name: 'overlay', type: 'boolean', defaultValue: 'true', description: '全屏底对齐浮层' },
+      { name: 'overlay', type: 'boolean', defaultValue: 'true', description: '全屏顶对齐浮层' },
+      {
+        name: 'topInset',
+        type: 'number',
+        defaultValue: 'EG_TOAST_TOP_INSET',
+        description: 'safe 下留白（默认 spacing-1）；overlay 自动叠 insets.top',
+      },
       { name: 'mode', type: "'light' | 'dark'", defaultValue: "'light'", description: '主题' },
       {
         name: 'dwellDurationMs',
@@ -1706,8 +1804,8 @@ function cregisTabBarDoc(): RnDocConfig {
   const tabIndexOptions = [
     { value: '0', label: '主页' },
     { value: '1', label: '钱包' },
-    { value: '2', label: '任务' },
-    { value: '3', label: '报表' },
+    { value: '2', label: '协作' },
+    { value: '3', label: '交易记录' },
   ] as const;
   const defaults = { defaultSelectedIndex: 0, disabled: false };
   return {
@@ -1733,7 +1831,7 @@ import { EgCregisTabBar } from '@eds/mobile-components';`,
         type: 'EgTabBarItemData[]',
         defaultValue: 'CREGIS_TAB_BAR_ITEMS',
         description:
-          '可选覆盖；默认简体。多语言用 `CREGIS_TAB_BAR_LABELS` / `withCregisTabBarItems(locale)`（en: Home · Wallets · Tasks · Report）',
+          '可选覆盖；默认简体。多语言用 `CREGIS_TAB_BAR_LABELS` / `withCregisTabBarItems(locale)`（en: Home · Wallets · Tasks · Report · zh: 协作 · 交易记录）',
       },
       { name: 'selectedIndex', type: 'number', defaultValue: 'undefined', description: '受控选中索引' },
       { name: 'defaultSelectedIndex', type: 'number', defaultValue: '0', description: '非受控默认选中' },
@@ -1937,8 +2035,14 @@ function egSegmentedControlDoc(): RnDocConfig {
       { name: 'defaultSelectedIndex', type: 'number', defaultValue: '0', description: '非受控默认选中' },
       { name: 'onSelect', type: '(index: number, segment: EgSegmentedControlSegment) => void', defaultValue: 'undefined', description: '选中变化' },
       { name: 'mode', type: "'light' | 'dark'", defaultValue: "'light'", description: '主题' },
+      {
+        name: 'forceRnImplementation',
+        type: 'boolean',
+        defaultValue: 'false',
+        description: '强制 RN 胶囊（跳过 iOS 26+ 系统分段）',
+      },
     ],
-    propQueryKeys: ['segmentCount', 'size', 'widthMode'],
+    propQueryKeys: ['segmentCount', 'size', 'widthMode', 'forceRnImplementation'],
     buildUsageSnippet: (state) => {
       const count = readTabSegmentCount(state);
       const segments = buildEgSegmentedControlPreviewSegments(count);
@@ -2006,9 +2110,9 @@ function buttonDoc(
     propRows: [
       {
         name: 'tone',
-        type: "'brand' | 'decor' | 'danger' | 'option'",
+        type: "'brand' | 'decor' | 'danger' | 'subtle' | 'option'",
         defaultValue: `'${defaultTone}'`,
-        description: '色调（EgBrand / Decor / Danger / EgOptionButton 边框）',
+        description: '色调 · subtle / option → EgOptionButton（浅底描边）',
       },
       {
         name: 'variant',
@@ -2065,7 +2169,7 @@ function buttonDoc(
       if (state.active) {
         snippetProps.active = true;
       }
-      if (tone === 'option') {
+      if (tone === 'option' || tone === 'subtle') {
         snippetProps.labelStyle = state.labelStyle ?? 'standard';
       } else if (state.labelStyle && state.labelStyle !== 'standard') {
         snippetProps.labelStyle = state.labelStyle;
@@ -2116,6 +2220,11 @@ const inputCustomizeControls: DocCustomizeControl[] = [
     label: 'Max',
     exclusiveKey: 'showPaste',
   },
+  {
+    kind: 'boolean',
+    key: 'inputControl',
+    label: '控制器默认打开',
+  },
 ];
 
 const inputCustomizeDefaults = {
@@ -2124,14 +2233,28 @@ const inputCustomizeDefaults = {
   showUnit: false,
   showMax: false,
   unit: 'Unit',
+  inputControl: true,
 } as const;
 
 const inputPropRows: DocPropRow[] = [
   ...fieldPropRows,
-  { name: 'showPaste', type: 'boolean', defaultValue: 'false', description: '显示 Paste（Body Small Strong · brand）' },
+  {
+    name: 'showPaste',
+    type: 'boolean',
+    defaultValue: 'false',
+    description: '显示粘贴（Body Small Strong · brand）· 默认读剪贴板写入',
+  },
+  { name: 'pasteLabel', type: 'string', defaultValue: "'粘贴'", description: '粘贴按钮文案' },
   { name: 'showUnit', type: 'boolean', defaultValue: 'false', description: '显示单位后缀' },
   { name: 'unit', type: 'string', defaultValue: "'Unit'", description: '单位文案' },
   { name: 'showMax', type: 'boolean', defaultValue: 'false', description: '显示 Max（Body Medium Strong · brand）' },
+  {
+    name: 'inputControl',
+    type: 'boolean | EgInputControlProps',
+    defaultValue: 'true',
+    description:
+      '聚焦时键盘附加 EgInputControl（iOS InputAccessoryView · Android 贴键盘条）· `false` 关闭 · 多字段联调用 `false` 自管条',
+  },
 ];
 
 function inputDoc(componentTag: string, previewSlug: string): RnDocConfig {
@@ -2151,11 +2274,64 @@ function inputDoc(componentTag: string, previewSlug: string): RnDocConfig {
       'showUnit',
       'showMax',
       'unit',
+      'inputControl',
     ],
     buildUsageSnippet: (state) =>
       buildRnSelfClosingSnippet(componentTag, state, {
         defaults: { ...inputCustomizeDefaults, placeholder: 'Input' },
       }),
+  };
+}
+
+function inputCodeShowcaseDoc(): RnDocConfig {
+  return {
+    componentTag: 'EgInputCode',
+    previewSlug: 'input-code',
+    importCode: `import { EgInputCode } from '@eds/mobile-components';`,
+    customizeDefaults: { state: 'idle', showPaste: true, errorHaptic: true, value: '' },
+    customizeControls: [
+      {
+        kind: 'select',
+        key: 'state',
+        label: '状态',
+        options: [
+          { value: 'idle', label: '默认 / 输入' },
+          { value: 'verifying', label: '验证中' },
+          { value: 'success', label: '验证成功' },
+          { value: 'error', label: '验证失败' },
+        ],
+      },
+      { kind: 'boolean', key: 'showPaste', label: '粘贴按钮' },
+      { kind: 'boolean', key: 'errorHaptic', label: '失败震动' },
+    ],
+    propRows: [
+      { name: 'state', type: "'idle' | 'verifying' | 'success' | 'error'", defaultValue: "'idle'", description: '格子的展示状态' },
+      { name: 'length', type: 'number', defaultValue: '6', description: '验证码位数' },
+      { name: 'showPaste', type: 'boolean', defaultValue: 'true', description: '底栏粘贴 · 可与倒计时组排' },
+      {
+        name: 'countdownRemainingSeconds',
+        type: 'number | null',
+        defaultValue: 'undefined',
+        description: '底栏「Ns｜粘贴」· 0 时为重发｜粘贴',
+      },
+      { name: 'onResend', type: '() => void', defaultValue: 'undefined', description: '倒计时结束后重发' },
+      { name: 'errorHaptic', type: 'boolean', defaultValue: 'true', description: '验证失败晃动时同步震动' },
+      {
+        name: 'onPaste',
+        type: '() => void',
+        defaultValue: 'undefined',
+        description: '粘贴回调 · 缺省读剪贴板填入验证码',
+      },
+      { name: 'onComplete', type: '(value: string) => void', defaultValue: 'undefined', description: '输满位数时触发' },
+      { name: 'mode', type: "'light' | 'dark'", defaultValue: "'light'", description: '主题' },
+    ],
+    propQueryKeys: ['state', 'showPaste', 'errorHaptic'],
+    buildUsageSnippet: (state) => {
+      const attrs = [`state="${String(state.state ?? 'idle')}"`];
+      if (state.showPaste === false) attrs.push('showPaste={false}');
+      if (state.errorHaptic === false) attrs.push('errorHaptic={false}');
+      return `<EgInputCode ${attrs.join(' ')} />`;
+    },
   };
 }
 
@@ -2185,13 +2361,42 @@ function egGlassShowcaseDoc(): RnDocConfig {
         name: 'glassShadow',
         type: 'EgGlassShadowTier',
         defaultValue: "'deep'",
-        description: '仅 glass-box — 室外投影：none · shallow · deep（Sheets 仍用 `glass-sheets-box`）',
+        description:
+          '仅 glass-box — RN 室外投影：`none` 无 · `shallow` 浅 · `deep` 深',
       },
       {
         name: 'glassBlur',
         type: 'EgGlassBlurTier',
         defaultValue: "'shallow'",
         description: '仅 glass-box — 背衬模糊：none 关 · shallow 开（`eds-blur-glass`）',
+      },
+      {
+        name: 'pressLightTier',
+        type: "'high' | 'medium' | 'low'",
+        defaultValue: "'high'",
+        description:
+          '仅 glass-box · RN 按压提亮：高 = `morphIntensity` 真源 · 中 / 低为倍率档；需 `interactive`；iOS 26+ 原生不读',
+      },
+      {
+        name: 'pressScaleTier',
+        type: "'none' | 'xs' | 'sm' | 'md' | 'lg'",
+        defaultValue: "'sm'",
+        description:
+          '仅 glass-box · RN 点按缩放 · Semantic `press`；`none` 关 scale；需 `interactive`；场景组件可透传',
+      },
+      {
+        name: 'glassBoxRadius',
+        type: "'radius-full' | 'radius-2xl' | 'radius-xl' | 'radius-lg' | 'radius-md'",
+        defaultValue: "'radius-full'",
+        description:
+          '仅 Showcase 定制 — 宿主圆角 token；映射 `EgGlass` `style.borderRadius`（默认 radius-full；Effect 真源 glass-box 仍为 radius-xl）',
+      },
+      {
+        name: 'nativeLiquidGlassStyle',
+        type: "'clear' | 'regular'",
+        defaultValue: "'regular'",
+        description:
+          'iOS 26+ `GlassView` · clear 更透 · regular 更实；`glass-box` / `glass-gray-box` 在液态闸门内生效',
       },
       { name: 'mode', type: "'light' | 'dark'", defaultValue: "'light'", description: '外观' },
       { name: 'style', type: 'StyleProp<ViewStyle>', defaultValue: '—', description: '布局尺寸；材质由 box + mode 解析' },
@@ -2210,7 +2415,17 @@ function egGlassShowcaseDoc(): RnDocConfig {
           'iOS 26 以下遮罩浅用不了（expo-blur / expo-linear-gradient 原生模块未链接）时，`GlassMaskBackdrop` 自动改绘 `EgGlass box="glass-mask-box"`（遮罩深 · BlurGlass · eds-blur-glass）',
       },
     ],
-    propQueryKeys: ['mode', 'box', 'glassFace', 'glassShadow', 'glassBlurOn'],
+    propQueryKeys: [
+      'mode',
+      'box',
+      'glassFace',
+      'glassShadow',
+      'glassBlurOn',
+      'pressLightTier',
+      'pressScaleTier',
+      'glassBoxRadius',
+      'nativeLiquidGlassStyle',
+    ],
     buildUsageSnippet: (state) => {
       const box = state.box ?? defaultBox;
       const props: Record<string, unknown> = { box, mode: state.mode };
@@ -2218,13 +2433,24 @@ function egGlassShowcaseDoc(): RnDocConfig {
         props.glassFace = readGlassFaceTier(state);
         props.glassShadow = readGlassShadowTier(state);
         props.glassBlur = readGlassBlurTier(state);
+        props.pressLightTier = readGlassPressLightTier(state);
+        props.pressScaleTier = readGlassPressScaleTier(state);
+        const radiusToken = readGlassBoxRadiusToken(state);
+        props.style = { borderRadius: glassBoxRadiusTokenPx(radiusToken) };
+      }
+      if (box === 'glass-box' || box === 'glass-gray-box') {
+        props.nativeLiquidGlassStyle = readNativeLiquidGlassStyle(state);
       }
       const defaults: Record<string, unknown> = { box: defaultBox, mode: 'light' };
       if (defaultBox === 'glass-box') {
         defaults.glassFace = 'gradient';
         defaults.glassShadow = 'deep';
         defaults.glassBlur = 'shallow';
+        defaults.pressLightTier = 'high';
+        defaults.pressScaleTier = 'sm';
+        defaults.style = { borderRadius: glassBoxRadiusTokenPx('radius-full') };
       }
+      defaults.nativeLiquidGlassStyle = 'regular';
       return buildRnSelfClosingSnippet('EgGlass', props, { defaults });
     },
   };
@@ -2422,6 +2648,8 @@ export const rnDocBySlug: Record<string, RnDocConfig> = {
   'textarea-body': textareaFieldDoc('EgTextarea', 'input-textarea'),
   'input-textarea': textareaFieldDoc('EgTextarea', 'input-textarea'),
   'input-quick-input': fieldDoc('EgQuickInput', 'input-quick-input', 'Quick input'),
+  'input-code-body': inputCodeShowcaseDoc(),
+  'input-code': inputCodeShowcaseDoc(),
   'input-pointer': {
     componentTag: 'EgInputPointer',
     previewSlug: 'input-pointer',
@@ -2433,6 +2661,38 @@ export const rnDocBySlug: Record<string, RnDocConfig> = {
     buildUsageSnippet: () => '<EgInputPointer />',
   },
   'button-body': buttonDoc('EgButton', 'button-brand'),
+  'input-control-body': {
+    componentTag: 'EgInputControl',
+    previewSlug: 'input-control-body',
+    importCode: `import {
+  EgInputControl,
+  EgInputControlAccessory,
+  EG_INPUT_CONTROL_ACCESSORY_NATIVE_ID,
+} from '@eds/mobile-components';`,
+    customizeDefaults: { ...inputControlCustomizeDefaults },
+    customizeControls: inputControlCustomizeControls,
+    propRows: [
+      {
+        name: 'valueText',
+        type: 'string',
+        defaultValue: "''",
+        description: '中间 placeholder 文案（非已输入内容）· 须 `showValueText`',
+      },
+      { name: 'showValueText', type: 'boolean', defaultValue: 'false', description: '展示中间 placeholder' },
+      { name: 'showNavigation', type: 'boolean', defaultValue: 'true', description: '上一项 / 下一项' },
+      { name: 'showTrailing', type: 'boolean', defaultValue: 'true', description: '右侧默认勾' },
+      { name: 'trailing', type: 'ReactNode', defaultValue: 'undefined', description: '右侧插槽 · 覆盖默认勾' },
+      { name: 'onPressPrevious', type: '() => void', defaultValue: 'undefined', description: '上一输入框' },
+      { name: 'onPressNext', type: '() => void', defaultValue: 'undefined', description: '下一输入框' },
+      { name: 'onPressDone', type: '() => void', defaultValue: 'undefined', description: '完成 · 默认勾' },
+      { name: 'inputAccessoryViewID', type: 'string', defaultValue: 'undefined', description: 'iOS · 与 `EgInputControlAccessory` 配套' },
+    ],
+    propQueryKeys: ['valueText', 'showValueText', 'showNavigation', 'showTrailing'],
+    buildUsageSnippet: (state) => {
+      const valueText = String(state.valueText ?? '');
+      return `<EgInputControl valueText="${valueText.replace(/"/g, '\\"')}" />`;
+    },
+  },
   'button-link': {
     componentTag: 'EgLink',
     previewSlug: 'button-link',
@@ -2477,6 +2737,7 @@ export const rnDocBySlug: Record<string, RnDocConfig> = {
   'menu-body': menuBodyDoc(),
   'dropdown-body': menuBodyDoc(),
   'dropdown-trigger': menuTriggerSceneDoc(),
+  'dropdown-confirmation': menuConfirmationDoc(),
   'sheets-body': sheetsBodyDoc(),
   'verify-body': verifyBodyDoc(),
   'page-body': pageBodyDoc(),
@@ -2507,6 +2768,7 @@ export const rnDocBySlug: Record<string, RnDocConfig> = {
 import { EgGlassCapsule } from '@eds/mobile-components';`,
     customizeDefaults: {
       kind: 'text',
+      ...buttonGlassIconSizeCustomizeDefaults,
       size: 'md',
       label: '编辑',
       icon: 'eds-list-lattice-mobile',
@@ -2534,6 +2796,7 @@ import { EgGlassCapsule } from '@eds/mobile-components';`,
         options: [...SHOWCASE_GLASS_TEXT_SIZE_OPTIONS],
         visibleWhen: (state) => state.kind === 'text' || state.kind === undefined,
       },
+      ...buttonGlassIconSizeCustomizeControls,
       {
         kind: 'text',
         key: 'label',
@@ -2640,9 +2903,26 @@ import { EgGlassCapsule } from '@eds/mobile-components';`,
       { name: 'disabled', type: 'boolean', defaultValue: 'false', description: '禁用' },
       { name: 'mode', type: "'light' | 'dark'", defaultValue: "'light'", description: '主题' },
     ],
-    propQueryKeys: ['kind', 'size', 'label', 'avatarSlot', 'icon', 'iconCount', 'iconAlt', 'iconThird', 'direction', 'disabled'],
+    propQueryKeys: [
+      'kind',
+      'sizeMode',
+      'size',
+      'customSize',
+      'label',
+      'avatarSlot',
+      'icon',
+      'iconCount',
+      'iconAlt',
+      'iconThird',
+      'direction',
+      'disabled',
+    ],
     buildUsageSnippet: (state) => {
       const kind = String(state.kind ?? 'text');
+      const customStyle =
+        kind === 'icon' && state.sizeMode === 'custom'
+          ? `\n  style={{ width: ${state.customSize ?? 44}, height: ${state.customSize ?? 44} }}`
+          : '';
       if (kind === 'icon') {
         const count = String(state.iconCount ?? '1');
         const vertical = state.direction === 'vertical';
@@ -2655,7 +2935,7 @@ import { EgGlassCapsule } from '@eds/mobile-components';`,
 <EgGlassCapsule
   kind="icon"
   iconCount={${n}}
-  icon="${state.icon ?? 'eds-list-lattice-mobile'}"${middle}${last}${vertical ? '\n  direction="vertical"' : ''}${state.disabled ? '\n  disabled' : ''}
+  icon="${state.icon ?? 'eds-list-lattice-mobile'}"${middle}${last}${vertical ? '\n  direction="vertical"' : ''}${customStyle}${state.disabled ? '\n  disabled' : ''}
   onPress={onFirst}
   onPressAlt={onSecond}${n === 3 ? '\n  onPressThird={onThird}' : ''}
 />`;
@@ -2675,14 +2955,17 @@ import { EgGlassCapsule } from '@eds/mobile-components';`,
           );
           return `// ${count} 颗独立玻璃圆钮（split）\n${rows.join('\n')}`;
         }
-        return buildRnSelfClosingSnippet('EgGlassCapsule', state, {
+        const iconSnippet = buildRnSelfClosingSnippet('EgGlassCapsule', state, {
           defaults: { kind: 'icon', icon: 'eds-list-lattice-mobile', iconCount: 1 },
-          omitKeys: ['iconCount', 'iconAlt', 'iconThird', 'showAvatarSlot'],
+          omitKeys: ['iconCount', 'iconAlt', 'iconThird', 'showAvatarSlot', 'sizeMode', 'customSize'],
         });
+        return customStyle ? iconSnippet.replace(' />', `${customStyle}\n/>`) : iconSnippet;
       }
-      return buildRnSelfClosingSnippet('EgGlassCapsule', state, {
+      const textSnippet = buildRnSelfClosingSnippet('EgGlassCapsule', state, {
         defaults: { kind: 'text', size: 'md', label: '编辑' },
+        omitKeys: ['sizeMode', 'customSize'],
       });
+      return customStyle ? textSnippet.replace(' />', `${customStyle}\n/>`) : textSnippet;
     },
   },
   'tab-bar-nav-bar': {

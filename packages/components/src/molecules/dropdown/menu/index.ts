@@ -2,6 +2,7 @@ export { EgMenu, shouldUseEgMenuNativeStack, resolveEgMenuRenderStack } from './
 export { EgMenuTrigger } from './EgMenuTrigger.js';
 export type { EgMenuRenderStack } from './_shared/resolveEgMenuStack.js';
 export type {
+  EgMenuConfirmationContent,
   EgMenuItem,
   EgMenuProps,
   EgMenuSection,

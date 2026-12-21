@@ -270,28 +270,54 @@ export function EgEdsAnimaPage({
   mode = 'light',
   scrollEdgeEffect,
   contentWave = false,
+  stackHeader = 'inline',
+  jsStack = false,
 }: EgEdsAnimaPageOptions = {}) {
   const contentWaveOption = { [EG_PAGE_CONTENT_WAVE_OPTION]: contentWave } as const;
   const vertical = direction === 'vertical';
   const reverse = direction === 'horizontal-reverse';
-  if (shouldUseEgEdsAnimaNativePage()) {
+  const hideStackHeader = stackHeader === 'none';
+  const useNativePage = shouldUseEgEdsAnimaNativePage() && !jsStack;
+
+  const motionOptions = {
+    ...contentWaveOption,
+    animation: vertical ? ('slide_from_bottom' as const) : reverse ? ('slide_from_left' as const) : ('default' as const),
+    gestureEnabled: dragDismiss,
+    fullScreenGestureEnabled: false,
+    gestureDirection: vertical ? ('vertical' as const) : ('horizontal' as const),
+  };
+
+  if (useNativePage) {
     return ({ navigation }: { navigation: PageNavigation }) => {
+      if (hideStackHeader) {
+        return {
+          headerShown: false,
+          ...motionOptions,
+        } as NativeStackNavigationOptions;
+      }
       markEgNavBarScrollEdgeFixed(
         navigation,
         scrollEdgeEffect != null && scrollEdgeEffect !== 'automatic',
       );
       return {
         ...egNavBarNativeStackScreenOptions({ onBack: () => navigation.goBack(), mode, scrollEdgeEffect }),
-        ...contentWaveOption,
-        animation: vertical ? 'slide_from_bottom' : reverse ? 'slide_from_left' : 'default',
-        gestureEnabled: dragDismiss,
-        fullScreenGestureEnabled: false,
-        gestureDirection: vertical ? 'vertical' : 'horizontal',
+        ...motionOptions,
       } as NativeStackNavigationOptions;
     };
   }
   return ({ navigation, route }: { navigation: PageNavigation; route: { key: string } }) => {
     wirePageEvents(navigation as unknown as PageNavigationEvents, route.key, !vertical);
+    if (hideStackHeader) {
+      return {
+        headerShown: false,
+        ...contentWaveOption,
+        gestureEnabled: dragDismiss && Platform.OS !== 'android',
+        gestureDirection: vertical ? 'vertical' : reverse ? 'horizontal-inverted' : 'horizontal',
+        cardOverlayEnabled: true,
+        transitionSpec: pageTransitionSpec,
+        cardStyleInterpolator: pageInterpolatorOf(route.key, direction),
+      } as unknown as NativeStackNavigationOptions;
+    }
     return {
       ...contentWaveOption,
       gestureEnabled: dragDismiss && Platform.OS !== 'android',

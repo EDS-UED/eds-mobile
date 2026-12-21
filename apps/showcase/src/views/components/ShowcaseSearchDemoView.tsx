@@ -17,7 +17,7 @@ import { showcaseDetailScreenBackgroundColor } from '@/views/shared/showcaseThem
 const DEMO_TITLE = 'Search 演示';
 
 /**
- * a 贴底。b 距屏幕左右 `spacing-3`，距键盘 `spacing-5`。
+ * a 贴底。b 距屏幕左右 `spacing-3`，距键盘 `spacing-3`。
  * 位置只走 `EdsSemanticAnima('offset').springConfig`。
  */
 export function ShowcaseSearchDemoView() {

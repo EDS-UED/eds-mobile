@@ -56,7 +56,7 @@ export {
   egButtonGlassAvatarElementMarginPx,
   egButtonGlassAvatarInsetPx,
   egButtonGlassSplitPairGapPx,
-  resolveEgGlassCapsulePressIntensity,
+  resolveEgGlassCapsulePressScaleTier,
   shouldUseEgGlassCapsuleNativeStack,
   resolveEgGlassCapsuleRenderStack,
   readEgGlassCapsuleStackDiagnostics,
@@ -81,6 +81,7 @@ export {
 export type { EgSearchHandle, EgSearchProps } from './molecules/input/search';
 export { EgTextarea } from './molecules/input/textarea';
 export { EgQuickInput } from './molecules/input/quick-input';
+export { EgInputCode } from './molecules/input/input-code';
 export { EgInputPointer } from './molecules/input/input-pointer';
 export { EgInputGroup } from './molecules/input/input-group';
 export { EgComboTextInput } from './molecules/input/combo-text-input';
@@ -109,13 +110,25 @@ export { EgSegmentedControlBase } from './molecules/tab/segmented-control-base';
 export { EgSegmentedControl } from './molecules/tab/segmented-control';
 export { EgTab } from './molecules/tab/tab';
 export { EgTriggerDropdown } from './molecules/dropdown/trigger-dropdown';
+export {
+  EgMenuConfirmation,
+  EG_MENU_CONFIRMATION_CONTENT_DEFAULTS,
+  EG_MENU_CONFIRMATION_DEFAULT_CANCEL_LABEL,
+  EG_MENU_CONFIRMATION_DEFAULT_CONFIRM_LABEL,
+  EG_MENU_CONFIRMATION_DEFAULT_PRIMARY_TEXT,
+  EG_MENU_CONFIRMATION_DEFAULT_SECONDARY_TEXT,
+} from './molecules/dropdown/menu/confirmation';
+export type { EgMenuConfirmationProps } from './molecules/dropdown/menu/confirmation';
 export { EgFormSubmission } from './molecules/feedback/form-submission';
 export { EgStatusCard } from './molecules/feedback/status-card';
 export { EgToast } from './molecules/feedback/toast';
 export type { EgToastProps } from './molecules/feedback/toast';
 export {
-  EG_TOAST_BOTTOM_INSET,
+  EG_TOAST_TOP_INSET,
+  resolveEgToastOverlayTopInset,
+  EG_TOAST_OVERLAY_Z_INDEX,
   EG_TOAST_HORIZONTAL_INSET,
+  EG_TOAST_MAX_WIDTH,
   EG_TOAST_PAD_H,
   EG_TOAST_PAD_V,
 } from './molecules/feedback/toast';
@@ -365,10 +378,20 @@ export type {
   EgMenuSection,
   EgMenuTriggerContext,
   EgMenuTriggerProps,
+  EgMenuConfirmationContent,
 } from './molecules/dropdown/menu';
-export { EgSheets } from './organisms/sheets';
+export {
+  EgEdsAnimaDeformSwap,
+  EgSheets,
+  egSheetsExpandContentActive,
+  useEgSheets,
+  useEgSheetsExpandContentActive,
+} from './organisms/sheets';
 export type {
+  EgEdsAnimaDeformSwapFlowMeasure,
+  EgEdsAnimaDeformSwapProps,
   EgSheetsActionsBlankCompensation,
+  EgSheetsContextValue,
   EgSheetsDetent,
   EgSheetsProps,
 } from './organisms/sheets';
@@ -377,11 +400,27 @@ export {
   EgVerifySymbolRing,
   getEgVerifyTypePreset,
   EG_VERIFY_TYPE_PRESETS,
+  EG_VERIFY_FORMAT_ERROR_TEXT,
+  EG_VERIFY_PASSWORD_ATTEMPTS_BEFORE_LOCK,
+  egVerifyContainsEmoji,
+  egVerifyLockWarningToastMessage,
   EG_VERIFY_PAGE_CONTENT_TOP_RATIO,
+  EG_VERIFY_PAGE_CONTENT_TOP_RATIO_FOCUSED,
+  EG_VERIFY_PAGE_MAX_CONTENT_WIDTH,
   egVerifyDismissNavAction,
+  egVerifyPageNavBar,
+  egVerifyScreenHeight,
+  egVerifyPageBodyPaddingTop,
+  egVerifyPageContentTopFromScreen,
   egVerifyPageContentTopInset,
+  egVerifyPageRootMarginTopFromScreen,
+  egVerifyPageScrollChromeReserve,
+  egVerifyPageEgPageProps,
+  egVerifyPageLayoutHeight,
+  egVerifyPageScrollProps,
 } from './organisms/verify';
 export type {
+  EgVerifyPageScrollProps,
   EgVerifyProps,
   EgVerifyState,
   EgVerifyType,
@@ -455,6 +494,15 @@ export {
 } from './organisms/tab-bar/tab-bar-text';
 export type { EgTabBarTextProps } from './organisms/tab-bar/tab-bar-text';
 export {
+  EgInputControl,
+  EgInputControlAccessory,
+  EG_INPUT_CONTROL_ACCESSORY_NATIVE_ID,
+} from './molecules/button/link/input-control';
+export type {
+  EgInputControlProps,
+  EgInputControlAccessoryProps,
+} from './molecules/button/link/input-control';
+export {
   EG_TOGGLE_MARK_DEFAULT_SIZE,
   egToggleMarkComponentDefaults,
 } from './molecules/toggle/_shared/toggleComponentDefaults.js';
@@ -513,6 +561,8 @@ export type {
   GlassBoxShadowLayer,
   EgGlassShadowTier,
   EgGlassFaceTier,
+  EgGlassPressLightTier,
+  EgGlassPressScaleTier,
   EgGlassBlurTier,
   EgGlassBoxPreset,
 } from './atoms/glass/index.js';
@@ -570,6 +620,14 @@ export {
   useEgPageContentRevealClock,
 } from './templates/page/index.js';
 export type { EgPageProps, EgPageScrollViewHandle, EgPageDirection, EgPageScreenOptions, EgPageContentPaddingTopPreset } from './templates/page/index.js';
+export {
+  EgVerifyPage,
+  egVerifyScreenOptions,
+} from './templates/verify/index.js';
+export type {
+  EgVerifyPageProps,
+  EgVerifyScreenOptionsArgs,
+} from './templates/verify/index.js';
 export { EgPageShot, EgPageShotTrigger, EgPageShotContent } from './templates/page-shot/index.js';
 export type {
   EgPageShotProps,

@@ -1,6 +1,9 @@
 import {
+  EgEdsAnimaDeformSwap,
   EgSheets,
   getThemeColors,
+  useEgSheets,
+  useEgSheetsExpandContentActive,
   type EgSheetsDetent,
   type ThemeMode,
 } from '@eds/mobile-components';
@@ -102,7 +105,72 @@ function SheetsSubSheetContent({ title, paragraphs, mode }: { title: string; par
   );
 }
 
+const EXPAND_COLLAPSED_LEAD =
+  '默认只展示摘要两行：用于 md / 自适应档占位。点「展开更多」或上拉到 lg，插槽会换成下方完整说明块。';
+const EXPAND_COLLAPSED_NOTE = '收起：拖回中档或离开 large，摘要与按钮会回来。';
+
+const EXPAND_EXPANDED_SECTIONS = [
+  {
+    title: '完整说明 · 第一节',
+    body: '展开后内容与默认摘要不同。大档可滚动阅读；观察 Sheet 高度与 detent 联动时的动效与排版变化。',
+  },
+  {
+    title: '完整说明 · 第二节',
+    body: '本节为额外占位，用于拉高内容区、触发 lg 档滚动。文案与折叠态摘要不共用同一段循环。',
+  },
+  {
+    title: '完整说明 · 第三节',
+    body: LONG_PARAGRAPH,
+  },
+] as const;
+
+/** 展开更多 · deform 元素 + lg 档联动（与业务 Home 待办 Sheet 同模式）。 */
+function SheetsExpandContent({ mode }: { mode: ThemeMode }) {
+  const colors = getThemeColors(mode);
+  const { expand } = useEgSheets();
+  const deformActive = useEgSheetsExpandContentActive();
+  const secondary = colors['text-base-secondary'] as string;
+  const tertiary = colors['text-base-tertiary'] as string;
+
+  const collapsed = (
+    <>
+      <Text style={[styles.expandSectionTitle, { color: secondary }]}>摘要（from）</Text>
+      <Text style={[styles.paragraph, { color: secondary }]}>{EXPAND_COLLAPSED_LEAD}</Text>
+      <Text style={[styles.paragraph, styles.expandMuted, { color: tertiary }]}>{EXPAND_COLLAPSED_NOTE}</Text>
+      <ShowcaseCardRow
+        title="展开更多"
+        hint="expand() → lg · EgEdsAnimaDeformSwap"
+        onPress={expand}
+      />
+    </>
+  );
+
+  const expanded = (
+    <>
+      <Text style={[styles.expandSectionTitle, { color: secondary }]}>完整说明（to · lg）</Text>
+      {EXPAND_EXPANDED_SECTIONS.map((section, index) => (
+        <View key={section.title} style={index > 0 ? styles.expandBlockGap : undefined}>
+          <Text style={[styles.expandSubheading, { color: secondary }]}>{section.title}</Text>
+          <Text style={[styles.paragraph, { color: secondary }]}>{section.body}</Text>
+        </View>
+      ))}
+      {Array.from({ length: 6 }, (_, index) => (
+        <Text key={`extra-${index}`} style={[styles.paragraph, { color: secondary }]}>
+          {`补充段落 ${index + 1}/6 · 仅展开态出现，与上方摘要文案不同。`}
+        </Text>
+      ))}
+    </>
+  );
+
+  return (
+    <EgEdsAnimaDeformSwap active={deformActive} from={collapsed} to={expanded} flowMeasure="from" />
+  );
+}
+
 function SheetsContent({ kind, mode }: { kind: Exclude<SheetsContentKind, 'pages'>; mode: ThemeMode }) {
+  if (kind === 'expand') {
+    return <SheetsExpandContent mode={mode} />;
+  }
   return kind === 'long' ? <SheetsLongContent mode={mode} /> : <SheetsSlotPlaceholder mode={mode} />;
 }
 
@@ -194,5 +262,19 @@ const styles = StyleSheet.create({
   paragraph: {
     ...showcaseTheme.font.pageLead,
     marginBottom: showcaseTheme.layout.cardGap,
+  },
+  expandSectionTitle: {
+    ...showcaseTheme.font.rowTitle,
+    marginBottom: showcaseTheme.layout.titleHintGap,
+  },
+  expandSubheading: {
+    ...showcaseTheme.font.rowHint,
+    marginBottom: showcaseTheme.layout.titleHintGap,
+  },
+  expandMuted: {
+    marginBottom: showcaseTheme.layout.cardGap,
+  },
+  expandBlockGap: {
+    marginTop: showcaseTheme.layout.cardGap,
   },
 });

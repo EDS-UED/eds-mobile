@@ -824,11 +824,16 @@ export type { EgTabBarTextProps } from './organisms/tab-bar/tab-bar-text';
 export {
   EgInputControl,
   EgInputControlAccessory,
+  EgInputControlScope,
+  useEgInputControlScope,
   EG_INPUT_CONTROL_ACCESSORY_NATIVE_ID,
+  scheduleEgFieldFocus,
 } from './molecules/button/link/input-control';
 export type {
   EgInputControlProps,
   EgInputControlAccessoryProps,
+  EgInputControlScopeProps,
+  EgInputControlScopeContextValue,
 } from './molecules/button/link/input-control';
 export {
   EG_TOGGLE_MARK_DEFAULT_SIZE,

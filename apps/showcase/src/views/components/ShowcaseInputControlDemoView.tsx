@@ -1,4 +1,3 @@
-import { EdsSemanticAnima } from '@eds/mobile-animations';
 import {
   EgInput,
   EgInputControl,
@@ -6,18 +5,11 @@ import {
   EG_INPUT_CONTROL_ACCESSORY_NATIVE_ID,
   EgLink,
   mobileTheme,
+  scheduleEgFieldFocus,
 } from '@eds/mobile-components';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { createRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Keyboard,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { createRef, useCallback, useMemo, useState } from 'react';
+import { Keyboard, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { parseInputControlDemoParams } from '@/data/components/inputControlDemoParams';
 import { useShowcaseColors } from '@/hooks/useShowcaseColors';
@@ -36,11 +28,10 @@ const FIELD_PLACEHOLDERS = [
   '字段四 · 附则说明',
 ];
 
-/** 多字段 — 单条 `InputAccessoryView`（共用 `nativeID`）· 字段 `inputControl={false}`。 */
+/** 多字段 — 单条 accessory + `scheduleEgFieldFocus` 导航（不依赖 Scope 壳，避免 Metro 未构建时 undefined）。 */
 export function ShowcaseInputControlDemoView() {
   const params = useLocalSearchParams<Record<string, string | undefined>>();
   const colors = useShowcaseColors();
-  const insets = useSafeAreaInsets();
   const parsed = parseInputControlDemoParams(params);
   const {
     mode,
@@ -64,71 +55,18 @@ export function ShowcaseInputControlDemoView() {
   const fieldRefs = useMemo(
     () =>
       Array.from({ length: placeholders.length }, () =>
-        createRef<{ focus: () => void } | null>(),
+        createRef<null | { focus: () => void }>(),
       ),
     [placeholders.length],
   );
 
   const [focusedIndex, setFocusedIndex] = useState(0);
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
-  const [screenHeight, setScreenHeight] = useState(0);
-
-  const restEdge = edsSpacing('spacing-5');
-  const keyboardEdge = edsSpacing('spacing-3');
-  const inputEdge = edsSpacing('spacing-3');
-  const idleBottom = Math.max(insets.bottom, restEdge);
-  const offsetSpring = useMemo(() => EdsSemanticAnima('offset').springConfig, []);
-  const translateY = useSharedValue(0);
-  const appliedShift = useRef<number | null>(null);
-  const raster = useSharedValue(false);
-
-  useEffect(() => {
-    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-    const showSub = Keyboard.addListener(showEvent, (event) => {
-      setKeyboardHeight(event.endCoordinates.height);
-    });
-    const hideSub = Keyboard.addListener(hideEvent, () => {
-      setKeyboardHeight(0);
-    });
-    return () => {
-      showSub.remove();
-      hideSub.remove();
-    };
-  }, []);
-
-  const shift = useMemo(() => {
-    if (keyboardHeight <= 0 || screenHeight <= 0) {
-      return 0;
-    }
-    return idleBottom - keyboardHeight - keyboardEdge;
-  }, [idleBottom, keyboardEdge, keyboardHeight, screenHeight]);
-
-  useEffect(() => {
-    if (appliedShift.current === shift) return;
-    const first = appliedShift.current === null;
-    appliedShift.current = shift;
-    if (first) {
-      translateY.value = shift;
-      return;
-    }
-    raster.value = true;
-    translateY.value = withSpring(shift, offsetSpring, (finished) => {
-      if (finished) raster.value = false;
-    });
-  }, [offsetSpring, raster, shift, translateY]);
-
-  const dockStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-    shouldRasterizeIOS: raster.value,
-    renderToHardwareTextureAndroid: raster.value,
-  }));
 
   const focusField = useCallback(
     (index: number) => {
       const clamped = Math.max(0, Math.min(index, placeholders.length - 1));
       setFocusedIndex(clamped);
-      fieldRefs[clamped]?.current?.focus();
+      scheduleEgFieldFocus(fieldRefs[clamped]!);
     },
     [fieldRefs, placeholders.length],
   );
@@ -172,10 +110,7 @@ export function ShowcaseInputControlDemoView() {
       <Stack.Screen options={stackScreenOptions} />
       {rnNavBar}
       <ShowcaseNavBlurBackdrop>
-        <View
-          style={[styles.screen, { backgroundColor: background }]}
-          onLayout={(event) => setScreenHeight(event.nativeEvent.layout.height)}
-        >
+        <View style={[styles.screen, { backgroundColor: background }]}>
           <ScrollView
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
@@ -206,23 +141,7 @@ export function ShowcaseInputControlDemoView() {
             <EgInputControlAccessory nativeID={accessoryNativeId}>
               {controlBar}
             </EgInputControlAccessory>
-          ) : (
-            <Animated.View
-              collapsable={false}
-              pointerEvents={keyboardHeight > 0 ? 'auto' : 'none'}
-              style={[
-                styles.dock,
-                {
-                  paddingBottom: idleBottom,
-                  paddingHorizontal: keyboardHeight > 0 ? inputEdge : restEdge,
-                  opacity: keyboardHeight > 0 ? 1 : 0,
-                },
-                dockStyle,
-              ]}
-            >
-              {controlBar}
-            </Animated.View>
-          )}
+          ) : null}
         </View>
       </ShowcaseNavBlurBackdrop>
     </ShowcaseStackScreen>
@@ -244,14 +163,6 @@ const styles = StyleSheet.create({
   fieldList: {
     alignSelf: 'stretch',
     gap: mobileTheme.spacing['spacing-3'] as number,
-  },
-  dock: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 2,
-    overflow: 'visible',
   },
   chromeReset: {
     marginTop: 0,

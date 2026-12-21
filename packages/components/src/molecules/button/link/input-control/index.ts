@@ -9,3 +9,12 @@ export {
   EG_INPUT_CONTROL_KEYBOARD_HORIZONTAL,
 } from './egInputControlMetrics.js';
 export type { EgInputControlAccessoryProps } from './EgInputControlAccessory.js';
+export {
+  EgInputControlScope,
+  useEgInputControlScope,
+} from './EgInputControlScope.js';
+export type {
+  EgInputControlScopeProps,
+  EgInputControlScopeContextValue,
+} from './EgInputControlScope.js';
+export { scheduleEgFieldFocus } from './scheduleEgFieldFocus.js';

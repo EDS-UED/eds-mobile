@@ -21,6 +21,8 @@ import { mobileTheme } from '../../../theme/index.js';
 import type { ThemeMode } from '../../../theme/index.js';
 export type EgInputControlHostOptions = Omit<EgInputControlProps, 'mode' | 'docked' | 'valueText'> & {
   valueText?: string;
+  /** 在 {@link EgInputControlScope} 内默认 `true`；`false` 时该字段仍单独挂条。 */
+  shared?: boolean;
 };
 
 type EgInputControlHostProps = {

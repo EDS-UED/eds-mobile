@@ -1,7 +1,12 @@
-import { useCallback, useMemo, useState } from 'react';
-import { Keyboard } from 'react-native';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Keyboard, Platform } from 'react-native';
 
+import {
+  allocEgInputControlScopeOrder,
+  useEgInputControlScope,
+} from '../../button/link/input-control/EgInputControlScope.js';
 import { EgFieldBase } from '../_shared/EgFieldBase.js';
+import type { EgFieldInputRef } from '../../_shared/props.js';
 import {
   EgInputControlHost,
   resolveEgInputAccessoryNativeId,
@@ -28,6 +33,7 @@ export function EgInput(props: EgInputProps) {
     onBlur,
     testID,
     inputAccessoryViewID,
+    inputRef: inputRefProp,
     size,
     mode,
     ...rest
@@ -35,12 +41,51 @@ export function EgInput(props: EgInputProps) {
 
   const [focused, setFocused] = useState(false);
   const [draft, setDraft] = useState(defaultValue ?? '');
+  const controlScope = useEgInputControlScope();
   const enableControl = inputControl !== false && !disabled && !egInputIsDocPreview(event);
   const controlOptions = typeof inputControl === 'object' ? inputControl : {};
-  const accessoryNativeId = useMemo(
-    () => inputAccessoryViewID ?? resolveEgInputAccessoryNativeId(testID ?? 'input-input'),
-    [inputAccessoryViewID, testID],
-  );
+  const controlScopeDisabled =
+    typeof inputControl === 'object' && inputControl.shared === false;
+  const useSharedControl =
+    enableControl && controlScope != null && !controlScopeDisabled && inputAccessoryViewID == null;
+  const instanceId = useId().replace(/:/g, '');
+  const fieldKey = testID ?? instanceId;
+  const scopeOrderRef = useRef<number | null>(null);
+  if (scopeOrderRef.current === null) {
+    scopeOrderRef.current = allocEgInputControlScopeOrder();
+  }
+  const localInputRef = useRef<EgFieldInputRef | null>(null);
+  const iosAccessoryViewId = useMemo(() => {
+    if (inputAccessoryViewID != null) {
+      return inputAccessoryViewID;
+    }
+    if (!enableControl) {
+      return undefined;
+    }
+    if (useSharedControl) {
+      return controlScope!.accessoryNativeId;
+    }
+    return resolveEgInputAccessoryNativeId(`${testID ?? 'input-input'}-${instanceId}`);
+  }, [
+    controlScope,
+    enableControl,
+    inputAccessoryViewID,
+    instanceId,
+    testID,
+    useSharedControl,
+  ]);
+
+  useEffect(() => {
+    if (!useSharedControl || !controlScope) {
+      return;
+    }
+    const focusRef = inputRefProp ?? localInputRef;
+    return controlScope.registerField(fieldKey, {
+      order: scopeOrderRef.current!,
+      placeholder,
+      ref: focusRef,
+    });
+  }, [controlScope, fieldKey, inputRefProp, placeholder, useSharedControl]);
 
   const handleChangeText = useCallback(
     (text: string) => {
@@ -69,8 +114,12 @@ export function EgInput(props: EgInputProps) {
       placeholder={placeholder}
       onChangeText={handleChangeText}
       testID={testID ?? 'input-input'}
+      inputRef={inputRefProp ?? localInputRef}
       onFocus={() => {
         setFocused(true);
+        if (useSharedControl) {
+          controlScope?.notifyFieldFocused(fieldKey);
+        }
         onFocus?.();
       }}
       onBlur={() => {
@@ -78,12 +127,12 @@ export function EgInput(props: EgInputProps) {
         onBlur?.();
       }}
       inputAccessoryViewID={
-        enableControl ? accessoryNativeId : inputAccessoryViewID
+        Platform.OS === 'ios' && iosAccessoryViewId != null ? iosAccessoryViewId : undefined
       }
     />
   );
 
-  if (!enableControl) {
+  if (!enableControl || useSharedControl) {
     return field;
   }
 
@@ -97,7 +146,7 @@ export function EgInput(props: EgInputProps) {
     <EgInputControlHost
       mode={mode}
       focused={focused}
-      accessoryNativeId={accessoryNativeId}
+      accessoryNativeId={iosAccessoryViewId ?? resolveEgInputAccessoryNativeId(testID ?? 'input-input')}
       valueText={control.valueText ?? placeholder}
       control={control}
       onDismiss={dismissKeyboard}

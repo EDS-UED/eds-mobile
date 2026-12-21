@@ -21,6 +21,7 @@ import {
 import {
   EgPageContentWaveProvider,
 } from '../../shared/motion/EgPageContentReveal.js';
+import { PAGE_CONTENT_REVEAL_STAGGER_CAP } from '../../shared/motion/contentRevealWaveMotion.js';
 import type { EgPageProps } from './EgPage.types.js';
 
 /**
@@ -73,9 +74,11 @@ export function EgPage({
     throttle: number | undefined;
     navContentInsetTop: number;
   }) => {
-    const waveActive = contentWave && contentWaveBlockCount != null && contentWaveBlockCount > 0;
+    const resolvedWaveBlocks =
+      contentWaveBlockCount ?? PAGE_CONTENT_REVEAL_STAGGER_CAP + 1;
+    const waveActive = contentWave && resolvedWaveBlocks > 0;
     const inner = waveActive ? (
-      <EgPageContentWaveProvider enabled blockCount={contentWaveBlockCount}>
+      <EgPageContentWaveProvider enabled blockCount={resolvedWaveBlocks}>
         {children}
       </EgPageContentWaveProvider>
     ) : (

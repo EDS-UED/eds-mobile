@@ -22,6 +22,8 @@ export function EgSymbolAction({
   loading = false,
   icon = DEFAULT_ICON,
   onPress,
+  retainPressUntilTouchEnd = true,
+  disabledStrokeColorToken,
   testID,
   mode = 'light',
   style,
@@ -38,6 +40,7 @@ export function EgSymbolAction({
       accessibilityLabel={accessibilityLabel ?? 'Symbol action'}
       disabled={isDisabled}
       onPress={onPress}
+      retainPressUntilTouchEnd={retainPressUntilTouchEnd}
       pressScaleDirection="down"
       pressIntensity="lg"
       style={({ pressed }) => {
@@ -49,7 +52,7 @@ export function EgSymbolAction({
             height: dimension,
             borderRadius: mobileTheme.spacing['radius-full'] as number,
             backgroundColor: appearance.backgroundColor,
-            opacity: isDisabled ? disabledOpacity() : 1,
+            opacity: isDisabled && disabledStrokeColorToken == null ? disabledOpacity() : 1,
           },
           style,
         ];
@@ -65,7 +68,11 @@ export function EgSymbolAction({
             name={icon}
             size={symbolSize}
             mode={mode}
-            strokeColorToken={appearance.strokeColorToken}
+            strokeColorToken={
+              isDisabled && disabledStrokeColorToken != null
+                ? disabledStrokeColorToken
+                : appearance.strokeColorToken
+            }
           />
         );
       }}

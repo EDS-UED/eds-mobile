@@ -73,6 +73,7 @@ export function EgInputControl({
         icon={ICON_DONE}
         disabled={doneDisabled}
         onPress={handleDonePress}
+        retainPressUntilTouchEnd={false}
         testID={`${testID}-done`}
         accessibilityLabel="完成"
       />
@@ -119,7 +120,9 @@ export function EgInputControl({
                 mode={mode}
                 icon={ICON_PREVIOUS}
                 disabled={previousDisabled}
+                disabledStrokeColorToken="status-disable-base"
                 onPress={onPressPrevious}
+                retainPressUntilTouchEnd={false}
                 testID={`${testID}-previous`}
                 accessibilityLabel="上一个输入框"
               />
@@ -129,7 +132,9 @@ export function EgInputControl({
                 mode={mode}
                 icon={ICON_NEXT}
                 disabled={nextDisabled}
+                disabledStrokeColorToken="status-disable-base"
                 onPress={onPressNext}
+                retainPressUntilTouchEnd={false}
                 style={{ marginStart: EG_INPUT_CONTROL_NAV_GAP }}
                 testID={`${testID}-next`}
                 accessibilityLabel="下一个输入框"

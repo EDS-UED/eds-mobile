@@ -19,6 +19,7 @@ export const familyBodyPreviewSlug: Record<string, string> = {
   'symbol-body': 'symbol-body',
   'data-list-body': 'data-list-body',
   'item-body': 'item-body',
+  'keyboard-body': 'keyboard-body',
   'glass-body': 'glass-eg',
   'scroll-edge-body': 'glass-scroll-edge',
   'divider-body': 'divider',

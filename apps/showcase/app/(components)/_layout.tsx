@@ -26,6 +26,10 @@ export default function ComponentsLayout() {
         name="verify-demo"
         options={showcaseVerifyDemoScreenOptions(colorTheme) as never}
       />
+      <ShowcaseSectionStackScreen
+        name="keyboard-demo"
+        options={showcaseStackRouteOptions('KeyBoard 演示')}
+      />
     </ShowcaseSectionStack>
   );
 }

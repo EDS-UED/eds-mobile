@@ -349,6 +349,7 @@ function removeOrphanComponentDirs(entries) {
   expected.add(join(srcDir, 'molecules', 'tab', 'tab-block'));
   expected.add(join(srcDir, 'organisms', 'data-list'));
   expected.add(join(srcDir, 'organisms', 'item'));
+  expected.add(join(srcDir, 'organisms', 'keyboard'));
   expected.add(join(srcDir, 'organisms', 'tab-bar', 'tab-bar-text'));
 
   for (const tier of ['atoms', 'molecules', 'organisms', 'templates']) {
@@ -815,6 +816,8 @@ export {
   resolveEgItemPadVertical,
 } from './organisms/item';
 export type { EgItemGroupProps, EgItemLabelWeight, EgItemPadSize, EgItemProps } from './organisms/item';
+export { EgKeyBoard } from './organisms/keyboard';
+export type { EgKeyBoardProps, EgKeyBoardType } from './organisms/keyboard';
 export {
   EgTabBarText,
   buildEgTabBarTextItems,

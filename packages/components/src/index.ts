@@ -487,6 +487,8 @@ export {
   resolveEgItemPadVertical,
 } from './organisms/item';
 export type { EgItemGroupProps, EgItemLabelWeight, EgItemPadSize, EgItemProps } from './organisms/item';
+export { EgKeyBoard } from './organisms/keyboard';
+export type { EgKeyBoardProps, EgKeyBoardType } from './organisms/keyboard';
 export {
   EgTabBarText,
   buildEgTabBarTextItems,

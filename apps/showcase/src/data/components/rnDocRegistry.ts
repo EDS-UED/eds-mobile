@@ -62,6 +62,10 @@ import {
   itemCustomizeDefaults,
   itemSlotCustomizeControls,
 } from './itemCustomizeModel.js';
+import {
+  keyboardCustomizeControls,
+  keyboardCustomizeDefaults,
+} from './keyboardCustomizeModel.js';
 import { tagCustomizeControls, tagCustomizeDefaults } from './tagCustomizeModel.js';
 import {
   buildEgSegmentedControlPreviewSegments,
@@ -747,6 +751,32 @@ function itemBodyDoc(): RnDocConfig {
         labelWeight !== 'medium' ? `\n  labelWeight="${labelWeight}"` : '';
       return `<EgItemGroup>\n  <EgItem\n    label="${String(state.label ?? 'Label')}"${labelWeightAttr}${subLabelAttr}${padSizeAttr}${valueAttr}${trailingOffAttr}${displayAttr}${iconBlock}${menuBlock}${switchBlock}${customBlock}${pressBlock}${focusedBlock}\n  />\n</EgItemGroup>`;
     },
+  };
+}
+
+function keyboardBodyDoc(): RnDocConfig {
+  return {
+    componentTag: 'EgKeyBoard',
+    previewSlug: 'keyboard-body',
+    importCode: `import { EgKeyBoard } from '@eds/mobile-components';`,
+    customizeDefaults: { ...keyboardCustomizeDefaults },
+    customizeControls: keyboardCustomizeControls,
+    propRows: [
+      { name: 'type', type: "'number'", defaultValue: "'number'", description: '键盘类型 · 当前仅数字，后续样式在定制扩展' },
+      { name: 'value', type: 'string', defaultValue: 'undefined', description: '受控输入值' },
+      { name: 'defaultValue', type: 'string', defaultValue: "''", description: '非受控初始值' },
+      { name: 'onChangeText', type: '(text: string) => void', defaultValue: 'undefined', description: '键入 / 删除后回调' },
+      { name: 'showSubmit', type: 'boolean', defaultValue: 'true', description: '底部主按钮' },
+      { name: 'submitLabel', type: 'string', defaultValue: "'继续'", description: '主按钮文案' },
+      { name: 'onSubmit', type: '() => void', defaultValue: 'undefined', description: '主按钮点按' },
+      { name: 'showDecimal', type: 'boolean', defaultValue: 'true', description: '数字键盘小数点' },
+      { name: 'disabled', type: 'boolean', defaultValue: 'false', description: '禁用键与按钮' },
+    ],
+    propQueryKeys: ['type', 'submitLabel', 'showSubmit', 'showDecimal', 'disabled'],
+    buildUsageSnippet: (state) =>
+      buildRnSelfClosingSnippet('EgKeyBoard', state, {
+        defaults: { ...keyboardCustomizeDefaults },
+      }),
   };
 }
 
@@ -2223,7 +2253,7 @@ const inputCustomizeControls: DocCustomizeControl[] = [
   {
     kind: 'boolean',
     key: 'inputControl',
-    label: '控制器默认打开',
+    label: '控制器',
   },
 ];
 
@@ -2745,6 +2775,7 @@ export const rnDocBySlug: Record<string, RnDocConfig> = {
   'split-page-body': splitPageBodyDoc(),
   'data-list-body': dataListBodyDoc(),
   'item-body': itemBodyDoc(),
+  'keyboard-body': keyboardBodyDoc(),
   'tab-bar-body': tabBarBaseDoc(),
   'tab-bar-base': tabBarBaseDoc(),
   'tab-bar-cregis': cregisTabBarDoc(),

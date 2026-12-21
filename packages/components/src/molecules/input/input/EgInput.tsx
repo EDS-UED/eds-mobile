@@ -8,6 +8,10 @@ import {
 import { EgFieldBase } from '../_shared/EgFieldBase.js';
 import type { EgFieldInputRef } from '../../_shared/props.js';
 import {
+  lockEgFieldFocusForDismiss,
+  scheduleEgFieldFocus,
+} from '../../button/link/input-control/scheduleEgFieldFocus.js';
+import {
   EgInputControlHost,
   resolveEgInputAccessoryNativeId,
 } from './egInputControlHost.js';
@@ -55,6 +59,7 @@ export function EgInput(props: EgInputProps) {
     scopeOrderRef.current = allocEgInputControlScopeOrder();
   }
   const localInputRef = useRef<EgFieldInputRef | null>(null);
+  const focusRef = inputRefProp ?? localInputRef;
   const iosAccessoryViewId = useMemo(() => {
     if (inputAccessoryViewID != null) {
       return inputAccessoryViewID;
@@ -63,12 +68,13 @@ export function EgInput(props: EgInputProps) {
       return undefined;
     }
     if (useSharedControl) {
-      return controlScope!.accessoryNativeId;
+      return controlScope!.accessoryNativeIdFor(fieldKey);
     }
     return resolveEgInputAccessoryNativeId(`${testID ?? 'input-input'}-${instanceId}`);
   }, [
     controlScope,
     enableControl,
+    fieldKey,
     inputAccessoryViewID,
     instanceId,
     testID,
@@ -79,13 +85,12 @@ export function EgInput(props: EgInputProps) {
     if (!useSharedControl || !controlScope) {
       return;
     }
-    const focusRef = inputRefProp ?? localInputRef;
     return controlScope.registerField(fieldKey, {
       order: scopeOrderRef.current!,
       placeholder,
       ref: focusRef,
     });
-  }, [controlScope, fieldKey, inputRefProp, placeholder, useSharedControl]);
+  }, [controlScope, fieldKey, focusRef, placeholder, useSharedControl]);
 
   const handleChangeText = useCallback(
     (text: string) => {
@@ -97,7 +102,13 @@ export function EgInput(props: EgInputProps) {
     [onChangeText, value],
   );
 
+  /** 与 Input Control 演示一致：条体触摸时立刻保住当前输入焦点。 */
+  const holdAccessoryFocus = useCallback(() => {
+    scheduleEgFieldFocus(focusRef);
+  }, [focusRef]);
+
   const dismissKeyboard = useCallback(() => {
+    lockEgFieldFocusForDismiss();
     Keyboard.dismiss();
   }, []);
 
@@ -114,7 +125,7 @@ export function EgInput(props: EgInputProps) {
       placeholder={placeholder}
       onChangeText={handleChangeText}
       testID={testID ?? 'input-input'}
-      inputRef={inputRefProp ?? localInputRef}
+      inputRef={focusRef}
       onFocus={() => {
         setFocused(true);
         if (useSharedControl) {
@@ -150,6 +161,7 @@ export function EgInput(props: EgInputProps) {
       valueText={control.valueText ?? placeholder}
       control={control}
       onDismiss={dismissKeyboard}
+      onHoldFocus={holdAccessoryFocus}
     >
       {field}
     </EgInputControlHost>

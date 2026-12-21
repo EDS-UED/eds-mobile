@@ -18,9 +18,10 @@ export type EgFieldKeyboardType =
   | 'email-address'
   | 'decimal-pad';
 
-/** 输入框聚焦句柄（转场落定后 `focus()`）。 */
+/** 输入框聚焦句柄（转场落定后 `focus()` · 键盘被 accessory 误收时 `blur()` 再 `focus()`）。 */
 export type EgFieldInputRef = {
   focus: () => void;
+  blur?: () => void;
 };
 
 export type EgSceneButtonProps = EgCommonProps &

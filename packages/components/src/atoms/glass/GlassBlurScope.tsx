@@ -89,7 +89,11 @@ export function GlassBlurScope({ children }: GlassBlurScopeProps) {
     [activeTargetRef, register, unregister],
   );
 
-  return <GlassBlurScopeContext.Provider value={value}>{children}</GlassBlurScopeContext.Provider>;
+  return (
+    <GlassBlurScopeContext.Provider value={value}>
+      {children}
+    </GlassBlurScopeContext.Provider>
+  );
 }
 
 type GlassBlurBackdropProps = {

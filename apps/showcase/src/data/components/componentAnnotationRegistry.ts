@@ -125,6 +125,15 @@ export const componentAnnotationBySlug: Record<string, ShowcaseComponentAnnotati
     },
     true,
   ),
+  'keyboard-body': assembleComponentAnnotationDoc(
+    {
+      style: ['数字键 `typography-headline` · `text-base-primary` · 底 `material-card-shallow`。'],
+      layout: ['三列键 · 行高 `input-xl` · 左右 `spacing-5` · 主按钮 `EgButton` brand `xl`。'],
+      motion: ['键 `EdsSemanticAnima(\'press\')`。'],
+      other: ['详情「预览」→ `keyboard-demo` · 金额在上 · `EgKeyBoard` 贴底。'],
+    },
+    true,
+  ),
   'data-list-body': assembleComponentAnnotationDoc(
     {
       style: ['行主/副字 `typography-body-medium` / `body-small`。'],

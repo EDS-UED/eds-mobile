@@ -432,6 +432,7 @@ export function EgGlass({
           pressScaleTier={pressScaleTier}
           pressLightTier={pressLightTier}
           haptic
+          retainPressUntilTouchEnd={false}
           testID={testID ? `${testID}-press` : undefined}
           style={interactiveHitStyle}
         >

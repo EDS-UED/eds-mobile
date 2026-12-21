@@ -27,10 +27,10 @@ export const EG_INPUT_CONTROL_ROW_PADDING = spacing['spacing-1'] as number;
 export const EG_INPUT_CONTROL_ROW_GAP = 0;
 
 /**
- * 左侧上下箭头组间距 · Figma -8px 叠压。
+ * 左侧上下箭头组间距 · -4px 叠压。
  * RN/Yoga 负 `gap` 会被夹为 0 → {@link EgInputControl} 用第二钮 `marginStart` 实现。
  */
-export const EG_INPUT_CONTROL_NAV_GAP = -8;
+export const EG_INPUT_CONTROL_NAV_GAP = -4;
 
 /** 与 Search 默认外边距一致。 */
 export const EG_INPUT_CONTROL_MARGIN_TOP = EG_SEARCH_MARGIN_TOP;

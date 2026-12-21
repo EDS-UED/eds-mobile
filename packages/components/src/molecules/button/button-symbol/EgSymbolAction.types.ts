@@ -14,6 +14,13 @@ export type EgSymbolActionProps = EgCommonProps & {
   /** EDS icon 资源名，如 `eds-add`。 */
   icon?: string;
   onPress?: () => void;
+  /**
+   * 默认 `true`。键盘附加条圆钮须 `false`，避免 Responder 抢走输入焦点导致 accessory 收起。
+   * @default true
+   */
+  retainPressUntilTouchEnd?: boolean;
+  /** 禁用时图标描边 token；未传则仍走整钮 `disabledOpacity`。 */
+  disabledStrokeColorToken?: string;
   style?: ViewStyle;
   mode?: ThemeMode;
 };

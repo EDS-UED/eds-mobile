@@ -24,6 +24,8 @@ export const SHOWCASE_DATA_LIST_BODY_SLUG = 'data-list-body';
 
 export const SHOWCASE_ITEM_BODY_SLUG = 'item-body';
 
+export const SHOWCASE_KEYBOARD_BODY_SLUG = 'keyboard-body';
+
 export const SHOWCASE_TAB_BAR_TEXT_SLUG = 'tab-bar-text';
 
 export const SHOWCASE_LINK_BODY_SLUG = 'link-body';
@@ -125,6 +127,16 @@ export const SHOWCASE_INFRA_CATALOG: ShowcaseInfraEntry[] = [
     tier: 'organisms',
     family: 'item',
     slug: SHOWCASE_ITEM_BODY_SLUG,
+    figmaPage: INFRA_PAGE,
+    kind: 'component',
+  },
+  {
+    figmaName: 'KeyBoard',
+    showcaseLabel: '场景键盘 · 数字键 + 底部按钮',
+    exportName: 'EgKeyBoard',
+    tier: 'organisms',
+    family: 'keyboard',
+    slug: SHOWCASE_KEYBOARD_BODY_SLUG,
     figmaPage: INFRA_PAGE,
     kind: 'component',
   },

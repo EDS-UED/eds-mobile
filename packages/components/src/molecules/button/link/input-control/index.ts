@@ -18,3 +18,7 @@ export type {
   EgInputControlScopeContextValue,
 } from './EgInputControlScope.js';
 export { scheduleEgFieldFocus } from './scheduleEgFieldFocus.js';
+export {
+  EgInputControlAccessoryMount,
+  EgInputControlAccessoryScreenHost,
+} from './egInputControlAccessoryOutlet.js';

@@ -1,12 +1,6 @@
 import { EgInput, type ThemeMode } from '@eds/mobile-components';
 import { StyleSheet, View } from 'react-native';
 
-import {
-  ShowcasePreviewSplitHost,
-  ShowcasePreviewSplitUpper,
-} from '@/views/shared/ShowcasePreviewSplitLayout';
-import { GLASS_BOX_BACKDROP_ORB_PX } from '@/views/tokens/glassBoxPreviewMetrics';
-
 const FIELD_EVENTS = ['default', 'entering', 'done', 'tap', 'disable'] as const;
 
 function resolveFieldEvent(raw: unknown): (typeof FIELD_EVENTS)[number] {
@@ -34,36 +28,29 @@ export function ShowcaseEgInputPreview(props: Record<string, unknown>) {
   const inputControlEnabled = props.inputControl !== false;
 
   return (
-    <ShowcasePreviewSplitHost testID={testID}>
-      <ShowcasePreviewSplitUpper>
-        <View style={styles.previewStack}>
-          <EgInput
-            mode={mode}
-            size={size}
-            event={event}
-            placeholder={placeholder}
-            disabled={disabled}
-            showPaste={showPaste}
-            showUnit={showUnit}
-            showMax={showMax}
-            unit={unit}
-            inputControl={inputControlEnabled}
-            style={styles.fieldChromeReset}
-            testID={testID ?? 'input-input'}
-          />
-        </View>
-      </ShowcasePreviewSplitUpper>
-    </ShowcasePreviewSplitHost>
+    <View style={styles.fieldHost} testID={testID}>
+      <EgInput
+        mode={mode}
+        size={size}
+        event={event}
+        placeholder={placeholder}
+        disabled={disabled}
+        showPaste={showPaste}
+        showUnit={showUnit}
+        showMax={showMax}
+        unit={unit}
+        inputControl={inputControlEnabled}
+        style={styles.fieldChromeReset}
+        testID={testID ?? 'input-input'}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  previewStack: {
+  fieldHost: {
     alignSelf: 'stretch',
-    gap: 12,
-    minHeight: GLASS_BOX_BACKDROP_ORB_PX,
-    justifyContent: 'center',
-    overflow: 'visible',
+    width: '100%',
   },
   fieldChromeReset: {
     marginTop: 0,

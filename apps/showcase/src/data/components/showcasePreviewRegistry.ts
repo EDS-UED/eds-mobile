@@ -31,6 +31,7 @@ const showcasePreviewLoaders: Record<string, ShowcasePreviewLoader> = {
   EgSwitch: () => require('@/views/components/ShowcaseEgSwitchPreview').ShowcaseEgSwitchPreview,
   EgDataList: () => require('@/views/components/ShowcaseEgDataListPreview').ShowcaseEgDataListPreview,
   EgItem: () => require('@/views/components/ShowcaseEgItemPreview').ShowcaseEgItemPreview,
+  EgKeyBoard: () => require('@/views/components/ShowcaseEgKeyBoardPreview').ShowcaseEgKeyBoardPreview,
   EgDivider: () => require('@/views/components/ShowcaseDividerPreview').ShowcaseDividerPreview,
   EgDividerEnd: () =>
     require('@/views/components/ShowcaseDividerEndPreview').ShowcaseDividerEndPreview,

@@ -8,7 +8,7 @@ import {
   scheduleEgFieldFocus,
 } from '@eds/mobile-components';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { createRef, useCallback, useMemo, useState } from 'react';
+import { createRef, useCallback, useEffect, useMemo, useState } from 'react';
 import { Keyboard, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { parseInputControlDemoParams } from '@/data/components/inputControlDemoParams';
@@ -28,7 +28,11 @@ const FIELD_PLACEHOLDERS = [
   '字段四 · 附则说明',
 ];
 
-/** 多字段 — 单条 accessory + `scheduleEgFieldFocus` 导航（不依赖 Scope 壳，避免 Metro 未构建时 undefined）。 */
+function accessoryIdForField(index: number): string {
+  return `${EG_INPUT_CONTROL_ACCESSORY_NATIVE_ID}-field-${index}`;
+}
+
+/** 多字段 — 每字段独立 `InputAccessoryView`（iOS 共用 nativeID 只会挂到第一个 TextInput）。 */
 export function ShowcaseInputControlDemoView() {
   const params = useLocalSearchParams<Record<string, string | undefined>>();
   const colors = useShowcaseColors();
@@ -61,6 +65,23 @@ export function ShowcaseInputControlDemoView() {
   );
 
   const [focusedIndex, setFocusedIndex] = useState(0);
+  const [iosAccessoryParked, setIosAccessoryParked] = useState(false);
+
+  useEffect(() => {
+    if (Platform.OS !== 'ios') {
+      return;
+    }
+    const showSub = Keyboard.addListener('keyboardWillShow', () => {
+      setIosAccessoryParked(false);
+    });
+    const hideSub = Keyboard.addListener('keyboardWillHide', () => {
+      setIosAccessoryParked(true);
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   const focusField = useCallback(
     (index: number) => {
@@ -79,7 +100,11 @@ export function ShowcaseInputControlDemoView() {
     Keyboard.dismiss();
   };
 
-  const controlBar = (
+  const holdFocusedField = () => {
+    scheduleEgFieldFocus(fieldRefs[focusedIndex]!);
+  };
+
+  const renderControlBar = () => (
     <EgInputControl
       docked
       mode={mode}
@@ -102,8 +127,6 @@ export function ShowcaseInputControlDemoView() {
       style={styles.chromeReset}
     />
   );
-
-  const accessoryNativeId = EG_INPUT_CONTROL_ACCESSORY_NATIVE_ID;
 
   return (
     <ShowcaseStackScreen>
@@ -130,18 +153,30 @@ export function ShowcaseInputControlDemoView() {
                   inputControl={false}
                   onFocus={() => setFocusedIndex(index)}
                   inputAccessoryViewID={
-                    Platform.OS === 'ios' ? accessoryNativeId : undefined
+                    Platform.OS === 'ios' ? accessoryIdForField(index) : undefined
                   }
                 />
               ))}
             </View>
           </ScrollView>
 
-          {Platform.OS === 'ios' ? (
-            <EgInputControlAccessory nativeID={accessoryNativeId}>
-              {controlBar}
-            </EgInputControlAccessory>
-          ) : null}
+          {Platform.OS === 'ios'
+            ? placeholders.map((_, index) => (
+                <View
+                  key={accessoryIdForField(index)}
+                  collapsable={false}
+                  pointerEvents={iosAccessoryParked ? 'none' : 'box-none'}
+                  style={iosAccessoryParked ? styles.accessoryParked : styles.accessoryAnchor}
+                >
+                  <EgInputControlAccessory
+                    nativeID={accessoryIdForField(index)}
+                    onHoldFocus={holdFocusedField}
+                  >
+                    {renderControlBar()}
+                  </EgInputControlAccessory>
+                </View>
+              ))
+            : null}
         </View>
       </ShowcaseNavBlurBackdrop>
     </ShowcaseStackScreen>
@@ -168,5 +203,20 @@ const styles = StyleSheet.create({
     marginTop: 0,
     marginBottom: 0,
     marginRight: 0,
+  },
+  accessoryAnchor: {
+    position: 'absolute',
+    width: 0,
+    height: 0,
+    overflow: 'hidden',
+    opacity: 0,
+  },
+  accessoryParked: {
+    position: 'absolute',
+    left: -10000,
+    width: 0,
+    height: 0,
+    overflow: 'hidden',
+    opacity: 0,
   },
 });

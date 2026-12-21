@@ -27,6 +27,7 @@ export function GlassInteraction({
   style,
   pressDragStretch = false,
   pressOnQuickTapOnly = false,
+  retainPressUntilTouchEnd = true,
   children,
 }: GlassInteractionProps) {
   const pressScale = resolveEgGlassPressScale(pressScaleTier);
@@ -59,7 +60,7 @@ export function GlassInteraction({
         pressIntensity={pressScale.pressIntensity}
         pressScaleDirection="up"
         enablePressScale={press && pressScale.enabled}
-        retainPressUntilTouchEnd
+        retainPressUntilTouchEnd={retainPressUntilTouchEnd}
         pressDragStretch={pressDragStretch}
         pressOnQuickTapOnly={pressOnQuickTapOnly}
       >

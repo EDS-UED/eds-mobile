@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View, type ViewProps } from 'react-native';
 
 import {
   EG_INPUT_CONTROL_KEYBOARD_GAP,
@@ -11,6 +11,7 @@ export const EG_INPUT_CONTROL_ACCESSORY_NATIVE_ID = 'eds-eg-input-control-access
 
 type InputAccessoryHostProps = {
   nativeID?: string;
+  pointerEvents?: ViewProps['pointerEvents'];
   children?: ReactNode;
 };
 
@@ -23,6 +24,10 @@ const InputAccessoryHost: ComponentType<InputAccessoryHostProps> =
 export type EgInputControlAccessoryProps = {
   children: ReactNode;
   nativeID?: string;
+  pointerEvents?: ViewProps['pointerEvents'];
+  /** 条体触摸时保住当前输入焦点，避免 iOS 26 玻璃 `isInteractive` 误收键盘。 */
+  onHoldFocus?: () => void;
+  onReleaseFocus?: () => void;
 };
 
 /**
@@ -32,15 +37,38 @@ export type EgInputControlAccessoryProps = {
 export function EgInputControlAccessory({
   children,
   nativeID = EG_INPUT_CONTROL_ACCESSORY_NATIVE_ID,
+  pointerEvents = 'box-none',
+  onHoldFocus,
+  onReleaseFocus,
 }: EgInputControlAccessoryProps) {
+  const holdTouchProps = {
+    onTouchStart: () => {
+      onHoldFocus?.();
+    },
+    onTouchEnd: () => {
+      onReleaseFocus?.();
+    },
+    onTouchCancel: () => {
+      onReleaseFocus?.();
+    },
+  } as unknown as ViewProps;
+
   const chrome = (
-    <View style={styles.chrome} pointerEvents="box-none">
+    <View
+      style={styles.chrome}
+      pointerEvents={pointerEvents === 'none' ? 'none' : 'box-none'}
+      {...holdTouchProps}
+    >
       {children}
     </View>
   );
 
   if (Platform.OS === 'ios') {
-    return <InputAccessoryHost nativeID={nativeID}>{chrome}</InputAccessoryHost>;
+    return (
+      <InputAccessoryHost nativeID={nativeID} pointerEvents={pointerEvents}>
+        {chrome}
+      </InputAccessoryHost>
+    );
   }
   return chrome;
 }

@@ -6,6 +6,7 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { useEgSplitPagePane } from '../split-page/EgSplitPage.js';
 import { EgPageNavChrome } from '../_shared/EgPageNavChrome.js';
 
+import { EgInputControlAccessoryScreenHost } from '../../molecules/button/link/input-control/egInputControlAccessoryOutlet.js';
 import { useEgNavBarScroll } from '../../organisms/tab-bar/nav-bar/useEgNavBarScroll.js';
 import { EG_SCROLL_INDICATOR_HIDDEN } from '../../shared/scrollIndicator.js';
 import { getThemeColors } from '../../theme/index.js';
@@ -115,7 +116,8 @@ export function EgPage({
 
   if (usePageNavChrome && navBar) {
     return (
-      <EgPageNavChrome navBar={navBar} mode={mode} nativeScrollEdge={nativeScrollEdge} testID={testID}>
+      <EgInputControlAccessoryScreenHost>
+        <EgPageNavChrome navBar={navBar} mode={mode} nativeScrollEdge={nativeScrollEdge} testID={testID}>
         {(chrome) => {
           const resolvedTop = contentPaddingTop ?? EG_PAGE_CONTENT_PADDING_TOP;
           /**
@@ -166,7 +168,8 @@ export function EgPage({
             navContentInsetTop: appliedNavInset,
           });
         }}
-      </EgPageNavChrome>
+        </EgPageNavChrome>
+      </EgInputControlAccessoryScreenHost>
     );
   }
 
@@ -209,13 +212,17 @@ export function EgPage({
     scrollTopInset,
   });
 
-  return renderPageBody({
-    paddingTop,
-    rootStyle,
-    contentStyle,
-    handleScroll,
-    insetBehavior: contentInsetAdjustmentBehavior,
-    throttle: scrollEventThrottle,
-    navContentInsetTop,
-  });
+  return (
+    <EgInputControlAccessoryScreenHost>
+      {renderPageBody({
+        paddingTop,
+        rootStyle,
+        contentStyle,
+        handleScroll,
+        insetBehavior: contentInsetAdjustmentBehavior,
+        throttle: scrollEventThrottle,
+        navContentInsetTop,
+      })}
+    </EgInputControlAccessoryScreenHost>
+  );
 }

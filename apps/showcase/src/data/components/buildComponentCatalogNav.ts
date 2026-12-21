@@ -459,6 +459,7 @@ const FAMILY_EG_EXPORT_OVERRIDES: Record<string, string> = {
   menu: 'EgMenu',
   sheets: 'EgSheets',
   verify: 'EgVerify',
+  keyboard: 'EgKeyBoard',
   page: 'EgPage',
   'page-shot': 'EgPageShot',
   tab: 'EgTab',
@@ -517,6 +518,7 @@ const FAMILY_TIER_ROW_HINT_OVERRIDES: Record<string, string> = {
   'nav-bar': '导航栏',
   sheets: '悬浮层',
   verify: '验证',
+  keyboard: '键盘',
   'tab-bar': '标签栏',
   tab: '标签切换',
 };
@@ -572,6 +574,7 @@ const FAMILY_TIER_DIRECT_DETAIL_SLUG: Partial<Record<string, string>> = {
   tab: 'tab-tabs',
   menu: 'menu-body',
   verify: 'verify-body',
+  keyboard: 'keyboard-body',
   page: 'page-body',
   'page-shot': 'page-shot-body',
   'split-page': 'split-page-body',

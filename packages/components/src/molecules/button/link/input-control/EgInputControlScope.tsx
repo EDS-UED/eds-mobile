@@ -9,7 +9,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { Keyboard, Platform, StyleSheet, View } from 'react-native';
+import { Keyboard, Platform, StyleSheet, View, type ViewProps } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -20,15 +20,13 @@ import { mobileTheme } from '../../../../theme/index.js';
 import type { ThemeMode } from '../../../../theme/index.js';
 import { EgInputControl } from './EgInputControl.js';
 import type { EgInputControlProps } from './EgInputControl.types.js';
-import {
-  EgInputControlAccessory,
-  EG_INPUT_CONTROL_ACCESSORY_NATIVE_ID,
-} from './EgInputControlAccessory.js';
+import { EG_INPUT_CONTROL_ACCESSORY_NATIVE_ID } from './EgInputControlAccessory.js';
+import { EgInputControlAccessoryMount } from './egInputControlAccessoryOutlet.js';
 import {
   EG_INPUT_CONTROL_KEYBOARD_GAP,
   EG_INPUT_CONTROL_KEYBOARD_HORIZONTAL,
 } from './egInputControlMetrics.js';
-import { scheduleEgFieldFocus } from './scheduleEgFieldFocus.js';
+import { lockEgFieldFocusForDismiss, scheduleEgFieldFocus } from './scheduleEgFieldFocus.js';
 
 type RegisteredField = {
   key: string;
@@ -38,9 +36,10 @@ type RegisteredField = {
 };
 
 export type EgInputControlScopeContextValue = {
-  accessoryNativeId: string;
+  accessoryNativeIdFor: (key: string) => string;
   registerField: (key: string, registration: Omit<RegisteredField, 'key'>) => () => void;
   notifyFieldFocused: (key: string) => void;
+  isAccessoryHoldActive: () => boolean;
 };
 
 const EgInputControlScopeContext = createContext<EgInputControlScopeContextValue | null>(null);
@@ -90,11 +89,15 @@ export function EgInputControlScope({
   const insets = useSafeAreaInsets();
   const fieldsRef = useRef<Map<string, RegisteredField>>(new Map());
   const [focusedKey, setFocusedKey] = useState<string | null>(null);
+  const focusedKeyRef = useRef<string | null>(null);
   const [revision, setRevision] = useState(0);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [iosAccessoryParked, setIosAccessoryParked] = useState(false);
   const translateY = useSharedValue(0);
   const idleBottom = Math.max(insets.bottom, restEdge);
-  const accessoryNativeId = EG_INPUT_CONTROL_ACCESSORY_NATIVE_ID;
+  const accessoryNativeIdFor = useCallback((key: string) => {
+    return `${EG_INPUT_CONTROL_ACCESSORY_NATIVE_ID}-${key.replace(/[^a-zA-Z0-9-_]/g, '-')}`;
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -108,11 +111,15 @@ export function EgInputControlScope({
     const showSub = Keyboard.addListener(showEvent, (event) => {
       if (Platform.OS === 'android') {
         setKeyboardHeight(event.endCoordinates.height);
+      } else {
+        setIosAccessoryParked(false);
       }
     });
     const hideSub = Keyboard.addListener(hideEvent, () => {
       if (Platform.OS === 'android') {
         setKeyboardHeight(0);
+      } else {
+        setIosAccessoryParked(true);
       }
     });
     return () => {
@@ -145,14 +152,32 @@ export function EgInputControlScope({
     setRevision((value) => value + 1);
     return () => {
       fieldsRef.current.delete(key);
-      setFocusedKey((current) => (current === key ? null : current));
+      setFocusedKey((current) => {
+        if (current === key) {
+          focusedKeyRef.current = null;
+          return null;
+        }
+        return current;
+      });
       setRevision((value) => value + 1);
     };
   }, []);
 
   const notifyFieldFocused = useCallback((key: string) => {
+    focusedKeyRef.current = key;
     setFocusedKey(key);
   }, []);
+
+  /** 与 Input Control 演示一致：条体触摸时立刻保住当前输入焦点。 */
+  const holdAccessoryFocus = useCallback(() => {
+    const key = focusedKeyRef.current;
+    const field = key ? fieldsRef.current.get(key) : undefined;
+    if (field) {
+      scheduleEgFieldFocus(field.ref);
+    }
+  }, []);
+
+  const isAccessoryHoldActive = useCallback(() => false, []);
 
   const sortedFields = useMemo(() => {
     return Array.from(fieldsRef.current.values()).sort((a, b) => a.order - b.order);
@@ -175,6 +200,7 @@ export function EgInputControlScope({
       if (!field) {
         return;
       }
+      focusedKeyRef.current = field.key;
       setFocusedKey(field.key);
       scheduleEgFieldFocus(field.ref);
     },
@@ -182,6 +208,8 @@ export function EgInputControlScope({
   );
 
   const dismissKeyboard = useCallback(() => {
+    focusedKeyRef.current = null;
+    lockEgFieldFocusForDismiss();
     onPressDone?.();
     Keyboard.dismiss();
   }, [onPressDone]);
@@ -192,14 +220,15 @@ export function EgInputControlScope({
 
   const contextValue = useMemo<EgInputControlScopeContextValue>(
     () => ({
-      accessoryNativeId,
+      accessoryNativeIdFor,
       registerField,
       notifyFieldFocused,
+      isAccessoryHoldActive,
     }),
-    [registerField, notifyFieldFocused],
+    [accessoryNativeIdFor, registerField, notifyFieldFocused, isAccessoryHoldActive],
   );
 
-  const controlBar = (
+  const renderControlBar = () => (
     <EgInputControl
       docked
       mode={mode}
@@ -225,9 +254,28 @@ export function EgInputControlScope({
     <EgInputControlScopeContext.Provider value={contextValue}>
       <View style={styles.host} collapsable={false}>
         {children}
-        {Platform.OS === 'ios' ? (
-          <EgInputControlAccessory nativeID={accessoryNativeId}>{controlBar}</EgInputControlAccessory>
-        ) : null}
+        {Platform.OS === 'ios'
+          ? sortedFields.map((field) => (
+              <EgInputControlAccessoryMount
+                key={field.key}
+                nativeID={accessoryNativeIdFor(field.key)}
+                parked={iosAccessoryParked}
+                contentKey={[
+                  focusedKey ?? '',
+                  valueText,
+                  previousDisabled,
+                  nextDisabled,
+                  doneDisabled ?? false,
+                  showNavigation,
+                  showTrailing,
+                  showValueText,
+                ].join('|')}
+                onHoldFocus={holdAccessoryFocus}
+              >
+                {renderControlBar()}
+              </EgInputControlAccessoryMount>
+            ))
+          : null}
         {showAndroidDock ? (
           <Animated.View
             collapsable={false}
@@ -241,7 +289,16 @@ export function EgInputControlScope({
               dockStyle,
             ]}
           >
-            <View pointerEvents="auto">{controlBar}</View>
+            <View
+              pointerEvents="auto"
+              {...({
+                onTouchStart: () => {
+                  holdAccessoryFocus();
+                },
+              } as unknown as ViewProps)}
+            >
+              {renderControlBar()}
+            </View>
           </Animated.View>
         ) : null}
       </View>

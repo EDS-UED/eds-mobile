@@ -191,6 +191,11 @@ declare module 'react-native' {
 
   export function processColor(color: ColorValue | null | undefined): number | null | undefined;
 
+  export const AppRegistry: {
+    setWrapperComponentProvider: (
+      provider: () => ComponentType<{ children?: ReactNode }>,
+    ) => void;
+  };
   export const Platform: {
     OS: 'ios' | 'android' | 'web' | 'windows' | 'macos';
     /** Android = API level（number）；iOS = 系统版本（string）。 */

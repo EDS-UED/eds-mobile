@@ -1,5 +1,6 @@
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
+  Keyboard,
   Pressable,
   StyleSheet,
   Text,
@@ -130,7 +131,8 @@ export function EgFieldBase({
   const [focused, setFocused] = useState(false);
   const [pressed, setPressed] = useState(false);
   const [innerValue, setInnerValue] = useState(defaultValue ?? '');
-  const nativeInputRef = useRef<{ focus?: () => void } | null>(null);
+  const nativeInputRef = useRef<{ focus?: () => void; blur?: () => void } | null>(null);
+  const keyboardVisibleRef = useRef(false);
   const resolvedEvent = resolveEvent(kind, disabled, focused, pressed, event);
   const resolvedKind = kind === 'textarea' || multiline ? 'textarea' : kind;
   const currentValue = value ?? innerValue;
@@ -197,6 +199,30 @@ export function EgFieldBase({
 
   const pasteEnabled = showPaste && !disabled && !frozen;
 
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardDidShow', () => {
+      keyboardVisibleRef.current = true;
+    });
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => {
+      keyboardVisibleRef.current = false;
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  const focusNativeInput = () => {
+    if (disabled || frozen || kind !== 'input') return;
+    const input = nativeInputRef.current;
+    if (!input) return;
+    /** 键盘已收但 TextInput 仍占 first responder 时，单次 `focus()` 不会弹键盘。 */
+    if (!keyboardVisibleRef.current) {
+      input.blur?.();
+    }
+    input.focus?.();
+  };
+
   const fieldText =
     kind === 'dropdown' || kind === 'menu' ? (
       <Text
@@ -236,11 +262,14 @@ export function EgFieldBase({
       </View>
     ) : (
       <TextInput
-        ref={(instance: { focus?: () => void } | null) => {
+        ref={(instance: { focus?: () => void; blur?: () => void } | null) => {
           nativeInputRef.current = instance;
           if (!inputRef) return;
           inputRef.current = instance?.focus
-            ? ({ focus: () => instance.focus?.() } satisfies EgFieldInputRef)
+            ? ({
+                focus: () => instance.focus?.(),
+                blur: () => instance.blur?.(),
+              } satisfies EgFieldInputRef)
             : null;
         }}
         style={[
@@ -257,6 +286,9 @@ export function EgFieldBase({
         multiline={resolvedKind === 'textarea'}
         autoFocus={autoFocus}
         onChangeText={handleChangeText}
+        onPressIn={() => {
+          focusNativeInput();
+        }}
         onFocus={() => {
           setFocused(true);
           onFocus?.();
@@ -295,11 +327,6 @@ export function EgFieldBase({
       {showChevron ? <FieldChevron mode={mode} disabled={disabled} /> : null}
     </View>
   );
-
-  const focusNativeInput = () => {
-    if (disabled || frozen || kind !== 'input') return;
-    nativeInputRef.current?.focus?.();
-  };
 
   if (kind === 'dropdown' || onPress) {
     return (

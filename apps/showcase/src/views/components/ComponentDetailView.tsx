@@ -126,10 +126,12 @@ export function ComponentDetailView() {
       nativeStackNav,
       exportName === 'EgDataList',
       exportName === 'EgSegmentedControl',
-      exportName === 'EgTab' || exportName === 'EgToggle' || exportName === 'EgInputCode',
+      exportName === 'EgTab' ||
+        exportName === 'EgToggle' ||
+        exportName === 'EgInputCode' ||
+        exportName === 'EgInput',
       exportName === 'EgPopovers' || exportName === 'EgLocate',
-      exportName === 'EgInput' ||
-        exportName === 'EgSearch' ||
+      exportName === 'EgSearch' ||
         exportName === 'EgToast' ||
         exportName === 'EgStatusCard' ||
         exportName === 'EgNavBar' ||

@@ -52,6 +52,11 @@ export type GlassInteractionProps = {
   style?: ViewStyle;
   /** 按住拖拽橡皮筋 · @default false */
   pressDragStretch?: boolean;
+  /**
+   * 默认 `true`（Responder 跟手）。键盘附加条须 `false`，改走 Pressable，避免抢走 TextInput 焦点。
+   * @default true
+   */
+  retainPressUntilTouchEnd?: boolean;
   /** 仅短按松手触发 `onPress`。 */
   pressOnQuickTapOnly?: boolean;
   children: ReactNode;

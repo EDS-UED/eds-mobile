@@ -4,6 +4,7 @@ import {
   Platform,
   StyleSheet,
   View,
+  type ViewProps,
 } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EdsSemanticAnima } from '@eds/mobile-animations';
 import {
   EgInputControl,
-  EgInputControlAccessory,
+  EgInputControlAccessoryMount,
   EG_INPUT_CONTROL_ACCESSORY_NATIVE_ID,
   EG_INPUT_CONTROL_KEYBOARD_GAP,
   EG_INPUT_CONTROL_KEYBOARD_HORIZONTAL,
@@ -32,6 +33,8 @@ type EgInputControlHostProps = {
   valueText: string;
   control: EgInputControlHostOptions;
   onDismiss: () => void;
+  onHoldFocus?: () => void;
+  onReleaseFocus?: () => void;
   children: ReactNode;
 };
 
@@ -46,10 +49,13 @@ export function EgInputControlHost({
   valueText,
   control,
   onDismiss,
+  onHoldFocus,
+  onReleaseFocus,
   children,
 }: EgInputControlHostProps) {
   const insets = useSafeAreaInsets();
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [iosAccessoryParked, setIosAccessoryParked] = useState(false);
   const translateY = useSharedValue(0);
   const idleBottom = Math.max(insets.bottom, restEdge);
 
@@ -59,11 +65,15 @@ export function EgInputControlHost({
     const showSub = Keyboard.addListener(showEvent, (event) => {
       if (Platform.OS === 'android') {
         setKeyboardHeight(event.endCoordinates.height);
+      } else {
+        setIosAccessoryParked(false);
       }
     });
     const hideSub = Keyboard.addListener(hideEvent, () => {
       if (Platform.OS === 'android') {
         setKeyboardHeight(0);
+      } else {
+        setIosAccessoryParked(true);
       }
     });
     return () => {
@@ -119,7 +129,24 @@ export function EgInputControlHost({
     <View style={styles.host} collapsable={false}>
       {children}
       {showIosAccessory ? (
-        <EgInputControlAccessory nativeID={accessoryNativeId}>{controlBar}</EgInputControlAccessory>
+        <EgInputControlAccessoryMount
+          nativeID={accessoryNativeId}
+          parked={iosAccessoryParked}
+          contentKey={[
+            mode,
+            valueText,
+            control.showValueText ?? false,
+            control.showNavigation ?? true,
+            control.previousDisabled ?? true,
+            control.nextDisabled ?? true,
+            control.doneDisabled ?? false,
+            control.showTrailing ?? true,
+          ].join('|')}
+          onHoldFocus={onHoldFocus}
+          onReleaseFocus={onReleaseFocus}
+        >
+          {controlBar}
+        </EgInputControlAccessoryMount>
       ) : null}
       {showAndroidDock ? (
         <Animated.View
@@ -134,7 +161,22 @@ export function EgInputControlHost({
             dockStyle,
           ]}
         >
-          <View pointerEvents="auto">{controlBar}</View>
+          <View
+            pointerEvents="auto"
+            {...({
+              onTouchStart: () => {
+                onHoldFocus?.();
+              },
+              onTouchEnd: () => {
+                onReleaseFocus?.();
+              },
+              onTouchCancel: () => {
+                onReleaseFocus?.();
+              },
+            } as unknown as ViewProps)}
+          >
+            {controlBar}
+          </View>
         </Animated.View>
       ) : null}
     </View>

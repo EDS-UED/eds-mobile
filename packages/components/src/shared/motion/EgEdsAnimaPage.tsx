@@ -4,8 +4,10 @@ import {
   type NativeStackNavigationOptions,
 } from '@react-navigation/native-stack';
 import { createStackNavigator } from '@react-navigation/stack';
+import type { ComponentType, ReactElement } from 'react';
 import { Animated, Platform } from 'react-native';
 
+import { EgInputControlAccessoryScreenHost } from '../../molecules/button/link/input-control/egInputControlAccessoryOutlet.js';
 import { EgNavBar, shouldUseEgNavBarNativeStack } from '../../organisms/tab-bar/nav-bar/EgNavBar.js';
 import type { EgNavBarScrollEdgeEffect } from '../../organisms/tab-bar/nav-bar/EgNavBar.types.js';
 import { egNavBarNativeStackScreenOptions } from '../../organisms/tab-bar/nav-bar/egNavBarNativeStackOptions.js';
@@ -248,13 +250,56 @@ export function shouldUseEgEdsAnimaNativePage(): boolean {
 /**
  * motion-page 页面栈 · 与 `EgEdsAnimaPage` 配套：
  * iOS 26+ `createNativeStackNavigator`，其余 `createStackNavigator`。各页只传 `options={{ title }}`。
+ *
+ * accessory 出口挂在 `screenLayout` 里，保证 `InputAccessoryView` 仍在当前原生屏内。
+ * 禁止替换 `Screen`：React Navigation 按组件身份识别子节点。
  */
+type StackScreenLayoutProps = {
+  children: ReactElement;
+  route: unknown;
+  navigation: unknown;
+  options: unknown;
+  theme: unknown;
+};
+
+type StackNavigatorHostProps = {
+  screenLayout?: (props: StackScreenLayoutProps) => ReactElement;
+};
+
+function wrapEgInputControlNavigator<Props extends StackNavigatorHostProps>(
+  BaseNavigator: ComponentType<Props>,
+): ComponentType<Props> {
+  function EgInputControlNavigator(props: Props) {
+    const { screenLayout } = props;
+    return (
+      <BaseNavigator
+        {...props}
+        screenLayout={(layoutProps) => (
+          <EgInputControlAccessoryScreenHost>
+            {screenLayout ? screenLayout(layoutProps) : layoutProps.children}
+          </EgInputControlAccessoryScreenHost>
+        )}
+      />
+    );
+  }
+  EgInputControlNavigator.displayName = `EgInputControlNavigator(${
+    BaseNavigator.displayName ?? BaseNavigator.name ?? 'Navigator'
+  })`;
+  return EgInputControlNavigator;
+}
+
 export function createEgEdsAnimaPageNavigator<ParamList extends ParamListBase>() {
-  return (
+  const stack = (
     shouldUseEgEdsAnimaNativePage()
       ? createNativeStackNavigator<ParamList>()
       : createStackNavigator<ParamList>()
-  ) as unknown as ReturnType<typeof createNativeStackNavigator<ParamList>>;
+  ) as unknown as ReturnType<typeof createNativeStackNavigator<ParamList>> & {
+    Navigator: ComponentType<StackNavigatorHostProps>;
+  };
+  return {
+    ...stack,
+    Navigator: wrapEgInputControlNavigator(stack.Navigator),
+  } as unknown as ReturnType<typeof createNativeStackNavigator<ParamList>>;
 }
 
 /**

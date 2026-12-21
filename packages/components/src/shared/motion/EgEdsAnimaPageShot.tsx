@@ -38,6 +38,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { GlassContainer } from '../../atoms/glass/GlassContainer.js';
 import { triggerGlassPressHaptic } from '../../atoms/glass/glassPressHaptic.js';
 import { shouldUseEgGlassCapsuleNativeStack } from '../../molecules/button/button-glass/EgGlassCapsule.js';
+import { EgInputControlAccessoryScreenHost } from '../../molecules/button/link/input-control/egInputControlAccessoryOutlet.js';
 import { EgPageShotPullBridgeProvider } from './egPageShotInteraction.js';
 import { getThemeColors, mobileTheme, type ThemeMode } from '../../theme/index.js';
 import { EgNavBar, shouldUseEgNavBarNativeStack } from '../../organisms/tab-bar/nav-bar/EgNavBar.js';
@@ -1037,16 +1038,24 @@ function PageShotLayer({
                   scrollEdgeEffect={scrollEdgeEffect}
                   rootTopScrollEdge={nativeRootTopEdge}
                   hostOf={hostOf}
-                  renderRoot={() => (shown ? waveRoot(renderRoot(rootApi(shown))) : null)}
-                  renderPage={(pageKey, index) =>
-                    shown && renderPage ? wavePage(renderPage(pageApi(shown, pageKey, index))) : null
-                  }
+                  renderRoot={() => (
+                    <EgInputControlAccessoryScreenHost>
+                      {shown ? waveRoot(renderRoot(rootApi(shown))) : null}
+                    </EgInputControlAccessoryScreenHost>
+                  )}
+                  renderPage={(pageKey, index) => (
+                    <EgInputControlAccessoryScreenHost>
+                      {shown && renderPage ? wavePage(renderPage(pageApi(shown, pageKey, index))) : null}
+                    </EgInputControlAccessoryScreenHost>
+                  )}
                 />
               ) : (
                 <>
                   <View style={styles.fill}>
                     <EgNavBarScrollEdgeContext.Provider value={hostOf(-1, openSettled)}>
-                      {shown ? waveRoot(renderRoot(rootApi(shown))) : null}
+                      <EgInputControlAccessoryScreenHost>
+                        {shown ? waveRoot(renderRoot(rootApi(shown))) : null}
+                      </EgInputControlAccessoryScreenHost>
                     </EgNavBarScrollEdgeContext.Provider>
                   </View>
                   {shown && renderPage
@@ -1066,7 +1075,9 @@ function PageShotLayer({
                           onSwipeEnd={pages.finishSwipe}
                         >
                           <EgNavBarScrollEdgeContext.Provider value={hostOf(index)}>
-                            {wavePage(renderPage(pageApi(shown, pageKey, index)))}
+                            <EgInputControlAccessoryScreenHost>
+                              {wavePage(renderPage(pageApi(shown, pageKey, index)))}
+                            </EgInputControlAccessoryScreenHost>
                           </EgNavBarScrollEdgeContext.Provider>
                           {!closing ? (
                             <View

@@ -116,8 +116,7 @@ export function EgPage({
 
   if (usePageNavChrome && navBar) {
     return (
-      <EgInputControlAccessoryScreenHost>
-        <EgPageNavChrome navBar={navBar} mode={mode} nativeScrollEdge={nativeScrollEdge} testID={testID}>
+      <EgPageNavChrome navBar={navBar} mode={mode} nativeScrollEdge={nativeScrollEdge} testID={testID}>
         {(chrome) => {
           const resolvedTop = contentPaddingTop ?? EG_PAGE_CONTENT_PADDING_TOP;
           /**
@@ -158,18 +157,26 @@ export function EgPage({
             chrome.onScroll(event);
             onScroll?.(event);
           };
-          return renderPageBody({
-            paddingTop,
-            rootStyle,
-            contentStyle,
-            handleScroll,
-            insetBehavior,
-            throttle: chrome.scrollEventThrottle,
-            navContentInsetTop: appliedNavInset,
-          });
+          /**
+           * iOS 26+ 页内顶栏把内容放进 `GlassMaskScrollEdgeHost` 的 ScreenStack。
+           * 附加条必须和 TextInput 同屏，出口在栈外时 `didMoveToWindow` 绑不上，
+           * 密码框会露出系统 Passwords 条，逐字 `reloadInputViews` 还会闪。
+           */
+          return (
+            <EgInputControlAccessoryScreenHost>
+              {renderPageBody({
+                paddingTop,
+                rootStyle,
+                contentStyle,
+                handleScroll,
+                insetBehavior,
+                throttle: chrome.scrollEventThrottle,
+                navContentInsetTop: appliedNavInset,
+              })}
+            </EgInputControlAccessoryScreenHost>
+          );
         }}
-        </EgPageNavChrome>
-      </EgInputControlAccessoryScreenHost>
+      </EgPageNavChrome>
     );
   }
 

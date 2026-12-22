@@ -128,8 +128,7 @@ export function ComponentDetailView() {
       exportName === 'EgSegmentedControl',
       exportName === 'EgTab' ||
         exportName === 'EgToggle' ||
-        exportName === 'EgInputCode' ||
-        exportName === 'EgInput',
+        exportName === 'EgInputCode',
       exportName === 'EgPopovers' || exportName === 'EgLocate',
       exportName === 'EgSearch' ||
         exportName === 'EgToast' ||

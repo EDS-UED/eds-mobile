@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  forwardRef,
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import {
   Keyboard,
   Pressable,
@@ -6,6 +15,7 @@ import {
   Text,
   TextInput,
   View,
+  type TextInputProps,
   type ViewStyle,
 } from 'react-native';
 import type { EgFieldInputRef, EgFieldKeyboardType } from '../../_shared/props.js';
@@ -82,6 +92,7 @@ function resolveEvent(
 ): FieldEvent {
   if (disabled) return 'disable';
   if (kind === 'dropdown' || kind === 'menu') return event;
+  if (event !== 'default') return event;
   if (focused) return 'entering';
   if (pressed) return 'tap';
   return event;
@@ -90,6 +101,84 @@ function resolveEvent(
 function isDocPreview(event: FieldEvent): boolean {
   return event !== 'default' && event !== 'disable';
 }
+
+/**
+ * 带 `inputAccessoryViewID` 时，父级逐字 setState 不得传到 Fabric TextInput，
+ * 否则 `updateProps` → `reloadInputViews`，键盘附加条会闪。
+ */
+type FieldNativeInputHandle = {
+  focus?: () => void;
+  blur?: () => void;
+  clear?: () => void;
+  setNativeProps?: (props: { text?: string }) => void;
+};
+
+function fieldInputStyleEqual(left: unknown, right: unknown): boolean {
+  if (left === right) {
+    return true;
+  }
+  if (left == null || right == null) {
+    return left === right;
+  }
+  if (Array.isArray(left) && Array.isArray(right)) {
+    return (
+      left.length === right.length && left.every((item, index) => fieldInputStyleEqual(item, right[index]))
+    );
+  }
+  if (typeof left === 'object' && typeof right === 'object') {
+    const leftKeys = Object.keys(left);
+    const rightKeys = Object.keys(right);
+    if (leftKeys.length !== rightKeys.length) {
+      return false;
+    }
+    return leftKeys.every(
+      (key) =>
+        (left as Record<string, unknown>)[key] === (right as Record<string, unknown>)[key],
+    );
+  }
+  return false;
+}
+
+/**
+ * 回调 / ref 换新不得传到 Fabric TextInput。处理函数走 ref，首帧那份即可。
+ * `updateProps` 会 `reloadInputViews`，密码框上的系统 Passwords 条会跟着闪。
+ */
+type FieldAccessoryInputProps = TextInputProps & {
+  inputAccessoryViewID?: string;
+  keyboardType?: string;
+  textContentType?: string;
+  autoComplete?: string;
+  autoCorrect?: boolean;
+};
+
+function fieldAccessoryTextInputPropsEqual(prev: object, next: object): boolean {
+  const left = prev as FieldAccessoryInputProps;
+  const right = next as FieldAccessoryInputProps;
+  return (
+    left.editable === right.editable &&
+    left.secureTextEntry === right.secureTextEntry &&
+    left.placeholder === right.placeholder &&
+    left.placeholderTextColor === right.placeholderTextColor &&
+    left.inputAccessoryViewID === right.inputAccessoryViewID &&
+    left.keyboardType === right.keyboardType &&
+    left.multiline === right.multiline &&
+    left.autoFocus === right.autoFocus &&
+    left.accessibilityLabel === right.accessibilityLabel &&
+    left.value === right.value &&
+    left.defaultValue === right.defaultValue &&
+    left.textContentType === right.textContentType &&
+    left.autoComplete === right.autoComplete &&
+    left.autoCorrect === right.autoCorrect &&
+    fieldInputStyleEqual(left.style, right.style)
+  );
+}
+
+const FieldAccessoryTextInput = memo(
+  forwardRef<FieldNativeInputHandle, TextInputProps>(function FieldAccessoryTextInput(props, ref) {
+    return <TextInput {...props} ref={ref as never} />;
+  }),
+  fieldAccessoryTextInputPropsEqual,
+);
 
 export function EgFieldBase({
   kind = 'input',
@@ -130,31 +219,60 @@ export function EgFieldBase({
 }: EgFieldBaseProps) {
   const [focused, setFocused] = useState(false);
   const [pressed, setPressed] = useState(false);
-  const [innerValue, setInnerValue] = useState(defaultValue ?? '');
-  const nativeInputRef = useRef<{ focus?: () => void; blur?: () => void } | null>(null);
+  const [innerValue, setInnerValue] = useState(defaultValue ?? value ?? '');
+  const nativeInputRef = useRef<FieldNativeInputHandle | null>(null);
+  const lastNativeTextRef = useRef(defaultValue ?? value ?? '');
+  /** Fabric 无 `setNativeProps` 时，程序改字（清空 / 粘贴 / 受控 value）才回写 `value`。 */
+  const [nativeOverride, setNativeOverride] = useState<string | null>(null);
   const keyboardVisibleRef = useRef(false);
   const resolvedEvent = resolveEvent(kind, disabled, focused, pressed, event);
   const resolvedKind = kind === 'textarea' || multiline ? 'textarea' : kind;
   const currentValue = value ?? innerValue;
   const frozen = isDocPreview(event);
   const clearEnabled = showClear ?? kind === 'input';
+  /**
+   * iOS Fabric：带 `inputAccessoryViewID` 的 TextInput 每次 props 更新都会
+   * `reloadInputViews`，受控 `value` 逐字回写会让键盘附加条闪一下。
+   */
+  const accessoryAttached = inputAccessoryViewID != null;
+  const accessoryDefaultValueRef = useRef(defaultValue ?? value ?? '');
+  /** 带 accessory 时回调须稳定，否则父级（如 EgVerify 受控 value）逐字重绘会触发 Fabric `reloadInputViews`。 */
+  const onChangeTextRef = useRef(onChangeText);
+  onChangeTextRef.current = onChangeText;
+  const onFocusRef = useRef(onFocus);
+  onFocusRef.current = onFocus;
+  const onBlurRef = useRef(onBlur);
+  onBlurRef.current = onBlur;
 
   const dropdownText =
     resolvedEvent === 'echo'
       ? (echoValue ?? currentValue ?? placeholder)
       : (currentValue || placeholder);
 
-  const visual = createFieldStyles({
-    kind: resolvedKind,
-    size,
-    mode,
-    event: resolvedEvent,
-    disabled,
-    pressed,
-    focused,
-    multiline: resolvedKind === 'textarea',
-    showBackground,
-  });
+  const visual = useMemo(
+    () =>
+      createFieldStyles({
+        kind: resolvedKind,
+        size,
+        mode,
+        event: resolvedEvent,
+        disabled,
+        pressed,
+        focused,
+        multiline: resolvedKind === 'textarea',
+        showBackground,
+      }),
+    [
+      disabled,
+      focused,
+      mode,
+      pressed,
+      resolvedEvent,
+      resolvedKind,
+      showBackground,
+      size,
+    ],
+  );
 
   const showInlineClear =
     clearEnabled &&
@@ -167,16 +285,34 @@ export function EgFieldBase({
       ? placeholder
       : currentValue;
 
-  const handleChangeText = (text: string) => {
-    if (value === undefined) setInnerValue(text);
-    onChangeText?.(text);
-  };
+  const writeNativeText = useCallback((text: string) => {
+    lastNativeTextRef.current = text;
+    const input = nativeInputRef.current;
+    if (text.length === 0 && typeof input?.clear === 'function') {
+      input.clear();
+      setNativeOverride(null);
+      return;
+    }
+    if (typeof input?.setNativeProps === 'function') {
+      input.setNativeProps({ text });
+      return;
+    }
+    setNativeOverride(text);
+  }, []);
 
-  const handleClear = () => {
-    if (value === undefined) setInnerValue('');
+  const handleChangeText = useCallback((text: string) => {
+    lastNativeTextRef.current = text;
+    setInnerValue(text);
+    setNativeOverride((current) => (current == null ? current : text));
+    onChangeTextRef.current?.(text);
+  }, []);
+
+  const handleClear = useCallback(() => {
+    writeNativeText('');
+    setInnerValue('');
     onChangeText?.('');
     onClear?.();
-  };
+  }, [onChangeText, onClear, writeNativeText]);
 
   const handlePaste = useCallback(() => {
     if (disabled || frozen) return;
@@ -189,13 +325,12 @@ export function EgFieldBase({
       if (clip == null) return;
       const next = sanitizeFieldPasteText(clip, keyboardType);
       if (next.length === 0) return;
-      if (value === undefined) {
-        setInnerValue(next);
-      }
+      writeNativeText(next);
+      setInnerValue(next);
       onChangeText?.(next);
       requestAnimationFrame(() => nativeInputRef.current?.focus?.());
     })();
-  }, [disabled, frozen, keyboardType, onChangeText, onPaste, value]);
+  }, [disabled, frozen, keyboardType, onChangeText, onPaste, writeNativeText]);
 
   const pasteEnabled = showPaste && !disabled && !frozen;
 
@@ -212,7 +347,32 @@ export function EgFieldBase({
     };
   }, []);
 
-  const focusNativeInput = () => {
+  useEffect(() => {
+    if (!accessoryAttached || value === undefined) {
+      return;
+    }
+    if (value === lastNativeTextRef.current) {
+      return;
+    }
+    writeNativeText(value);
+    setInnerValue(value);
+  }, [accessoryAttached, value, writeNativeText]);
+
+  const inputRefHolder = useRef(inputRef);
+  inputRefHolder.current = inputRef;
+  const assignInputRef = useCallback((instance: FieldNativeInputHandle | null) => {
+    nativeInputRef.current = instance;
+    const target = inputRefHolder.current;
+    if (!target) return;
+    target.current = instance?.focus
+      ? ({
+          focus: () => instance.focus?.(),
+          blur: () => instance.blur?.(),
+        } satisfies EgFieldInputRef)
+      : null;
+  }, []);
+
+  const focusNativeInput = useCallback(() => {
     if (disabled || frozen || kind !== 'input') return;
     const input = nativeInputRef.current;
     if (!input) return;
@@ -221,7 +381,25 @@ export function EgFieldBase({
       input.blur?.();
     }
     input.focus?.();
-  };
+  }, [disabled, frozen, kind]);
+
+  const handleInputFocus = useCallback(() => {
+    setFocused(true);
+    onFocusRef.current?.();
+  }, []);
+
+  const handleInputBlur = useCallback(() => {
+    setFocused(false);
+    onBlurRef.current?.();
+  }, []);
+
+  const inputStyle = useMemo(
+    () => [
+      resolvedKind === 'textarea' ? visual.input : singleLineFieldEntryStyle(visual.input),
+      clearEnabled && kind === 'input' ? styles.inputWithClear : null,
+    ],
+    [clearEnabled, kind, resolvedKind, visual.input],
+  );
 
   const fieldText =
     kind === 'dropdown' || kind === 'menu' ? (
@@ -261,45 +439,38 @@ export function EgFieldBase({
         {resolvedEvent === 'entering' ? <EgInputPointer mode={mode} /> : null}
       </View>
     ) : (
-      <TextInput
-        ref={(instance: { focus?: () => void; blur?: () => void } | null) => {
-          nativeInputRef.current = instance;
-          if (!inputRef) return;
-          inputRef.current = instance?.focus
-            ? ({
-                focus: () => instance.focus?.(),
-                blur: () => instance.blur?.(),
-              } satisfies EgFieldInputRef)
-            : null;
-        }}
-        style={[
-          resolvedKind === 'textarea'
-            ? visual.input
-            : singleLineFieldEntryStyle(visual.input),
-          showInlineClear ? styles.inputWithClear : null,
-        ]}
-        value={value ?? innerValue}
+      <FieldAccessoryTextInput
+        ref={assignInputRef}
+        style={inputStyle}
+        {...(accessoryAttached
+          ? nativeOverride != null
+            ? { value: nativeOverride }
+            : { defaultValue: accessoryDefaultValueRef.current }
+          : { value: value ?? innerValue })}
         placeholder={placeholder}
         placeholderTextColor={visual.placeholderColor}
         editable={!disabled}
         secureTextEntry={secureTextEntry}
+        {...(secureTextEntry
+          ? ({
+              /**
+               * iOS 把 `secureTextEntry` 当成登录密码并挂上 Passwords 条；
+               * `none` 在当前系统仍会出条，`oneTimeCode` 才能去掉，避免逐字闪一下。
+               */
+              textContentType: 'oneTimeCode',
+              autoComplete: 'off',
+              autoCorrect: false,
+            } as const)
+          : null)}
         multiline={resolvedKind === 'textarea'}
         autoFocus={autoFocus}
         onChangeText={handleChangeText}
-        onPressIn={() => {
-          focusNativeInput();
-        }}
-        onFocus={() => {
-          setFocused(true);
-          onFocus?.();
-        }}
-        onBlur={() => {
-          setFocused(false);
-          onBlur?.();
-        }}
+        onPressIn={focusNativeInput}
+        onFocus={handleInputFocus}
+        onBlur={handleInputBlur}
         accessibilityLabel={accessibilityLabel}
         {...(keyboardType != null ? ({ keyboardType } as object) : null)}
-        {...(inputAccessoryViewID != null ? ({ inputAccessoryViewID } as object) : null)}
+        {...(inputAccessoryViewID != null ? { inputAccessoryViewID } : null)}
       />
     );
 

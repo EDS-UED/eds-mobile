@@ -17,12 +17,15 @@ import {
 } from './egInputControlHost.js';
 import type { FieldEvent } from '../../../shared/types.js';
 import type { EgInputProps } from './EgInput.types.js';
+import type { EgInputControlHostOptions } from './egInputControlHost.js';
 
 export type { EgInputProps } from './EgInput.types.js';
 
 function egInputIsDocPreview(event?: FieldEvent): boolean {
   return Boolean(event && event !== 'default' && event !== 'disable');
 }
+
+const EMPTY_INPUT_CONTROL: EgInputControlHostOptions = {};
 
 export function EgInput(props: EgInputProps) {
   const {
@@ -44,10 +47,9 @@ export function EgInput(props: EgInputProps) {
   } = props;
 
   const [focused, setFocused] = useState(false);
-  const [draft, setDraft] = useState(defaultValue ?? '');
   const controlScope = useEgInputControlScope();
   const enableControl = inputControl !== false && !disabled && !egInputIsDocPreview(event);
-  const controlOptions = typeof inputControl === 'object' ? inputControl : {};
+  const controlOptions = typeof inputControl === 'object' ? inputControl : EMPTY_INPUT_CONTROL;
   const controlScopeDisabled =
     typeof inputControl === 'object' && inputControl.shared === false;
   const useSharedControl =
@@ -94,12 +96,9 @@ export function EgInput(props: EgInputProps) {
 
   const handleChangeText = useCallback(
     (text: string) => {
-      if (value === undefined) {
-        setDraft(text);
-      }
       onChangeText?.(text);
     },
-    [onChangeText, value],
+    [onChangeText],
   );
 
   /** 与 Input Control 演示一致：条体触摸时立刻保住当前输入焦点。 */
@@ -111,6 +110,28 @@ export function EgInput(props: EgInputProps) {
     lockEgFieldFocusForDismiss();
     Keyboard.dismiss();
   }, []);
+
+  const handleFieldFocus = useCallback(() => {
+    setFocused(true);
+    if (useSharedControl) {
+      controlScope?.notifyFieldFocused(fieldKey);
+    }
+    onFocus?.();
+  }, [controlScope, fieldKey, onFocus, useSharedControl]);
+
+  const handleFieldBlur = useCallback(() => {
+    setFocused(false);
+    onBlur?.();
+  }, [onBlur]);
+
+  const control = useMemo(
+    () => ({
+      ...controlOptions,
+      showValueText: controlOptions.showValueText ?? true,
+      valueText: controlOptions.valueText ?? placeholder,
+    }),
+    [controlOptions, placeholder],
+  );
 
   const field = (
     <EgFieldBase
@@ -126,17 +147,8 @@ export function EgInput(props: EgInputProps) {
       onChangeText={handleChangeText}
       testID={testID ?? 'input-input'}
       inputRef={focusRef}
-      onFocus={() => {
-        setFocused(true);
-        if (useSharedControl) {
-          controlScope?.notifyFieldFocused(fieldKey);
-        }
-        onFocus?.();
-      }}
-      onBlur={() => {
-        setFocused(false);
-        onBlur?.();
-      }}
+      onFocus={handleFieldFocus}
+      onBlur={handleFieldBlur}
       inputAccessoryViewID={
         Platform.OS === 'ios' && iosAccessoryViewId != null ? iosAccessoryViewId : undefined
       }
@@ -146,12 +158,6 @@ export function EgInput(props: EgInputProps) {
   if (!enableControl || useSharedControl) {
     return field;
   }
-
-  const control = {
-    ...controlOptions,
-    showValueText: controlOptions.showValueText ?? true,
-    valueText: controlOptions.valueText ?? placeholder,
-  };
 
   return (
     <EgInputControlHost

@@ -88,7 +88,10 @@ export function createFieldStyles(state: FieldVisualState): {
     borderWidth: spacing['stroke-md'] as number,
     borderColor: 'transparent',
     gap: state.kind === 'search' ? (spacing['spacing-2'] as number) : (spacing['spacing-3'] as number),
-    opacity: state.disabled && state.kind !== 'input' ? disabledOpacity() : 1,
+    opacity:
+      state.disabled && state.kind !== 'input' && state.kind !== 'textarea'
+        ? disabledOpacity()
+        : 1,
   };
 
   const input: TextStyle = {

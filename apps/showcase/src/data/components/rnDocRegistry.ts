@@ -21,6 +21,10 @@ import {
 } from '@/data/tokens/glassEffectCustomizeModel';
 import { glassBoxRadiusTokenPx } from '@/views/tokens/glassBoxPreviewMetrics';
 import { SHOWCASE_SCROLL_EDGE_EG_SLUG } from '@/data/components/showcaseInfraCatalog';
+import {
+  inputCodeCustomizeControls,
+  inputCodeCustomizeDefaults,
+} from './inputCodeCustomizeModel.js';
 
 import type { DocCustomizeControl, DocPropRow } from './types.js';
 import { buildRnSelfClosingSnippet } from './buildRnUsageSnippet.js';
@@ -171,7 +175,7 @@ const fieldCustomizeControls: DocCustomizeControl[] = [
   {
     kind: 'select',
     key: 'event',
-    label: '交互',
+    label: '状态',
     options: [...FIELD_EVENTS],
   },
   { kind: 'text', key: 'placeholder', label: '占位符' },
@@ -187,7 +191,7 @@ const fieldCustomizeDefaults = {
 
 const fieldPropRows: DocPropRow[] = [
   { name: 'size', type: "'xl' | 'lg' | 'md' | 'sm' | 'xs'", defaultValue: "'xl'", description: '控件尺寸' },
-  { name: 'event', type: 'FieldEvent', defaultValue: 'undefined', description: '视觉交互态' },
+  { name: 'event', type: 'FieldEvent', defaultValue: 'undefined', description: '视觉状态' },
   { name: 'placeholder', type: 'string', defaultValue: 'undefined', description: '占位文案' },
   { name: 'value', type: 'string', defaultValue: 'undefined', description: '受控值' },
   { name: 'defaultValue', type: 'string', defaultValue: 'undefined', description: '非受控初始值' },
@@ -770,9 +774,15 @@ function keyboardBodyDoc(): RnDocConfig {
       { name: 'submitLabel', type: 'string', defaultValue: "'继续'", description: '主按钮文案' },
       { name: 'onSubmit', type: '() => void', defaultValue: 'undefined', description: '主按钮点按' },
       { name: 'showDecimal', type: 'boolean', defaultValue: 'true', description: '数字键盘小数点' },
+      {
+        name: 'pressHapticEnabled',
+        type: 'boolean',
+        defaultValue: 'true',
+        description: '数字键点按轻度触觉（expo-haptics Light）',
+      },
       { name: 'disabled', type: 'boolean', defaultValue: 'false', description: '禁用键与按钮' },
     ],
-    propQueryKeys: ['type', 'submitLabel', 'showSubmit', 'showDecimal', 'disabled'],
+    propQueryKeys: ['type', 'submitLabel', 'showSubmit', 'showDecimal', 'pressHapticEnabled', 'disabled'],
     buildUsageSnippet: (state) =>
       buildRnSelfClosingSnippet('EgKeyBoard', state, {
         defaults: { ...keyboardCustomizeDefaults },
@@ -926,7 +936,14 @@ const textareaCustomizeDefaults = {
 } as const;
 
 const textareaCustomizeControls: DocCustomizeControl[] = [
-  ...fieldCustomizeControls,
+  {
+    kind: 'select',
+    key: 'size',
+    label: '尺寸',
+    options: [...CONTROL_SIZES],
+  },
+  { kind: 'text', key: 'placeholder', label: '占位符' },
+  { kind: 'boolean', key: 'disabled', label: '禁用' },
   { kind: 'boolean', key: 'showBackground', label: '背景' },
 ];
 
@@ -968,7 +985,7 @@ function textareaFieldDoc(componentTag: string, previewSlug: string): RnDocConfi
     customizeDefaults: { ...textareaCustomizeDefaults },
     customizeControls: textareaCustomizeControls,
     propRows: textareaPropRows,
-    propQueryKeys: ['size', 'event', 'placeholder', 'disabled', 'showBackground'],
+    propQueryKeys: ['size', 'placeholder', 'disabled', 'showBackground'],
     buildUsageSnippet: (state) =>
       buildRnSelfClosingSnippet(componentTag, state, {
         defaults: { ...textareaCustomizeDefaults },
@@ -1325,7 +1342,7 @@ function searchDoc(previewSlug: string): RnDocConfig {
     importCode: `import { ${componentTag} } from '@eds/mobile-components';`,
     customizeDefaults: { ...defaults },
     customizeControls: [
-      { kind: 'select', key: 'event', label: '交互', options: [...SEARCH_FIELD_EVENTS] },
+      { kind: 'select', key: 'event', label: '状态', options: [...SEARCH_FIELD_EVENTS] },
       { kind: 'text', key: 'placeholder', label: '占位符' },
       { kind: 'text', key: 'defaultValue', label: '内容' },
       { kind: 'boolean', key: 'disabled', label: '禁用' },
@@ -2272,12 +2289,12 @@ const inputPropRows: DocPropRow[] = [
     name: 'showPaste',
     type: 'boolean',
     defaultValue: 'false',
-    description: '显示粘贴（Body Small Strong · brand）· 默认读剪贴板写入',
+    description: '显示粘贴（Body Small Strong · text-base-primary）· 默认读剪贴板写入',
   },
   { name: 'pasteLabel', type: 'string', defaultValue: "'粘贴'", description: '粘贴按钮文案' },
   { name: 'showUnit', type: 'boolean', defaultValue: 'false', description: '显示单位后缀' },
   { name: 'unit', type: 'string', defaultValue: "'Unit'", description: '单位文案' },
-  { name: 'showMax', type: 'boolean', defaultValue: 'false', description: '显示 Max（Body Medium Strong · brand）' },
+  { name: 'showMax', type: 'boolean', defaultValue: 'false', description: '显示 Max（Body Medium Strong · text-base-primary）' },
   {
     name: 'inputControl',
     type: 'boolean | EgInputControlProps',
@@ -2318,26 +2335,13 @@ function inputCodeShowcaseDoc(): RnDocConfig {
     componentTag: 'EgInputCode',
     previewSlug: 'input-code',
     importCode: `import { EgInputCode } from '@eds/mobile-components';`,
-    customizeDefaults: { state: 'idle', showPaste: true, errorHaptic: true, value: '' },
-    customizeControls: [
-      {
-        kind: 'select',
-        key: 'state',
-        label: '状态',
-        options: [
-          { value: 'idle', label: '默认 / 输入' },
-          { value: 'verifying', label: '验证中' },
-          { value: 'success', label: '验证成功' },
-          { value: 'error', label: '验证失败' },
-        ],
-      },
-      { kind: 'boolean', key: 'showPaste', label: '粘贴按钮' },
-      { kind: 'boolean', key: 'errorHaptic', label: '失败震动' },
-    ],
+    customizeDefaults: { ...inputCodeCustomizeDefaults },
+    customizeControls: [...inputCodeCustomizeControls],
     propRows: [
       { name: 'state', type: "'idle' | 'verifying' | 'success' | 'error'", defaultValue: "'idle'", description: '格子的展示状态' },
       { name: 'length', type: 'number', defaultValue: '6', description: '验证码位数' },
       { name: 'showPaste', type: 'boolean', defaultValue: 'true', description: '底栏粘贴 · 可与倒计时组排' },
+      { name: 'pasteLabel', type: 'string', defaultValue: "'粘贴'", description: '底栏粘贴按钮文案' },
       {
         name: 'countdownRemainingSeconds',
         type: 'number | null',
@@ -2360,6 +2364,10 @@ function inputCodeShowcaseDoc(): RnDocConfig {
       const attrs = [`state="${String(state.state ?? 'idle')}"`];
       if (state.showPaste === false) attrs.push('showPaste={false}');
       if (state.errorHaptic === false) attrs.push('errorHaptic={false}');
+      const pasteLabel = state.pasteLabel;
+      if (pasteLabel != null && String(pasteLabel) !== inputCodeCustomizeDefaults.pasteLabel) {
+        attrs.push(`pasteLabel="${String(pasteLabel)}"`);
+      }
       return `<EgInputCode ${attrs.join(' ')} />`;
     },
   };
@@ -2417,9 +2425,9 @@ function egGlassShowcaseDoc(): RnDocConfig {
       {
         name: 'glassBoxRadius',
         type: "'radius-full' | 'radius-2xl' | 'radius-xl' | 'radius-lg' | 'radius-md'",
-        defaultValue: "'radius-full'",
+        defaultValue: "'radius-2xl'",
         description:
-          '仅 Showcase 定制 — 宿主圆角 token；映射 `EgGlass` `style.borderRadius`（默认 radius-full；Effect 真源 glass-box 仍为 radius-xl）',
+          '仅 Showcase 定制 — 宿主圆角 token；映射 `EgGlass` `style.borderRadius`（默认定制 radius-2xl；Effect 真源 glass-box 仍为 radius-xl）',
       },
       {
         name: 'nativeLiquidGlassStyle',
@@ -2478,7 +2486,7 @@ function egGlassShowcaseDoc(): RnDocConfig {
         defaults.glassBlur = 'shallow';
         defaults.pressLightTier = 'high';
         defaults.pressScaleTier = 'sm';
-        defaults.style = { borderRadius: glassBoxRadiusTokenPx('radius-full') };
+        defaults.style = { borderRadius: glassBoxRadiusTokenPx('radius-2xl') };
       }
       defaults.nativeLiquidGlassStyle = 'regular';
       return buildRnSelfClosingSnippet('EgGlass', props, { defaults });

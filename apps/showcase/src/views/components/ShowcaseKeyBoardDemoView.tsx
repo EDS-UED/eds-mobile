@@ -59,6 +59,7 @@ export function ShowcaseKeyBoardDemoView() {
             submitLabel={demo.submitLabel}
             showSubmit={demo.showSubmit}
             showDecimal={demo.showDecimal}
+            pressHapticEnabled={demo.pressHapticEnabled}
             disabled={demo.disabled}
             style={{ paddingBottom: keyboardBottom }}
             testID="keyboard-demo"

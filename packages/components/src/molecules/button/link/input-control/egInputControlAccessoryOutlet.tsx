@@ -1,10 +1,14 @@
 import {
   createContext,
+  memo,
+  useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from 'react';
 import { Keyboard, Platform, StyleSheet, View } from 'react-native';
@@ -21,11 +25,13 @@ type AccessoryEntry = {
 type AccessoryScreenStore = {
   entries: Map<string, AccessoryEntry>;
   listeners: Set<() => void>;
+  revision: number;
 };
 
 const EgInputControlAccessoryScreenContext = createContext<AccessoryScreenStore | null>(null);
 
 function emitAccessoryScreenChange(store: AccessoryScreenStore) {
+  store.revision += 1;
   store.listeners.forEach((listener) => {
     listener();
   });
@@ -38,59 +44,18 @@ function subscribeAccessoryScreen(store: AccessoryScreenStore, listener: () => v
   };
 }
 
-function registerAccessory(
-  store: AccessoryScreenStore,
-  id: string,
-  parked: boolean,
-  contentKey: string,
-  nodeRef: { current: ReactNode },
-): () => void {
-  const previous = store.entries.get(id);
-  store.entries.set(id, { id, parked, contentKey, nodeRef });
-  if (
-    previous == null ||
-    previous.parked !== parked ||
-    previous.contentKey !== contentKey ||
-    previous.nodeRef !== nodeRef
-  ) {
-    emitAccessoryScreenChange(store);
-  }
-  return () => {
-    const current = store.entries.get(id);
-    if (current?.nodeRef === nodeRef) {
-      store.entries.delete(id);
-      emitAccessoryScreenChange(store);
-    }
-  };
-}
-
-function updateAccessoryEntry(
-  store: AccessoryScreenStore,
-  id: string,
-  parked: boolean,
-  contentKey: string,
-  nodeRef: { current: ReactNode },
-) {
-  const current = store.entries.get(id);
-  if (current == null || current.nodeRef !== nodeRef) {
-    return;
-  }
-  if (current.parked === parked && current.contentKey === contentKey) {
-    return;
-  }
-  store.entries.set(id, { id, parked, contentKey, nodeRef });
-  emitAccessoryScreenChange(store);
-}
-
-function EgInputControlAccessoryScreenOutlet({ store }: { store: AccessoryScreenStore }) {
-  const [, setRevision] = useState(0);
+const EgInputControlAccessoryScreenOutlet = memo(function EgInputControlAccessoryScreenOutlet({
+  store,
+}: {
+  store: AccessoryScreenStore;
+}) {
+  const subscribe = useCallback(
+    (listener: () => void) => subscribeAccessoryScreen(store, listener),
+    [store],
+  );
+  const readRevision = useCallback(() => store.revision, [store]);
+  useSyncExternalStore(subscribe, readRevision, readRevision);
   const [hideParked, setHideParked] = useState(false);
-
-  useEffect(() => {
-    return subscribeAccessoryScreen(store, () => {
-      setRevision((value) => value + 1);
-    });
-  }, [store]);
 
   useEffect(() => {
     if (Platform.OS !== 'ios') {
@@ -129,7 +94,7 @@ function EgInputControlAccessoryScreenOutlet({ store }: { store: AccessoryScreen
       })}
     </View>
   );
-}
+});
 
 /**
  * 屏内出口：把 `InputAccessoryView` 挂到 ScrollView 外、仍留在当前原生屏。
@@ -138,15 +103,17 @@ function EgInputControlAccessoryScreenOutlet({ store }: { store: AccessoryScreen
 export function EgInputControlAccessoryScreenHost({ children }: { children?: ReactNode }) {
   const storeRef = useRef<AccessoryScreenStore | null>(null);
   if (storeRef.current == null) {
-    storeRef.current = { entries: new Map(), listeners: new Set() };
+    storeRef.current = { entries: new Map(), listeners: new Set(), revision: 0 };
   }
   const store = storeRef.current;
   const value = useMemo(() => store, [store]);
 
   return (
     <EgInputControlAccessoryScreenContext.Provider value={value}>
-      {children}
-      <EgInputControlAccessoryScreenOutlet store={store} />
+      <View collapsable={false} style={styles.host}>
+        {children}
+        <EgInputControlAccessoryScreenOutlet store={store} />
+      </View>
     </EgInputControlAccessoryScreenContext.Provider>
   );
 }
@@ -173,32 +140,76 @@ export function EgInputControlAccessoryMount({
   children,
 }: EgInputControlAccessoryMountProps) {
   const store = useContext(EgInputControlAccessoryScreenContext);
-  const accessory = (
-    <EgInputControlAccessory
-      nativeID={nativeID}
-      onHoldFocus={onHoldFocus}
-      onReleaseFocus={onReleaseFocus}
-    >
-      {children}
-    </EgInputControlAccessory>
-  );
-  const accessoryRef = useRef(accessory);
-  accessoryRef.current = accessory;
+  const accessoryKey = `${nativeID}\0${contentKey}`;
+  const accessoryRef = useRef<ReactNode>(null);
+  const accessoryKeyRef = useRef('');
+  /**
+   * 父级逐字重绘时不要换 `InputAccessoryView` 元素；出口一旦重绘就会把新树交给键盘附加条。
+   */
+  if (accessoryKeyRef.current !== accessoryKey || accessoryRef.current == null) {
+    accessoryKeyRef.current = accessoryKey;
+    accessoryRef.current = (
+      <EgInputControlAccessory
+        nativeID={nativeID}
+        onHoldFocus={onHoldFocus}
+        onReleaseFocus={onReleaseFocus}
+      >
+        {children}
+      </EgInputControlAccessory>
+    );
+  }
   const portaled = Platform.OS === 'ios' && store != null;
 
-  useEffect(() => {
-    if (!portaled || store == null) {
-      return;
+  /**
+   * 与 TextInput 同一 commit 写入屏出口。`useEffect` 会晚一帧，首次聚焦时
+   * iOS 按 `inputAccessoryViewID` 找不到 `InputAccessoryView`，控制器要失焦再点才出现。
+   */
+  if (portaled && store != null) {
+    const previous = store.entries.get(nativeID);
+    if (
+      previous == null ||
+      previous.nodeRef !== accessoryRef ||
+      previous.parked !== parked ||
+      previous.contentKey !== contentKey
+    ) {
+      store.entries.set(nativeID, {
+        id: nativeID,
+        parked,
+        contentKey,
+        nodeRef: accessoryRef,
+      });
     }
-    return registerAccessory(store, nativeID, parked, contentKey, accessoryRef);
-  }, [nativeID, portaled, store]);
+  }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!portaled || store == null) {
       return;
     }
-    updateAccessoryEntry(store, nativeID, parked, contentKey, accessoryRef);
+    /**
+     * Strict Mode 会先跑 cleanup 再 setup：cleanup 会删掉屏出口条目。
+     * setup 必须重新写入并通知出口，否则首焦时 `InputAccessoryView` 不在树上。
+     */
+    store.entries.set(nativeID, {
+      id: nativeID,
+      parked,
+      contentKey,
+      nodeRef: accessoryRef,
+    });
+    emitAccessoryScreenChange(store);
   }, [contentKey, nativeID, parked, portaled, store]);
+
+  useLayoutEffect(() => {
+    if (!portaled || store == null) {
+      return;
+    }
+    return () => {
+      const current = store.entries.get(nativeID);
+      if (current?.nodeRef === accessoryRef) {
+        store.entries.delete(nativeID);
+        emitAccessoryScreenChange(store);
+      }
+    };
+  }, [nativeID, portaled, store]);
 
   if (Platform.OS !== 'ios' || portaled) {
     return null;
@@ -210,12 +221,15 @@ export function EgInputControlAccessoryMount({
       pointerEvents={parked ? 'none' : 'box-none'}
       style={parked ? styles.accessoryParked : styles.accessoryAnchor}
     >
-      {accessory}
+      {accessoryRef.current}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  host: {
+    flex: 1,
+  },
   outlet: {
     ...StyleSheet.absoluteFill,
   },

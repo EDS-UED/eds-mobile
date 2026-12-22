@@ -1,13 +1,12 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { EgSymbol } from '../../atoms/_shared/symbol/EgSymbol.js';
+import { triggerGlassPressHaptic } from '../../atoms/glass/glassPressHaptic.js';
 import { EgButton } from '../../molecules/button/button/EgButton.js';
-import { EgEdsAnimaPress } from '../../shared/motion/EgEdsAnimaPress.js';
-import { EdsSansText } from '../../shared/EdsSansText.js';
 import { resolveColor } from '../../shared/resolveColor.js';
-import { presetHeadline } from '../../shared/typographyStyles.js';
+import { presetDisplay } from '../../shared/typographyStyles.js';
 import { getThemeColors } from '../../theme/index.js';
+import { EgKeyBoardDeleteKey, EgKeyBoardTextKey } from './egKeyBoardKeys.js';
 import type { EgKeyBoardProps } from './EgKeyBoard.types.js';
 import {
   EG_KEYBOARD_KEY_HEIGHT,
@@ -55,6 +54,7 @@ export function EgKeyBoard({
   submitDisabled = false,
   onSubmit,
   showDecimal = true,
+  pressHapticEnabled = true,
   disabled = false,
   testID = 'keyboard',
   style,
@@ -62,8 +62,18 @@ export function EgKeyBoard({
   const colors = getThemeColors(mode);
   const [innerValue, setInnerValue] = useState(defaultValue);
   const currentValue = value ?? innerValue;
-  const keyColor = resolveColor(colors, disabled ? 'status-disable-base' : 'text-base-primary');
-  const keyType = presetHeadline();
+  const valueRef = useRef(currentValue);
+  valueRef.current = currentValue;
+  const keyType = presetDisplay();
+
+  void type;
+
+  const fireKeyHaptic = useCallback(() => {
+    if (!pressHapticEnabled || disabled) {
+      return;
+    }
+    triggerGlassPressHaptic();
+  }, [disabled, pressHapticEnabled]);
 
   const commit = useCallback(
     (next: string) => {
@@ -76,28 +86,49 @@ export function EgKeyBoard({
   );
 
   const handleDigit = useCallback(
-    (digit: string) => {
+    (digit: string): boolean => {
       if (disabled) {
-        return;
+        return false;
       }
       commit(appendNumberKey(currentValue, digit, showDecimal));
+      return true;
     },
     [commit, currentValue, disabled, showDecimal],
   );
 
-  const handleDecimal = useCallback(() => {
+  const handleDecimal = useCallback((): boolean => {
     if (disabled || !showDecimal) {
-      return;
+      return false;
     }
-    commit(appendNumberKey(currentValue, '.', true));
+    const next = appendNumberKey(currentValue, '.', true);
+    if (next === currentValue) {
+      return false;
+    }
+    commit(next);
+    return true;
   }, [commit, currentValue, disabled, showDecimal]);
 
-  const handleDelete = useCallback(() => {
-    if (disabled || currentValue.length === 0) {
+  const handleDelete = useCallback((): boolean => {
+    if (disabled) {
+      return false;
+    }
+    const cur = valueRef.current;
+    if (cur.length === 0) {
+      return false;
+    }
+    const next = cur.slice(0, -1);
+    valueRef.current = next;
+    commit(next);
+    return true;
+  }, [commit, disabled]);
+
+  const handleSubmit = useCallback(() => {
+    if (disabled || submitDisabled) {
       return;
     }
-    commit(currentValue.slice(0, -1));
-  }, [commit, currentValue, disabled]);
+    fireKeyHaptic();
+    onSubmit?.();
+  }, [disabled, fireKeyHaptic, onSubmit, submitDisabled]);
 
   const rows = NUMBER_ROWS;
 
@@ -109,7 +140,7 @@ export function EgKeyBoard({
         {
           paddingHorizontal: EG_KEYBOARD_PAD_H,
           paddingBottom: EG_KEYBOARD_PAD_BOTTOM,
-          backgroundColor: resolveColor(colors, 'material-card-shallow'),
+          backgroundColor: resolveColor(colors, 'material-hide'),
         },
         style,
       ]}
@@ -129,62 +160,47 @@ export function EgKeyBoard({
               if (kind === 'decimal') {
                 return (
                   <View key="decimal" style={styles.keyCell}>
-                    <EgEdsAnimaPress
+                    <EgKeyBoardTextKey
+                      mode={mode}
                       disabled={disabled}
+                      label="."
+                      typography={keyType}
                       onPress={handleDecimal}
-                      pressScaleDirection="down"
-                      pressIntensity="sm"
-                      accessibilityRole="button"
+                      onTapSideEffects={fireKeyHaptic}
                       accessibilityLabel="小数点"
                       testID={`${testID}-decimal`}
-                      style={styles.key}
-                    >
-                      <EdsSansText weight="700" style={[keyType, { color: keyColor }]}>
-                        .
-                      </EdsSansText>
-                    </EgEdsAnimaPress>
+                      keyStyle={styles.key}
+                    />
                   </View>
                 );
               }
               if (kind === 'delete') {
                 return (
                   <View key="delete" style={styles.keyCell}>
-                    <EgEdsAnimaPress
+                    <EgKeyBoardDeleteKey
+                      mode={mode}
                       disabled={disabled}
                       onPress={handleDelete}
-                      pressScaleDirection="down"
-                      pressIntensity="sm"
-                      accessibilityRole="button"
-                      accessibilityLabel="删除"
+                      onTapSideEffects={fireKeyHaptic}
                       testID={`${testID}-delete`}
-                      style={styles.key}
-                    >
-                      <EgSymbol
-                        name="eds-arrow-left"
-                        size="md"
-                        mode={mode}
-                        strokeColorToken={disabled ? 'status-disable-base' : 'text-base-primary'}
-                      />
-                    </EgEdsAnimaPress>
+                      keyStyle={styles.key}
+                    />
                   </View>
                 );
               }
               return (
                 <View key={digit} style={styles.keyCell}>
-                  <EgEdsAnimaPress
+                  <EgKeyBoardTextKey
+                    mode={mode}
                     disabled={disabled}
+                    label={digit}
+                    typography={keyType}
                     onPress={() => handleDigit(digit)}
-                    pressScaleDirection="down"
-                    pressIntensity="sm"
-                    accessibilityRole="button"
+                    onTapSideEffects={fireKeyHaptic}
                     accessibilityLabel={digit}
                     testID={`${testID}-key-${digit}`}
-                    style={styles.key}
-                  >
-                    <EdsSansText weight="700" style={[keyType, { color: keyColor }]}>
-                      {digit}
-                    </EdsSansText>
-                  </EgEdsAnimaPress>
+                    keyStyle={styles.key}
+                  />
                 </View>
               );
             })}
@@ -198,7 +214,7 @@ export function EgKeyBoard({
           mode={mode}
           label={submitLabel}
           disabled={disabled || submitDisabled}
-          onPress={onSubmit}
+          onPress={handleSubmit}
           testID={`${testID}-submit`}
           style={styles.submit}
         />

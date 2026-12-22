@@ -100,25 +100,44 @@ export function EgInputControlHost({
     transform: [{ translateY: translateY.value }],
   }));
 
-  const controlBar = (
-    <EgInputControl
-      docked
-      mode={mode}
-      valueText={valueText}
-      showValueText={control.showValueText ?? false}
-      showNavigation={control.showNavigation ?? true}
-      previousDisabled={control.previousDisabled ?? true}
-      nextDisabled={control.nextDisabled ?? true}
-      doneDisabled={control.doneDisabled}
-      onPressPrevious={control.onPressPrevious}
-      onPressNext={control.onPressNext}
-      onPressDone={control.onPressDone ?? onDismiss}
-      trailing={control.trailing}
-      showTrailing={control.showTrailing}
-      testID={control.testID ?? 'input-control'}
-      style={styles.chromeReset}
-      previewBackdrop={control.previewBackdrop}
-    />
+  const controlBar = useMemo(
+    () => (
+      <EgInputControl
+        docked
+        mode={mode}
+        valueText={valueText}
+        showValueText={control.showValueText ?? false}
+        showNavigation={control.showNavigation ?? true}
+        previousDisabled={control.previousDisabled ?? true}
+        nextDisabled={control.nextDisabled ?? true}
+        doneDisabled={control.doneDisabled}
+        onPressPrevious={control.onPressPrevious}
+        onPressNext={control.onPressNext}
+        onPressDone={control.onPressDone ?? onDismiss}
+        trailing={control.trailing}
+        showTrailing={control.showTrailing}
+        testID={control.testID ?? 'input-control'}
+        style={styles.chromeReset}
+        previewBackdrop={control.previewBackdrop}
+      />
+    ),
+    [
+      control.doneDisabled,
+      control.nextDisabled,
+      control.onPressDone,
+      control.onPressNext,
+      control.onPressPrevious,
+      control.previewBackdrop,
+      control.previousDisabled,
+      control.showNavigation,
+      control.showTrailing,
+      control.showValueText,
+      control.testID,
+      control.trailing,
+      mode,
+      onDismiss,
+      valueText,
+    ],
   );
 
   /** iOS 须常驻挂载，`inputAccessoryViewID` 聚焦才能关联（勿等 `focused` 首帧再挂）。 */

@@ -39,8 +39,10 @@ export type EgEdsAnimaPressProps = {
    * @default false
    */
   pressDragStretch?: boolean;
-  /** 仅短按松手触发 `onPress` · 长按仍走 press 动效。 */
+  /** 仅短按松手触发 `onPress` · 长按不触发业务回调。 */
   pressOnQuickTapOnly?: boolean;
+  /** 仅短按松手触发缩放回弹 · 长按不放大；常配合 `pressOnQuickTapOnly`。 */
+  pressScaleOnQuickTapOnly?: boolean;
 };
 
 function resolveStaticStyle(
@@ -68,9 +70,15 @@ export function EgEdsAnimaPress({
   retainPressUntilTouchEnd = true,
   pressDragStretch = false,
   pressOnQuickTapOnly = false,
+  pressScaleOnQuickTapOnly = false,
 }: EgEdsAnimaPressProps) {
-  const { animatedStyle, onPressIn: scalePressIn, onPressOut: scalePressOut, pressing } =
-    useMotionPressScale({
+  const {
+    animatedStyle,
+    onPressIn: scalePressIn,
+    onPressOut: scalePressOut,
+    runQuickTapBounce,
+    pressing,
+  } = useMotionPressScale({
       pressRecipe,
       pressIntensity,
       pressScaleDirection,
@@ -99,22 +107,38 @@ export function EgEdsAnimaPress({
       dragPastTapSlopRef.current = false;
       touchActiveRef.current = true;
       pressStartedAtMsRef.current = Date.now();
-      scalePressIn();
+      if (!pressScaleOnQuickTapOnly) {
+        scalePressIn();
+      }
       onStretchBegin();
       onPressIn?.();
     },
-    [disabled, onPressIn, onStretchBegin, scalePressIn],
+    [disabled, onPressIn, onStretchBegin, pressScaleOnQuickTapOnly, scalePressIn],
+  );
+
+  const finalizePress = useCallback(
+    (quickTap: boolean) => {
+      if (!touchActiveRef.current) {
+        return;
+      }
+      touchActiveRef.current = false;
+      if (pressScaleOnQuickTapOnly) {
+        if (quickTap) {
+          runQuickTapBounce();
+        }
+      } else {
+        scalePressOut();
+      }
+      onStretchEnd();
+      onPressOut?.();
+    },
+    [onPressOut, onStretchEnd, pressScaleOnQuickTapOnly, runQuickTapBounce, scalePressOut],
   );
 
   const endPress = useCallback(() => {
-    if (!touchActiveRef.current) {
-      return;
-    }
-    touchActiveRef.current = false;
-    scalePressOut();
-    onStretchEnd();
-    onPressOut?.();
-  }, [onPressOut, onStretchEnd, scalePressOut]);
+    const quickTap = shouldFirePressOnQuickTap(pressStartedAtMsRef.current);
+    finalizePress(quickTap);
+  }, [finalizePress]);
 
   const handlePressOutLegacy = useCallback(() => {
     endPress();
@@ -138,9 +162,10 @@ export function EgEdsAnimaPress({
   }, [disabled, onPress, pressDragStretch, pressOnQuickTapOnly]);
 
   const handleResponderRelease = useCallback(() => {
-    endPress();
+    const quickTap = shouldFirePressOnQuickTap(pressStartedAtMsRef.current);
+    finalizePress(quickTap);
     firePressIfAllowed();
-  }, [endPress, firePressIfAllowed]);
+  }, [finalizePress, firePressIfAllowed]);
 
   const handleResponderGrant = useCallback(
     (event: { nativeEvent: { pageX: number; pageY: number } }) => {
@@ -203,7 +228,10 @@ export function EgEdsAnimaPress({
         onResponderGrant={handleResponderGrant}
         onResponderMove={handleResponderMove}
         onResponderRelease={handleResponderRelease}
-        onResponderTerminate={endPress}
+        onResponderTerminate={() => {
+          const quickTap = shouldFirePressOnQuickTap(pressStartedAtMsRef.current);
+          finalizePress(quickTap);
+        }}
       >
         {shell}
       </Animated.View>

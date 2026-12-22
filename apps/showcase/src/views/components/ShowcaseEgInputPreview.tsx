@@ -18,9 +18,10 @@ export function ShowcaseEgInputPreview(props: Record<string, unknown>) {
     props.size === 'lg' || props.size === 'md' || props.size === 'sm' || props.size === 'xs'
       ? props.size
       : 'xl';
-  const event = resolveFieldEvent(props.event);
+  const rawEvent = resolveFieldEvent(props.event);
   const placeholder = typeof props.placeholder === 'string' ? props.placeholder : 'Input';
-  const disabled = props.disabled === true;
+  const disabled = props.disabled === true || rawEvent === 'disable';
+  const event = rawEvent === 'disable' ? 'default' : rawEvent;
   const showPaste = props.showPaste === true;
   const showUnit = props.showUnit === true;
   const showMax = props.showMax === true;

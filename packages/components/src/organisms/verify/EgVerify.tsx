@@ -328,32 +328,50 @@ export function EgVerify({
     onRetry?.();
   }, [clearCodeValue, onRetry, showCode]);
 
-  const handleChangeText = (text: string) => {
-    const next = showCode ? text.replace(/\D/g, '').slice(0, codeLength) : text;
-    setLocalError(null);
-    if (value === undefined) {
-      setInnerValue(next);
-    }
-    onChangeText?.(next);
-    if (codeField && next.length === codeLength && !inputLocked && !confirmBusy) {
-      submitValue(next);
-    }
-  };
+  const submitValue = useCallback(
+    (text: string) => {
+      if (confirmBusy || state === 'success') return;
+      if (text.trim().length === 0) {
+        setToastVariant('standard');
+        setToastLabel(`${resolvedTitle}不能为空`);
+        return;
+      }
+      if (egVerifyContainsEmoji(text)) {
+        setLocalError(EG_VERIFY_FORMAT_ERROR_TEXT);
+        return;
+      }
+      setLocalError(null);
+      onConfirm?.(text);
+    },
+    [confirmBusy, onConfirm, resolvedTitle, state],
+  );
 
-  const submitValue = (text: string) => {
-    if (confirmBusy || state === 'success') return;
-    if (text.trim().length === 0) {
-      setToastVariant('standard');
-      setToastLabel(`${resolvedTitle}不能为空`);
-      return;
-    }
-    if (egVerifyContainsEmoji(text)) {
-      setLocalError(EG_VERIFY_FORMAT_ERROR_TEXT);
-      return;
-    }
-    setLocalError(null);
-    onConfirm?.(text);
-  };
+  const handleChangeText = useCallback(
+    (text: string) => {
+      const next = showCode ? text.replace(/\D/g, '').slice(0, codeLength) : text;
+      setLocalError(null);
+      if (value === undefined) {
+        setInnerValue(next);
+      }
+      onChangeText?.(next);
+      if (codeField && next.length === codeLength && !inputLocked && !confirmBusy) {
+        submitValue(next);
+      }
+    },
+    [
+      codeField,
+      codeLength,
+      confirmBusy,
+      inputLocked,
+      onChangeText,
+      showCode,
+      submitValue,
+      value,
+    ],
+  );
+
+  const fieldValueProps =
+    value !== undefined ? ({ value: resolvedValue } as const) : ({ defaultValue } as const);
 
   const pageFooterPaddingBottom = Math.max(safeBottom, pageFooterBottomMin);
   const footerPaddingBottom = pageLayout
@@ -456,7 +474,7 @@ export function EgVerify({
               size="xl"
               mode={mode}
               placeholder={placeholder}
-              value={resolvedValue}
+              {...fieldValueProps}
               onChangeText={handleChangeText}
               disabled={inputLocked}
               showClear={!inputLocked}
@@ -518,7 +536,7 @@ export function EgVerify({
             size="xl"
             mode={mode}
             placeholder={placeholder}
-            value={resolvedValue}
+            {...fieldValueProps}
             onChangeText={handleChangeText}
             disabled={inputLocked}
             secureTextEntry

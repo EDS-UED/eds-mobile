@@ -20,6 +20,8 @@ export type EgKeyBoardProps = {
   onSubmit?: () => void;
   /** 数字键盘小数点。 @default true */
   showDecimal?: boolean;
+  /** 数字键点按轻度触觉 · `expo-haptics` Light。 @default true */
+  pressHapticEnabled?: boolean;
   disabled?: boolean;
   testID?: string;
   style?: ViewStyle;

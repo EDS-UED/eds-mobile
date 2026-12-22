@@ -8,6 +8,7 @@ export type KeyBoardDemoParams = {
   submitLabel: string;
   showSubmit: boolean;
   showDecimal: boolean;
+  pressHapticEnabled: boolean;
   disabled: boolean;
 };
 
@@ -31,6 +32,7 @@ export function buildKeyBoardDemoParams(state: Record<string, unknown>): Record<
     submitLabel,
     showSubmit: merged.showSubmit === false ? '0' : '1',
     showDecimal: merged.showDecimal === false ? '0' : '1',
+    pressHapticEnabled: merged.pressHapticEnabled === false ? '0' : '1',
     disabled: flag(merged.disabled) ? '1' : '0',
   };
 }
@@ -48,6 +50,7 @@ export function parseKeyBoardDemoParams(
         : String(keyboardCustomizeDefaults.submitLabel),
     showSubmit: readParam(params.showSubmit) !== '0',
     showDecimal: readParam(params.showDecimal) !== '0',
+    pressHapticEnabled: readParam(params.pressHapticEnabled) !== '0',
     disabled: flag(readParam(params.disabled)),
   };
 }

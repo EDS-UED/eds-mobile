@@ -7,6 +7,7 @@ const DEMO_CODE_VALUE = '889527';
 export const inputCodeCustomizeDefaults = {
   state: 'idle' as InputCodePreviewState,
   showPaste: true,
+  pasteLabel: '粘贴',
   errorHaptic: true,
   value: '',
 };
@@ -26,7 +27,7 @@ export const inputCodeCustomizeControls = [
   {
     kind: 'boolean' as const,
     key: 'showPaste',
-    label: '粘贴按钮',
+    label: '粘贴',
   },
   {
     kind: 'boolean' as const,
@@ -42,16 +43,21 @@ export function applyInputCodePreviewProps(
   if (entry.slug !== 'input-code') {
     return merged;
   }
+  const pasteLabel =
+    merged.pasteLabel == null || String(merged.pasteLabel).trim() === ''
+      ? inputCodeCustomizeDefaults.pasteLabel
+      : String(merged.pasteLabel);
+  const withPasteLabel: CatalogPreviewProps = { ...merged, pasteLabel };
   const state = (merged.state ?? inputCodeCustomizeDefaults.state) as InputCodePreviewState;
   if (state === 'verifying' || state === 'success') {
     const raw = merged.value;
     const text = raw == null ? '' : String(raw);
     if (text.replace(/\D/g, '').length < 6) {
-      return { ...merged, value: DEMO_CODE_VALUE };
+      return { ...withPasteLabel, value: DEMO_CODE_VALUE };
     }
   }
   if (state === 'error') {
-    return { ...merged, value: '' };
+    return { ...withPasteLabel, value: '' };
   }
-  return merged;
+  return withPasteLabel;
 }

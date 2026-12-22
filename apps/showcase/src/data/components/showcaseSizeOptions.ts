@@ -1,7 +1,7 @@
 import mobileTheme from '@eds/mobile-tokens/theme';
 
 /**
- * Showcase 尺寸档标签：`md 48`。
+ * Showcase 尺寸档标签：MD（48）。
  * 数值来自 token（间距 / scale / 字号），同一档名在不同组件上不是同一个数。
  */
 
@@ -25,7 +25,7 @@ function scalePx(token: string): number {
 }
 
 function labeled<T extends string>(value: T, amount: number): { value: T; label: string } {
-  return { value, label: `${value} ${amount}` };
+  return { value, label: `${value.toUpperCase()}（${amount}）` };
 }
 
 const CONTROL = ['xl', 'lg', 'md', 'sm', 'xs'] as const;
@@ -145,9 +145,9 @@ export const SHOWCASE_PAGE_PADDING_PRESET_SIZE_OPTIONS = (
 ).map(([value, token]) => labeled(value, spacingPx(token)));
 
 export const SHOWCASE_SHEETS_DETENT_SIZE_OPTIONS = [
-  { value: 'small', label: 'sm 28%' },
-  { value: 'medium', label: 'md 50%' },
-  { value: 'large', label: `lg ${spacingPx('spacing-0')}` },
+  { value: 'small', label: 'SM（28%）' },
+  { value: 'medium', label: 'MD（50%）' },
+  { value: 'large', label: `LG（${spacingPx('spacing-0')}）` },
 ] as const;
 
 export const SHOWCASE_MOTION_PRESS_INTENSITY_OPTIONS = (['xs', 'sm', 'md', 'lg'] as const).map(

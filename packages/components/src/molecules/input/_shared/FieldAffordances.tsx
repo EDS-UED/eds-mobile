@@ -53,7 +53,7 @@ export function FieldInlineClear({
 
 export function FieldPasteAction({
   mode = 'light',
-  label = 'Paste',
+  label = '粘贴',
   onPress,
 }: {
   mode?: ThemeMode;
@@ -63,7 +63,9 @@ export function FieldPasteAction({
   const colors = getThemeColors(mode);
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={styles.actionHit}>
-      <Text style={[presetBodySmallStrong(), { color: resolveColor(colors, 'text-brand') }]}>{label}</Text>
+      <Text style={[presetBodySmallStrong(), { color: resolveColor(colors, 'text-base-primary') }]}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -80,7 +82,9 @@ export function FieldMaxAction({
   const colors = getThemeColors(mode);
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={styles.actionHit}>
-      <Text style={[presetBodyMediumStrong(), { color: resolveColor(colors, 'text-brand') }]}>{label}</Text>
+      <Text style={[presetBodyMediumStrong(), { color: resolveColor(colors, 'text-base-primary') }]}>
+        {label}
+      </Text>
     </Pressable>
   );
 }

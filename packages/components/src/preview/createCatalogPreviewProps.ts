@@ -110,7 +110,7 @@ export function createCatalogPreviewProps(
     case 'input-quick-input':
       return { ...base, placeholder: 'Quick input' };
     case 'input-code':
-      return { ...base, state: 'idle', showPaste: true, autoFocus: true };
+      return { ...base, state: 'idle', showPaste: true, pasteLabel: '粘贴', autoFocus: true };
     case 'input-pointer':
       return base;
     case 'input-combo-input-group':

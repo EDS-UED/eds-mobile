@@ -26,13 +26,16 @@ export function colorizeTokenIconMarkup(
     strokeColor: string;
     fillColor: string;
     displayPx: number;
+    /** 屏上描边 px · 优先于 `strokeScaleToken`。 */
+    strokeWidthPx?: number;
     /** 屏上描边 px token · 默认 `stroke-xl`（2px）。 */
     strokeScaleToken?: IconStrokeScaleToken;
   },
 ): string {
-  const scale =
-    (mobileTheme.spacing[options.strokeScaleToken ?? 'stroke-xl'] as number) ?? 2;
-  const strokeWidth = scale * (ICON_VIEWBOX_SIZE / options.displayPx);
+  const screenStrokePx =
+    options.strokeWidthPx ??
+    ((mobileTheme.spacing[options.strokeScaleToken ?? 'stroke-xl'] as number) ?? 2);
+  const strokeWidth = screenStrokePx * (ICON_VIEWBOX_SIZE / options.displayPx);
   const shapeRe = new RegExp(`<${SHAPE_TAG}\\b([^>]*?)(\\/?)>`, 'gi');
 
   const svg = asset.markup.replace(shapeRe, (match, tag: string, attrs: string, selfClose: string) => {

@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from 'react';
+import { useLayoutEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { Platform, StyleSheet, View, type ViewProps } from 'react-native';
 
 import {
@@ -41,6 +41,28 @@ export function EgInputControlAccessory({
   onHoldFocus,
   onReleaseFocus,
 }: EgInputControlAccessoryProps) {
+  /**
+   * Fabric `InputAccessoryView` 只在 `didMoveToWindow` 绑一次。
+   * iOS 26 ScreenStack 里 TextInput 可能晚一拍进窗，首绑失败后不会重试。
+   */
+  const [bindEpoch, setBindEpoch] = useState(0);
+  useLayoutEffect(() => {
+    if (Platform.OS !== 'ios') {
+      return;
+    }
+    setBindEpoch(0);
+    const frame = requestAnimationFrame(() => {
+      setBindEpoch(1);
+    });
+    const timer = setTimeout(() => {
+      setBindEpoch(2);
+    }, 80);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
+  }, [nativeID]);
+
   const holdTouchProps = {
     onTouchStart: () => {
       onHoldFocus?.();
@@ -65,7 +87,7 @@ export function EgInputControlAccessory({
 
   if (Platform.OS === 'ios') {
     return (
-      <InputAccessoryHost nativeID={nativeID} pointerEvents={pointerEvents}>
+      <InputAccessoryHost key={bindEpoch} nativeID={nativeID} pointerEvents={pointerEvents}>
         {chrome}
       </InputAccessoryHost>
     );

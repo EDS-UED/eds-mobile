@@ -13,9 +13,9 @@ export const ITEM_DEMO_ICONS = [
 ] as const;
 
 export const ITEM_PAD_SIZES = [
-  { value: 'sm', label: `sm ${mobileTheme.spacing['spacing-2']}` },
-  { value: 'md', label: `md ${mobileTheme.spacing['spacing-3']}` },
-  { value: 'lg', label: `lg ${mobileTheme.spacing['spacing-4']}` },
+  { value: 'sm', label: `SM（${mobileTheme.spacing['spacing-2']}）` },
+  { value: 'md', label: `MD（${mobileTheme.spacing['spacing-3']}）` },
+  { value: 'lg', label: `LG（${mobileTheme.spacing['spacing-4']}）` },
 ] as const;
 
 export const ITEM_PRESS_INTENSITIES = SHOWCASE_MOTION_PRESS_INTENSITY_OPTIONS.filter(

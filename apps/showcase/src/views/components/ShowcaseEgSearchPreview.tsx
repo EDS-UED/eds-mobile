@@ -40,10 +40,11 @@ const SEARCH_EVENT_HINT: Record<SearchPreviewEvent, string> = {
 export function ShowcaseEgSearchPreview(props: Record<string, unknown>) {
   const mode: ThemeMode = props.mode === 'dark' ? 'dark' : 'light';
   const colors = useShowcaseColors();
-  const event = resolveSearchPreviewEvent(props.event);
+  const rawEvent = resolveSearchPreviewEvent(props.event);
   const placeholder = typeof props.placeholder === 'string' ? props.placeholder : 'Search';
   const defaultValue = typeof props.defaultValue === 'string' ? props.defaultValue : '';
-  const disabled = props.disabled === true;
+  const disabled = props.disabled === true || rawEvent === 'disable';
+  const event = rawEvent === 'disable' ? 'default' : rawEvent;
   const testID = typeof props.testID === 'string' ? props.testID : undefined;
 
   const demoHint = useMemo(() => {

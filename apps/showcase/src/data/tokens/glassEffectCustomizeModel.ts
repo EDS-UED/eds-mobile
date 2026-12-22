@@ -14,6 +14,7 @@ import type {
 } from '@eds/mobile-components';
 
 import type { DocCustomizeControl } from '@/data/components';
+import { edsRadius } from '@/views/shared/resolveEdsTheme';
 
 /** Effect Glass Box — BlurGlass 预览（`EgGlass`）。 */
 export const GLASS_BLUR_BOX_OPTIONS: { value: GlassBoxClassName; label: string }[] = [
@@ -50,16 +51,27 @@ export const GLASS_PRESS_SCALE_TIER_OPTIONS: { value: EgGlassPressScaleTier; lab
   { value: 'lg', label: 'lg' },
 ];
 
-/** Glass Box 宿主圆角 · `EgGlass` `style.borderRadius`（默认胶囊 `radius-full`）。 */
-export const GLASS_BOX_RADIUS_TOKEN_OPTIONS = [
-  { value: 'radius-full', label: 'radius-full' },
-  { value: 'radius-2xl', label: 'radius-2xl' },
-  { value: 'radius-xl', label: 'radius-xl' },
-  { value: 'radius-lg', label: 'radius-lg' },
-  { value: 'radius-md', label: 'radius-md' },
+const GLASS_BOX_RADIUS_TOKENS = [
+  'radius-full',
+  'radius-2xl',
+  'radius-xl',
+  'radius-lg',
+  'radius-md',
 ] as const;
 
-export type GlassBoxRadiusToken = (typeof GLASS_BOX_RADIUS_TOKEN_OPTIONS)[number]['value'];
+function glassBoxRadiusOptionLabel(token: (typeof GLASS_BOX_RADIUS_TOKENS)[number]): string {
+  if (token === 'radius-full') return '全圆角（Full）';
+  const slug = token.replace(/^radius-/, '').toUpperCase();
+  return `${slug}（${edsRadius(token)}）`;
+}
+
+/** Glass Box 宿主圆角 · `EgGlass` `style.borderRadius`（默认定制 `radius-2xl`）。 */
+export const GLASS_BOX_RADIUS_TOKEN_OPTIONS = GLASS_BOX_RADIUS_TOKENS.map((value) => ({
+  value,
+  label: glassBoxRadiusOptionLabel(value),
+}));
+
+export type GlassBoxRadiusToken = (typeof GLASS_BOX_RADIUS_TOKENS)[number];
 
 export type NativeLiquidGlassStyle = 'clear' | 'regular';
 
@@ -93,7 +105,7 @@ export function defaultBlurGlassCustomizeState(
     glassShadow: 'deep',
     pressLightTier: 'high',
     pressScaleTier: 'sm',
-    glassBoxRadius: 'radius-full',
+    glassBoxRadius: 'radius-2xl',
     nativeLiquidGlassStyle: 'regular',
   };
 }
@@ -304,5 +316,5 @@ export function readGlassBoxRadiusToken(state: Record<string, unknown>): GlassBo
   if (GLASS_BOX_RADIUS_TOKEN_OPTIONS.some((option) => option.value === value)) {
     return value as GlassBoxRadiusToken;
   }
-  return 'radius-full';
+  return 'radius-2xl';
 }

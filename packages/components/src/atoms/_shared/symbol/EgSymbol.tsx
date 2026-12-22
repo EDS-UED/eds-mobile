@@ -30,6 +30,8 @@ export type EgSymbolProps = EgCommonProps & {
   fillTone?: IconFillTone;
   /** Semantic color token for stroke icons — default `text-base-primary`. */
   strokeColorToken?: string;
+  /** 屏上描边 px · 优先于 `strokeScaleToken`。 */
+  strokeWidthPx?: number;
   /** 描边粗细 token · 默认 `stroke-xl`（2px）。 */
   strokeScaleToken?: IconStrokeScaleToken;
 };
@@ -47,6 +49,7 @@ export function EgSymbol({
   displayPx,
   fillTone,
   strokeColorToken = 'text-base-primary',
+  strokeWidthPx,
   strokeScaleToken,
   mode = 'light',
   testID,
@@ -81,6 +84,7 @@ export function EgSymbol({
                 strokeColor,
                 fillColor,
                 displayPx: px,
+                strokeWidthPx,
                 strokeScaleToken,
               })
             : sizeIconMarkup(iconAsset.markup, px);
@@ -103,7 +107,7 @@ export function EgSymbol({
     return () => {
       cancelled = true;
     };
-  }, [name, px, fillTone, strokeColorToken, strokeScaleToken, mode]);
+  }, [name, px, fillTone, strokeColorToken, strokeWidthPx, strokeScaleToken, mode]);
 
   return (
     <View

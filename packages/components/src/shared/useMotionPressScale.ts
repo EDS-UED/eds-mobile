@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
 import {
   glassPressScaleInSpringConfig,
   pressScaleOutSpringConfig,
@@ -62,5 +62,17 @@ export function useMotionPressScale(options: UseMotionPressScaleOptions = {}) {
     }
   }, [enabled, scale]);
 
-  return { animatedStyle, onPressIn, onPressOut, pressing, activeScale };
+  /** 短按松手时一次性放大回弹（长按不触发 `onPressIn` scale）。 */
+  const runQuickTapBounce = useCallback(() => {
+    setPressing(true);
+    if (enabled) {
+      scale.value = withSequence(
+        withSpring(activeScale, pressInSpring),
+        withSpring(1, pressScaleOutSpringConfig),
+      );
+    }
+    setTimeout(() => setPressing(false), 280);
+  }, [activeScale, enabled, pressInSpring, scale]);
+
+  return { animatedStyle, onPressIn, onPressOut, runQuickTapBounce, pressing, activeScale };
 }

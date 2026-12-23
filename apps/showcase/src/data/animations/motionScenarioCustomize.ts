@@ -27,6 +27,8 @@ export type MotionScenarioCustomizeState = {
   pageHorizontalReverse: boolean;
   pageVertical: boolean;
   pageDragDismiss: boolean;
+  /** motion-page-pop · 与 `page` 的 `pageDragDismiss` 独立。 */
+  pagePopDragDismiss: boolean;
   /** motion-page 推入页内容波浪 · 默认关。 */
   pageContentWave: boolean;
   offsetHorizontal: boolean;
@@ -57,6 +59,7 @@ export function defaultMotionScenarioCustomizeState(): MotionScenarioCustomizeSt
     pageHorizontalReverse: false,
     pageVertical: false,
     pageDragDismiss: true,
+    pagePopDragDismiss: false,
     pageContentWave: false,
     offsetHorizontal: true,
     offsetVertical: false,
@@ -196,7 +199,7 @@ export function motionScenarioCustomizeControls(scenario: MotionScenarioId): Doc
   }
 
   if (scenario === 'page-pop') {
-    return [{ kind: 'boolean', key: 'pageDragDismiss', label: '拖拽关闭', row: 0 }];
+    return [{ kind: 'boolean', key: 'pagePopDragDismiss', label: '拖拽关闭', row: 0 }];
   }
 
   if (scenario === 'amount-input') {

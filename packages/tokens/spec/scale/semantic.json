@@ -81,10 +81,11 @@
     {
       "comment": "图标（Symbol）",
       "tokens": [
-        { "name": "symbol-xs", "value": "var(--scale-4)", "comment": "16px" },
-        { "name": "symbol-sm", "value": "var(--scale-5)", "comment": "20px" },
-        { "name": "symbol-md", "value": "var(--scale-5-5)", "comment": "22px" },
-        { "name": "symbol-lg", "value": "var(--scale-6)", "comment": "24px" }
+        { "name": "symbol-xs", "value": "var(--scale-3)", "comment": "12px" },
+        { "name": "symbol-sm", "value": "var(--scale-4)", "comment": "16px" },
+        { "name": "symbol-md", "value": "var(--scale-5)", "comment": "20px" },
+        { "name": "symbol-lg", "value": "var(--scale-5-5)", "comment": "22px" },
+        { "name": "symbol-xl", "value": "var(--scale-6)", "comment": "24px" }
       ]
     },
     {

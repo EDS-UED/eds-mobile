@@ -7,7 +7,7 @@ import edsIndexFill from './eds-index-fill.png';
 import edsWallet from './eds-wallet.png';
 import edsWalletFill from './eds-wallet-fill.png';
 
-/** `generate-native-tab-icons.mjs` · symbol-md（22pt）→ template PNG @1x/@2x/@3x */
+/** `generate-native-tab-icons.mjs` · symbol-lg（22pt）→ template PNG @1x/@2x/@3x */
 export const NATIVE_TAB_ICONS = {
   'eds-index': { default: edsIndex, selected: edsIndexFill },
   'eds-wallet': { default: edsWallet, selected: edsWalletFill },

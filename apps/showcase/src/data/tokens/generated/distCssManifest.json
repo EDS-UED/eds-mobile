@@ -80,10 +80,11 @@
       "capsule-md": "var(--scale-12)",
       "capsule-lg": "var(--scale-13)",
       "capsule-xl": "var(--scale-14)",
-      "symbol-xs": "var(--scale-4)",
-      "symbol-sm": "var(--scale-5)",
-      "symbol-md": "var(--scale-5-5)",
-      "symbol-lg": "var(--scale-6)",
+      "symbol-xs": "var(--scale-3)",
+      "symbol-sm": "var(--scale-4)",
+      "symbol-md": "var(--scale-5)",
+      "symbol-lg": "var(--scale-5-5)",
+      "symbol-xl": "var(--scale-6)",
       "avatar-xs": "var(--scale-4)",
       "avatar-sm": "var(--scale-6)",
       "avatar-md": "var(--scale-8)",
@@ -993,246 +994,252 @@
         "file": "semantic.css",
         "startLine": 68,
         "endLine": 68,
-        "snippet": "  --symbol-xs: var(--scale-4);    /* 16px */"
+        "snippet": "  --symbol-xs: var(--scale-3);    /* 12px */"
       },
       "symbol-sm": {
         "file": "semantic.css",
         "startLine": 69,
         "endLine": 69,
-        "snippet": "  --symbol-sm: var(--scale-5);    /* 20px */"
+        "snippet": "  --symbol-sm: var(--scale-4);    /* 16px */"
       },
       "symbol-md": {
         "file": "semantic.css",
         "startLine": 70,
         "endLine": 70,
-        "snippet": "  --symbol-md: var(--scale-5-5);  /* 22px */"
+        "snippet": "  --symbol-md: var(--scale-5);    /* 20px */"
       },
       "symbol-lg": {
         "file": "semantic.css",
         "startLine": 71,
         "endLine": 71,
-        "snippet": "  --symbol-lg: var(--scale-6);    /* 24px */"
+        "snippet": "  --symbol-lg: var(--scale-5-5);  /* 22px */"
+      },
+      "symbol-xl": {
+        "file": "semantic.css",
+        "startLine": 72,
+        "endLine": 72,
+        "snippet": "  --symbol-xl: var(--scale-6);    /* 24px */"
       },
       "avatar-xs": {
         "file": "semantic.css",
-        "startLine": 74,
-        "endLine": 74,
+        "startLine": 75,
+        "endLine": 75,
         "snippet": "  --avatar-xs: var(--scale-4);    /* 16px */"
       },
       "avatar-sm": {
         "file": "semantic.css",
-        "startLine": 75,
-        "endLine": 75,
+        "startLine": 76,
+        "endLine": 76,
         "snippet": "  --avatar-sm: var(--scale-6);    /* 24px */"
       },
       "avatar-md": {
         "file": "semantic.css",
-        "startLine": 76,
-        "endLine": 76,
+        "startLine": 77,
+        "endLine": 77,
         "snippet": "  --avatar-md: var(--scale-8);    /* 32px */"
       },
       "avatar-lg": {
         "file": "semantic.css",
-        "startLine": 77,
-        "endLine": 77,
+        "startLine": 78,
+        "endLine": 78,
         "snippet": "  --avatar-lg: var(--scale-9);    /* 36px */"
       },
       "avatar-xl": {
         "file": "semantic.css",
-        "startLine": 78,
-        "endLine": 78,
+        "startLine": 79,
+        "endLine": 79,
         "snippet": "  --avatar-xl: var(--scale-10);   /* 40px */"
       },
       "avatar-2xl": {
         "file": "semantic.css",
-        "startLine": 79,
-        "endLine": 79,
+        "startLine": 80,
+        "endLine": 80,
         "snippet": "  --avatar-2xl: var(--scale-11);  /* 44px */"
       },
       "avatar-3xl": {
         "file": "semantic.css",
-        "startLine": 80,
-        "endLine": 80,
+        "startLine": 81,
+        "endLine": 81,
         "snippet": "  --avatar-3xl: var(--scale-12);  /* 48px */"
       },
       "avatar-4xl": {
         "file": "semantic.css",
-        "startLine": 81,
-        "endLine": 81,
+        "startLine": 82,
+        "endLine": 82,
         "snippet": "  --avatar-4xl: var(--scale-13);  /* 52px */"
       },
       "avatar-5xl": {
         "file": "semantic.css",
-        "startLine": 82,
-        "endLine": 82,
+        "startLine": 83,
+        "endLine": 83,
         "snippet": "  --avatar-5xl: var(--scale-14);  /* 56px */"
       },
       "button-xs": {
         "file": "semantic.css",
-        "startLine": 85,
-        "endLine": 85,
+        "startLine": 86,
+        "endLine": 86,
         "snippet": "  --button-xs: var(--scale-8);    /* 32px */"
       },
       "button-sm": {
         "file": "semantic.css",
-        "startLine": 86,
-        "endLine": 86,
+        "startLine": 87,
+        "endLine": 87,
         "snippet": "  --button-sm: var(--scale-10);   /* 40px */"
       },
       "button-md": {
         "file": "semantic.css",
-        "startLine": 87,
-        "endLine": 87,
+        "startLine": 88,
+        "endLine": 88,
         "snippet": "  --button-md: var(--scale-12);   /* 48px */"
       },
       "button-lg": {
         "file": "semantic.css",
-        "startLine": 88,
-        "endLine": 88,
+        "startLine": 89,
+        "endLine": 89,
         "snippet": "  --button-lg: var(--scale-14);   /* 56px */"
       },
       "button-xl": {
         "file": "semantic.css",
-        "startLine": 89,
-        "endLine": 89,
+        "startLine": 90,
+        "endLine": 90,
         "snippet": "  --button-xl: var(--scale-15);   /* 60px */"
       },
       "input-xs": {
         "file": "semantic.css",
-        "startLine": 92,
-        "endLine": 92,
+        "startLine": 93,
+        "endLine": 93,
         "snippet": "  --input-xs: var(--scale-8);     /* 32px */"
       },
       "input-sm": {
         "file": "semantic.css",
-        "startLine": 93,
-        "endLine": 93,
+        "startLine": 94,
+        "endLine": 94,
         "snippet": "  --input-sm: var(--scale-10);    /* 40px */"
       },
       "input-md": {
         "file": "semantic.css",
-        "startLine": 94,
-        "endLine": 94,
+        "startLine": 95,
+        "endLine": 95,
         "snippet": "  --input-md: var(--scale-12);    /* 48px */"
       },
       "input-lg": {
         "file": "semantic.css",
-        "startLine": 95,
-        "endLine": 95,
+        "startLine": 96,
+        "endLine": 96,
         "snippet": "  --input-lg: var(--scale-13);    /* 52px */"
       },
       "input-xl": {
         "file": "semantic.css",
-        "startLine": 96,
-        "endLine": 96,
+        "startLine": 97,
+        "endLine": 97,
         "snippet": "  --input-xl: var(--scale-14);    /* 56px */"
       },
       "dropdown-xs": {
         "file": "semantic.css",
-        "startLine": 97,
-        "endLine": 97,
+        "startLine": 98,
+        "endLine": 98,
         "snippet": "  --dropdown-xs: var(--scale-8);  /* 32px */"
       },
       "dropdown-sm": {
         "file": "semantic.css",
-        "startLine": 98,
-        "endLine": 98,
+        "startLine": 99,
+        "endLine": 99,
         "snippet": "  --dropdown-sm: var(--scale-10); /* 40px */"
       },
       "dropdown-md": {
         "file": "semantic.css",
-        "startLine": 99,
-        "endLine": 99,
+        "startLine": 100,
+        "endLine": 100,
         "snippet": "  --dropdown-md: var(--scale-12); /* 48px */"
       },
       "dropdown-lg": {
         "file": "semantic.css",
-        "startLine": 100,
-        "endLine": 100,
+        "startLine": 101,
+        "endLine": 101,
         "snippet": "  --dropdown-lg: var(--scale-13); /* 52px */"
       },
       "dropdown-xl": {
         "file": "semantic.css",
-        "startLine": 101,
-        "endLine": 101,
+        "startLine": 102,
+        "endLine": 102,
         "snippet": "  --dropdown-xl: var(--scale-14); /* 56px */"
       },
       "tag-sm": {
         "file": "semantic.css",
-        "startLine": 104,
-        "endLine": 104,
+        "startLine": 105,
+        "endLine": 105,
         "snippet": "  --tag-sm: var(--scale-4);       /* 16px */"
       },
       "tag-md": {
         "file": "semantic.css",
-        "startLine": 105,
-        "endLine": 105,
+        "startLine": 106,
+        "endLine": 106,
         "snippet": "  --tag-md: var(--scale-5);       /* 20px */"
       },
       "tag-lg": {
         "file": "semantic.css",
-        "startLine": 106,
-        "endLine": 106,
+        "startLine": 107,
+        "endLine": 107,
         "snippet": "  --tag-lg: var(--scale-6);       /* 24px */"
       },
       "checkbox-sm": {
         "file": "semantic.css",
-        "startLine": 107,
-        "endLine": 107,
+        "startLine": 108,
+        "endLine": 108,
         "snippet": "  --checkbox-sm: var(--scale-4);  /* 16px */"
       },
       "checkbox-md": {
         "file": "semantic.css",
-        "startLine": 108,
-        "endLine": 108,
+        "startLine": 109,
+        "endLine": 109,
         "snippet": "  --checkbox-md: var(--scale-5);  /* 20px */"
       },
       "checkbox-lg": {
         "file": "semantic.css",
-        "startLine": 109,
-        "endLine": 109,
+        "startLine": 110,
+        "endLine": 110,
         "snippet": "  --checkbox-lg: var(--scale-6);  /* 24px */"
       },
       "radio-sm": {
         "file": "semantic.css",
-        "startLine": 110,
-        "endLine": 110,
+        "startLine": 111,
+        "endLine": 111,
         "snippet": "  --radio-sm: var(--scale-4);     /* 16px */"
       },
       "radio-md": {
         "file": "semantic.css",
-        "startLine": 111,
-        "endLine": 111,
+        "startLine": 112,
+        "endLine": 112,
         "snippet": "  --radio-md: var(--scale-5);     /* 20px */"
       },
       "radio-lg": {
         "file": "semantic.css",
-        "startLine": 112,
-        "endLine": 112,
+        "startLine": 113,
+        "endLine": 113,
         "snippet": "  --radio-lg: var(--scale-6);     /* 24px */"
       },
       "switch-sm": {
         "file": "semantic.css",
-        "startLine": 113,
-        "endLine": 113,
+        "startLine": 114,
+        "endLine": 114,
         "snippet": "  --switch-sm: var(--scale-4);    /* 16px */"
       },
       "switch-md": {
         "file": "semantic.css",
-        "startLine": 114,
-        "endLine": 114,
+        "startLine": 115,
+        "endLine": 115,
         "snippet": "  --switch-md: var(--scale-5);    /* 20px */"
       },
       "switch-lg": {
         "file": "semantic.css",
-        "startLine": 115,
-        "endLine": 115,
+        "startLine": 116,
+        "endLine": 116,
         "snippet": "  --switch-lg: var(--scale-6);    /* 24px */"
       },
       "reddot": {
         "file": "semantic.css",
-        "startLine": 116,
-        "endLine": 116,
+        "startLine": 117,
+        "endLine": 117,
         "snippet": "  --reddot: var(--scale-2-5);     /* 10px */"
       }
     },

@@ -199,6 +199,7 @@ export function EgNavBarRn(props: EgNavBarProps) {
   const {
     title,
     titleContent,
+    titleContentCenter,
     left = DEFAULT_LEFT,
     right,
     showLeft = true,
@@ -296,7 +297,10 @@ export function EgNavBarRn(props: EgNavBarProps) {
   const titleFadeStyle = useFade(titleVisible);
   const titleInteractive = Boolean(titleContent);
   /** 自定义标题（分段等）— 相对整行几何居中，避免左右槽隐形占位挤偏 flex 标题区。 */
-  const centerTitleContent = Boolean(titleContent) && showTitle && titleAlign === 'center' && !leading;
+  const centerTitleContent =
+    Boolean(titleContent) &&
+    showTitle &&
+    (titleContentCenter ?? (titleAlign === 'center' && !leading));
   const leadingShiftStyle = useAnimatedStyle(
     () => ({ transform: [{ translateX: edgeShift ? -edgeShift.value : 0 }] }),
     [edgeShift],
@@ -426,6 +430,10 @@ export function EgNavBarRn(props: EgNavBarProps) {
           </Animated.View>
         ) : null}
 
+        {centerTitleContent && leading ? (
+          <View style={styles.titleOverlayRowSpacer} pointerEvents="none" />
+        ) : null}
+
         {centerTitleContent ? (
           <Animated.View
             style={[
@@ -487,6 +495,11 @@ const styles = StyleSheet.create({
   },
   rowWithTitleOverlay: {
     position: 'relative',
+  },
+  /** `titleContentCenter` + `titleAlign=leading`：叠层不占流式宽度，须保留 flex:1 把右槽顶到行尾（Sheet 关闭钮）。 */
+  titleOverlayRowSpacer: {
+    flex: 1,
+    minWidth: 0,
   },
   titleContentOverlay: {
     ...StyleSheet.absoluteFill,

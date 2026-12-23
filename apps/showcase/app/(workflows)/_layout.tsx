@@ -8,6 +8,7 @@ export default function WorkflowsLayout() {
   return (
     <ShowcaseSectionStack>
       <ShowcaseSectionStackScreen name="index" options={showcaseStackRouteOptions('')} />
+      <ShowcaseSectionStackScreen name="parity" options={showcaseStackRouteOptions('')} />
     </ShowcaseSectionStack>
   );
 }

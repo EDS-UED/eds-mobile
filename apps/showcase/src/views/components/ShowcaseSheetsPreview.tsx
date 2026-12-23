@@ -163,7 +163,7 @@ function SheetsExpandContent({ mode }: { mode: ThemeMode }) {
   );
 
   return (
-    <EgEdsAnimaDeformSwap active={deformActive} from={collapsed} to={expanded} flowMeasure="from" />
+    <EgEdsAnimaDeformSwap active={deformActive} from={collapsed} to={expanded} flowMeasure="active" />
   );
 }
 

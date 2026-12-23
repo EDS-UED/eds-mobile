@@ -24,7 +24,7 @@ export type EgItemProps = {
   /** 右侧附属说明 · typography-body-small · text-base-secondary */
   value?: string;
   /**
-   * 左侧图形 · 槽 `symbol-md`（22px）· 描边 `stroke-lg`。
+   * 左侧图形 · 槽 `symbol-lg`（22px）· 描边 `stroke-lg`。
    * 右侧内置箭头由组件固定 `stroke-xl`。
    */
   icon?: ReactNode;

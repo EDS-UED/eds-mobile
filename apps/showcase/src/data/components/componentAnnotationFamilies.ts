@@ -50,7 +50,7 @@ const FAMILY_SPECS: Record<string, FamilySpec> = {
     motion: ['focus `event-focus`（无整页 semantic）。'],
   },
   search: {
-    style: ['底 `glass-gray-box` · 字/占位同 Input · 图标 `symbol-sm`（20px）。'],
+    style: ['底 `glass-gray-box` · 字/占位同 Input · 图标 `symbol-md`（20px）。'],
     layout: ['高度 `input-md` · 圆角 `radius-full` · 默认外边距上/下/右 `spacing-6`。'],
   },
   textarea: {
@@ -150,7 +150,7 @@ const FAMILY_SPECS: Record<string, FamilySpec> = {
   },
   'symbol-button': {
     style: ['图标 `text-base-primary` · 容器 `material-card-shallow`。'],
-    layout: ['正方 `button-md` · 图标 `symbol-md` 居中。'],
+    layout: ['正方 `button-md` · 图标 `symbol-lg` 居中。'],
     motion: ['`EdsSemanticAnima(\'press\')`。'],
   },
   'scroll-edge': {

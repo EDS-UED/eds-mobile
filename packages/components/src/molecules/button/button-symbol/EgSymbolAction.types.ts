@@ -6,7 +6,7 @@ import type { ThemeMode } from '../../../theme/index.js';
 export type EgSymbolActionTone = 'brand' | 'decor' | 'danger' | 'shallow' | 'plain';
 
 export type EgSymbolActionProps = EgCommonProps & {
-  /** 容器 / 图标尺寸档 — scale-14…7 × symbol-md/sm/xs。 */
+  /** 容器 / 图标尺寸档 — scale-14…7 × symbol-lg/md/sm/xs。 */
   size?: ControlSize;
   tone?: EgSymbolActionTone;
   disabled?: boolean;

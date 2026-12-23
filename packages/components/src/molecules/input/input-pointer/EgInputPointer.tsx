@@ -20,7 +20,7 @@ export function EgInputPointer({ testID, mode = 'light', style }: EgInputPointer
 
 const styles = StyleSheet.create({
   wrap: {
-    height: mobileTheme.spacing['symbol-lg'] as number,
+    height: mobileTheme.spacing['symbol-xl'] as number,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,

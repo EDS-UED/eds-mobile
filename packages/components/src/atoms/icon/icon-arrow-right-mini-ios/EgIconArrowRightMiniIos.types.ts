@@ -5,7 +5,7 @@ import type { EgSymbolSize } from '../../_shared/symbol/EgSymbol.js';
 export type EgIconArrowRightMiniIosProps = {
   testID?: string;
   mode?: 'light' | 'dark';
-  /** xs → symbol-xs · sm → symbol-sm · md → symbol-md · lg → symbol-lg */
+  /** xs → symbol-xs · sm → symbol-md · md → symbol-lg · lg → symbol-xl */
   size?: EgSymbolSize;
   fillTone?: 'primary' | 'brand';
   accessibilityLabel?: string;

@@ -127,7 +127,7 @@ export function EgInput(props: EgInputProps) {
   const control = useMemo(
     () => ({
       ...controlOptions,
-      showValueText: controlOptions.showValueText ?? true,
+      showValueText: controlOptions.showValueText ?? false,
       valueText: controlOptions.valueText ?? placeholder,
     }),
     [controlOptions, placeholder],

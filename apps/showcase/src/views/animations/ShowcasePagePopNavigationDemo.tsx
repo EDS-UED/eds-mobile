@@ -104,7 +104,7 @@ function PageScreen({ navigation, route }: StackScreenProps<StackParams, 'Page'>
  * 演示挂在 `ShowcasePagePopOverlay`；RN 栈须 `detachInactiveScreens={false}`。
  */
 export function ShowcasePagePopNavigationDemo({
-  dragDismiss = true,
+  dragDismiss = false,
   showTrigger = true,
   open: openProp,
   onOpenChange,

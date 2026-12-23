@@ -9,7 +9,7 @@ function iconAssetSelf(exportName: string): ComponentSelfAnnotationSpec {
       '着色由 `color` / `mode` 解析（常见 `text-base-primary` · `text-brand`）。',
     ],
     layout: [
-      '正方形容器；边长由 `size` 映射 `symbol-xs` … `symbol-xl`（默认 `symbol-md`）。',
+      '正方形容器；边长由 `size` 映射 `symbol-xs` … `symbol-xl`（默认 `symbol-lg`）。',
     ],
   };
 }
@@ -162,7 +162,7 @@ const SELF_BY_SLUG: Record<string, ComponentSelfAnnotationSpec | ((exportName: s
   'input-search': {
     style: [
       '输入条 / 关闭钮底 `glass-gray-box`（`material-card-deep` + blur）· 字 `typography-body-medium`。',
-      '占位 `text-base-tertiary` · 搜索 / 清除 `symbol-sm`（20px）· 清除 `eds-close-circle-fill`。',
+      '占位 `text-base-tertiary` · 搜索 / 清除 `symbol-md`（20px）· 清除 `eds-close-circle-fill`。',
     ],
     layout: [
       '高度 `input-md`（48px）；搜索条↔关闭钮 `spacing-2-5`（10px）。',
@@ -232,7 +232,7 @@ function buttonSceneSelf(slug: string, exportName: string): ComponentSelfAnnotat
         style: [
           `${exportName} 色调：品牌/装饰/危险底 + stroke-same-white；浅 material-card-deep + stroke-base-primary；无背景 material-hide + stroke-base-primary · 点按 event-tap。`,
         ],
-        layout: ['圆形容器 scale-14…7；图标 symbol-md/sm/xs；点按 motion-scale-press-down-lg。'],
+        layout: ['圆形容器 scale-14…7；图标 symbol-lg/md/sm/xs；点按 motion-scale-press-down-lg。'],
       };
     default:
       return {
@@ -247,7 +247,7 @@ function tabBarSceneSelf(slug: string, exportName: string): ComponentSelfAnnotat
   if (slug === 'tab-bar-item' || slug === 'tab-bar-text') {
     return {
       style: [`${exportName} 文案 typography-body-small / small-heavy · 选中 text-face-primary。`],
-      layout: ['项水平 `spacing-4` · 图标槽 `symbol-sm`（若有）。'],
+      layout: ['项水平 `spacing-4` · 图标槽 `symbol-md`（若有）。'],
       motion: ['点按 `EdsSemanticAnima(\'press\')`；选中指示 spring。'],
     };
   }
@@ -316,7 +316,7 @@ export function resolveSelfAnnotation(
   if (slug.startsWith('avatar-preset-')) {
     return {
       style: [`${exportName} 预设图/底色 token。`],
-      layout: ['圆形裁剪 `radius-full` · 边长 `symbol-lg` 档。'],
+      layout: ['圆形裁剪 `radius-full` · 边长 `symbol-xl` 档。'],
     };
   }
 

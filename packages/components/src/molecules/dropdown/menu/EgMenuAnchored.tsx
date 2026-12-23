@@ -440,8 +440,8 @@ function EgMenuPanel({
           justifyContent: 'center',
         },
         iconSlot: {
-          width: mobileTheme.spacing['symbol-sm'] as number,
-          height: mobileTheme.spacing['symbol-lg'] as number,
+          width: mobileTheme.spacing['symbol-md'] as number,
+          height: mobileTheme.spacing['symbol-xl'] as number,
           marginRight: itemIconLabelGap,
           alignItems: 'center',
           justifyContent: 'center',

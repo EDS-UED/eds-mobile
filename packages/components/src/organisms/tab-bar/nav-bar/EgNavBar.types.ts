@@ -57,6 +57,11 @@ export type EgNavBarProps = {
   title?: string;
   /** 栏内标题区自定义内容（如分段）— `showTitle` 时替代 `title` 文本；须可点按时由子组件处理。 */
   titleContent?: ReactNode;
+  /**
+   * `titleContent` 相对整行（含左右槽占位区）几何居中叠层显示。
+   * 默认仅 `titleAlign="center"` 时开启；Sheet 等须保持 `titleAlign="leading"` 槽位时可显式 `true`。
+   */
+  titleContentCenter?: boolean;
   /** 左操作；缺省为返回（`eds-arrow-left-ios`）。 */
   left?: EgNavBarAction;
   right?: EgNavBarAction;

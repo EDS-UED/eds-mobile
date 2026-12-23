@@ -173,6 +173,7 @@ const styles = StyleSheet.create({
   host: {
     alignSelf: 'stretch',
     width: '100%',
+    overflow: 'visible',
   },
   glassHost: {
     alignSelf: 'stretch',

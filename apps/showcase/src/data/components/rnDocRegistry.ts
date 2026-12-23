@@ -490,7 +490,7 @@ import {
   egPagePopScreenOptions,
   EgPagePop,
 } from '@eds/mobile-components';`,
-    customizeDefaults: { mode: 'light', pagePopDragDismiss: true },
+    customizeDefaults: { mode: 'light', pagePopDragDismiss: false },
     customizeControls: [{ kind: 'boolean', key: 'pagePopDragDismiss', label: '拖拽关闭' }],
     propRows: [
       { name: 'mode', type: "'light' | 'dark'", defaultValue: "'light'", description: '主题 · 页面底色 box-page' },
@@ -505,7 +505,7 @@ import {
         name: 'egPagePopScreenOptions',
         type: '函数 → screenOptions',
         defaultValue: '—',
-        description: "motion-page-pop · dragDismiss 默认 true · Android 恒关闭拖拽",
+        description: "motion-page-pop · dragDismiss 默认 false · Android 恒关闭拖拽",
       },
     ],
     propQueryKeys: ['mode', 'pagePopDragDismiss'],
@@ -719,7 +719,7 @@ function itemBodyDoc(): RnDocConfig {
         type: 'ReactNode',
         defaultValue: 'undefined',
         description:
-          '左侧图形 · 槽 symbol-md（22px）· 描边 stroke-lg · 推荐 `<EgSymbol size="md" strokeScaleToken="stroke-lg" />`',
+          '左侧图形 · 槽 symbol-lg（22px）· 描边 stroke-lg · 推荐 `<EgSymbol size="md" strokeScaleToken="stroke-lg" />`',
       },
       {
         name: 'trailingEnabled',
@@ -1651,7 +1651,7 @@ function symbolActionDoc(): RnDocConfig {
         name: 'size',
         type: "'xl' | 'lg' | 'md' | 'sm' | 'xs'",
         defaultValue: "'md'",
-        description: '容器 scale-14…7 · 图标 symbol-md/sm/xs',
+        description: '容器 scale-14…7 · 图标 symbol-lg/md/sm/xs',
       },
       { name: 'icon', type: 'string', defaultValue: "'eds-add'", description: 'EDS icon 资源名' },
       { name: 'disabled', type: 'boolean', defaultValue: 'false', description: '禁用' },
@@ -1738,7 +1738,7 @@ function symbolBodyDoc(): RnDocConfig {
     ],
     propRows: [
       { name: 'name', type: 'string', defaultValue: 'required', description: 'icon/crypto 资产名' },
-      { name: 'size', type: 'EgSymbolSize', defaultValue: "'md'", description: 'symbol-xs … symbol-lg' },
+      { name: 'size', type: 'EgSymbolSize', defaultValue: "'md'", description: 'symbol-xs … symbol-xl' },
       { name: 'fillTone', type: "'primary' | 'brand'", defaultValue: 'undefined', description: 'token icon 填色' },
       { name: 'strokeColorToken', type: 'string', defaultValue: "'text-base-primary'", description: '描边 semantic token' },
       { name: 'mode', type: "'light' | 'dark'", defaultValue: "'light'", description: '主题' },

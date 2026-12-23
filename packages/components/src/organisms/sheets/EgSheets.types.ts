@@ -5,6 +5,7 @@ import type { ThemeMode } from '../../theme/index.js';
 import type {
   EgNavBarAction,
   EgNavBarScrollEdgeEffect,
+  EgNavBarTitleAlign,
 } from '../tab-bar/nav-bar/EgNavBar.types.js';
 
 export type { EgNavBarAction };
@@ -50,7 +51,13 @@ export type EgSheetsProps = {
   onDetentChange?: (detent: EgSheetsDetent) => void;
   /** 顶部 EgNavBar 标题。 */
   title?: string;
+  /** 顶栏自定义标题区（如滚动折叠摘要）· `showTitle` 时替代 `title` 文本。 */
+  titleContent?: ReactNode;
+  /** `titleContent` 相对整栏几何居中（叠层）· 不改变 `titleAlign` 左右槽位。 */
+  titleContentCenter?: boolean;
   showTitle?: boolean;
+  /** 标题布局 · 默认 `leading`（Sheet 常规）。 */
+  titleAlign?: EgNavBarTitleAlign;
   /**
    * 顶部左侧按钮 · EDS 锁定为返回（`eds-arrow-left-ios`），业务侧禁止修改 / 替换，仅可显隐。
    * 默认隐藏；下级 Sheet 默认显示。
@@ -79,7 +86,7 @@ export type EgSheetsProps = {
    */
   scrollEdgeEffect?: EgNavBarScrollEdgeEffect;
   mode?: ThemeMode;
-  /** 内容插槽 ScrollView 的 contentContainerStyle（默认左右 / 底部 spacing-5）。 */
+  /** 内容插槽 ScrollView 的 contentContainerStyle（默认左右 spacing-5 · 底部 spacing-10）。 */
   contentStyle?: StyleProp<ViewStyle>;
   /**
    * 内容插槽 · 渲染于顶栏下方的滚动区；最高档可滚动，`adaptive` 档按其高度定档。
@@ -89,11 +96,12 @@ export type EgSheetsProps = {
    * - 容器：`useEgSheets().expand()` → lg（EdsSemanticAnima `sheets`）；`detent` / `onDetentChange` 受控可选。
    * - 内容：`EgEdsAnimaDeformSwap`（deform 元素）· `from` 摘要 + `to` 展开；
    *   `active={egSheetsExpandContentActive(detent)}` 或 `detent === 'large'`；
-   *   `flowMeasure="from"` 避免 lg 下拉直接 dismiss。
+   *   `flowMeasure="active"` 让 lg 下展开内容可滚动；离开 adaptive 后冻结自适应测高，下拉仍可落回 adaptive。
+   * - 滚动：溢出时顶底系统橡皮筋；滚到顶并松手后，再下拉拖整张 Sheet。
    */
   children?: ReactNode;
   /**
-   * 底部 action 插槽 · 始终贴当前档位可视底边。
+   * 底部 action 插槽 · 始终贴当前档位可视底边（左右 / 底距卡片边 spacing-5 · 顶 0）。
    * 缺省为一个通栏 `EgBrandButton`「确认」（点击收起）；传入即整块替换，按钮数量 / 样式 / 组合由业务自定义。
    */
   actions?: ReactNode;

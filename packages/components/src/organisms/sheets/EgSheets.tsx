@@ -102,25 +102,17 @@ const DRAG_ACTIVATION_PX = 8;
 const TOP_DETENT_EPSILON_PX = 2;
 /** 可滚动档：内容区长按该时长后由滚动转为拖拽容器（iOS 长按手势同档）。 */
 const CONTENT_LONG_PRESS_MS = 350;
+/** 停顶判定 · 与 page-shot 停顶 1px 同轨。滚动中顶底仍走系统橡皮筋；仅新手势停顶下拉才交给 Sheet。 */
+const CONTENT_SCROLL_AT_TOP_Y = 1;
 /** 超过最高档的橡皮筋余量（裁切层 / 面板固定高度预留）。 */
 const RUBBER_HEADROOM_PX = 160;
 /** Reduce Motion · sheets → fade（与 motion-duration-fade 同档）。 */
 const REDUCED_MOTION_FADE_MS = 180;
 /** 内容插槽 / 底部 action · 距卡片左右边 spacing-5（恒定，不随档位变化）。 */
 const SHEETS_CONTENT_PADDING = mobileTheme.spacing['spacing-5'] as number;
-/** iOS 26+ 原生栈未回传栏高时，内容区最迟在该时长后显现。 */
+/** 内容插槽 ScrollView · 距卡片底边 spacing-10（恒定，不随档位变化；与 action 底边距独立）。 */
+const SHEETS_CONTENT_PADDING_BOTTOM = mobileTheme.spacing['spacing-10'] as number;
 const NATIVE_EDGE_REVEAL_TIMEOUT_MS = 600;
-/**
- * iOS 26+ 上下级各在独立 `transparentModal`（RN `Modal` 宿主则寄放同一 Modal，见 `sheetsPortal`），两张卡片的显隐无法保证同帧提交：
- * 先显示接手的卡片，隔两帧再隐藏交出的卡片，交接期间始终至少一张不透明卡片（不透出遮罩）。
- */
-const SHEETS_PAGE_HANDOFF_MS = 34;
-/**
- * iOS 26+ 系统 scroll edge：内容层 opacity 归 0 即被系统视为隐藏，恢复后 soft 也不再绘制 —
- * 上下级淡出终点留下限，交出的整页改移出屏幕而非 opacity 0。
- */
-const SHEETS_PAGE_FADED_OPACITY = 0.02;
-const SHEETS_PAGE_PARKED_OFFSET = 100000;
 
 function resolveSheetsScrollEdgeEffect(
   active: boolean,
@@ -129,6 +121,16 @@ function resolveSheetsScrollEdgeEffect(
 ): EgNavBarScrollEdgeEffect {
   return scrollable && active ? whenActive : 'hidden';
 }
+/**
+ * iOS 26+ 上下级各在独立 `transparentModal`（RN `Modal` 宿主则寄放同一 Modal，见 `sheetsPortal`），两张卡片的显隐无法保证同帧提交：
+ * 先显示接手的卡片，隔两帧再隐藏交出的卡片，交接期间始终至少一张不透明卡片（不透出遮罩）。
+ */
+const SHEETS_PAGE_HANDOFF_MS = 34;
+/**
+ * 上下级淡出终点留下限，交出的整页改移出屏幕而非 opacity 0。
+ */
+const SHEETS_PAGE_FADED_OPACITY = 0.02;
+const SHEETS_PAGE_PARKED_OFFSET = 100000;
 function sheetsPageFadeTo(
   target: number,
   timing: SheetsPageFadeTiming,
@@ -167,7 +169,10 @@ export function EgSheets({
   detent,
   onDetentChange,
   title,
+  titleContent,
+  titleContentCenter,
   showTitle = true,
+  titleAlign = 'leading',
   showLeft: showLeftProp,
   onBack: onBackProp,
   showRight = true,
@@ -241,6 +246,14 @@ export function EgSheets({
   const attachTo = wideLayout ? Number.MAX_SAFE_INTEGER : largeHeight;
   const mediumHeight = Math.round(containerHeight * DETENT_FRACTION.medium);
   const [measuredContentHeight, setMeasuredContentHeight] = useState(0);
+  const measuredContentHeightRef = useRef(0);
+  measuredContentHeightRef.current = measuredContentHeight;
+  /**
+   * 自适应档测高 · 与滚动溢出测高分开。
+   * 离开 adaptive 后冻结，展开更多后内容变高不得把 adaptive / attachFrom 撑到接近 large。
+   */
+  const [adaptiveMeasuredHeight, setAdaptiveMeasuredHeight] = useState(0);
+  const adaptiveFrozenRef = useRef(false);
   const hasActions = showActions;
   const [actionsHeight, setActionsHeight] = useState(0);
   const actionsHeightSV = useSharedValue(0);
@@ -283,7 +296,7 @@ export function EgSheets({
   }, [actionsBlankCompensation, hasActions]);
   const resolveAdaptiveHeight = useCallback(
     (contentHeight: number) => {
-      const scrollPadBottom = SHEETS_CONTENT_PADDING;
+      const scrollPadBottom = SHEETS_CONTENT_PADDING_BOTTOM;
       const minBody = contentTopInset + scrollPadBottom;
       /**
        * 仅 adaptive 档位：ScrollView contentSize 已含顶栏 inset + 插槽 + 底 padding（及 Action 预留）。
@@ -306,7 +319,7 @@ export function EgSheets({
         return largeHeight;
       }
       if (name === 'adaptive') {
-        return resolveAdaptiveHeight(measuredContentHeight);
+        return resolveAdaptiveHeight(adaptiveMeasuredHeight);
       }
       return Math.round(containerHeight * DETENT_FRACTION[name]);
     })
@@ -361,11 +374,17 @@ export function EgSheets({
       navScroll.scrollOffset.value = 0;
     }
   }, [contentScrollEnabled, navScroll.scrollOffset]);
-  /** 可滚动档长按内容区拖拽容器期间暂停滚动。 */
+  /** 可滚动档长按 / 停顶下拉拖拽容器期间暂停滚动。 */
   const [contentDragLocked, setContentDragLocked] = useState(false);
+  const scrollAtTopSv = useSharedValue(true);
+  const gestureStartedAtTopSv = useSharedValue(true);
+  const pullOriginX = useSharedValue(0);
+  const pullOriginY = useSharedValue(0);
+  const pullDecidedSv = useSharedValue(false);
   const scrollRef = useRef<{ scrollTo: (options: { y: number; animated?: boolean }) => void } | null>(
     null,
   );
+  const pendingContentHeightRef = useRef<number | null>(null);
   const closingRef = useRef(false);
   const onDismissRef = useRef(onDismiss);
   onDismissRef.current = onDismiss;
@@ -508,13 +527,29 @@ export function EgSheets({
     setContainerWidth((prev) => (prev === nextWidth || nextWidth <= 0 ? prev : nextWidth));
   }, []);
 
+  const freezeAdaptiveMeasure = useCallback(() => {
+    adaptiveFrozenRef.current = true;
+  }, []);
+  const unfreezeAdaptiveMeasure = useCallback(() => {
+    /** 只解冻，等收起后的 contentSize 再提交；立刻抄 live 会把展开高度写回 adaptive。 */
+    adaptiveFrozenRef.current = false;
+  }, []);
+  const resetContentMeasures = useCallback(() => {
+    pendingContentHeightRef.current = null;
+    measuredContentHeightRef.current = 0;
+    adaptiveFrozenRef.current = false;
+    setMeasuredContentHeight(0);
+    setAdaptiveMeasuredHeight(0);
+  }, []);
+
   const finishClose = useCallback(() => {
     closingRef.current = false;
     dismissSheetsLayer(sheetsId);
     setMounted(false);
     setExpandedLarge(false);
+    resetContentMeasures();
     onDismissRef.current();
-  }, [sheetsId]);
+  }, [resetContentMeasures, sheetsId]);
 
   const markClosing = useCallback(() => {
     closingRef.current = true;
@@ -529,10 +564,15 @@ export function EgSheets({
     (index: number) => {
       const next = detentNames[index]!;
       setActiveDetent(next);
+      if (next === 'adaptive') {
+        unfreezeAdaptiveMeasure();
+      } else {
+        freezeAdaptiveMeasure();
+      }
       triggerGlassPressHaptic();
       onDetentChangeRef.current?.(next);
     },
-    [detentNames],
+    [detentNames, freezeAdaptiveMeasure, unfreezeAdaptiveMeasure],
   );
 
   const applyScrollEnabled = useCallback((enabled: boolean) => {
@@ -621,11 +661,21 @@ export function EgSheets({
     }
     closingRef.current = false;
     closing.value = 0;
-    sheetHeight.value = detentHeights[initialIndex]!;
-    currentIndex.value = initialIndex;
-    setActiveDetent(detentNames[initialIndex] ?? 'medium');
-    applyScrollEnabled(initialIndex === topIndex);
+    const presentDetent = detent ?? initialDetent ?? 'medium';
+    const presentIndex = Math.max(0, detentNames.indexOf(presentDetent));
+    const presentDetentName = detentNames[presentIndex] ?? presentDetent;
+    resetContentMeasures();
+    /** 仅以实际落位档位判定（下级仅 adaptive 时 presentDetent 可能仍是默认 medium）。 */
+    adaptiveFrozenRef.current = presentDetentName !== 'adaptive';
+    setContentDragLocked(false);
+    sheetHeight.value = detentHeights[presentIndex]!;
+    currentIndex.value = presentIndex;
+    offsetY.value = 0;
+    setActiveDetent(detentNames[presentIndex] ?? 'medium');
+    applyScrollEnabled(presentIndex === topIndex);
     navScroll.scrollOffset.value = 0;
+    scrollAtTopSv.value = true;
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
     if (isIos26OrLater()) {
       setNativeScrollInsetLocked(false);
       setContentRevealed(false);
@@ -637,11 +687,6 @@ export function EgSheets({
     sheetVisible.value = 1;
     stackedRef.current = presentSheetsLayer(sheetsId, sheetsLayer);
     stackedSV.value = stackedRef.current;
-    if (stackedRef.current) {
-      /** 同一实例换内容再次呈现时，上次自适应高度已过期 → 入场须等本次量得的高度作伸缩终点。 */
-      pendingContentHeightRef.current = null;
-      setMeasuredContentHeight(0);
-    }
     setPortalHostId(stackedRef.current && !isIos26OrLater() ? (sheetsStackRootId(sheetsId) ?? null) : null);
     ownDim.value = stackedRef.current ? 0 : 1;
     if (stackedRef.current) {
@@ -741,6 +786,11 @@ export function EgSheets({
       return;
     }
     setActiveDetent(detent);
+    if (detent === 'adaptive') {
+      unfreezeAdaptiveMeasure();
+    } else {
+      freezeAdaptiveMeasure();
+    }
     if (index === currentIndex.value) {
       return;
     }
@@ -772,7 +822,7 @@ export function EgSheets({
     if (!mounted || closingRef.current || coveredRef.current) {
       return;
     }
-    if (detentNames[currentIndex.value] !== 'adaptive') {
+    if (detentNames[currentIndex.value] !== 'adaptive' || adaptiveFrozenRef.current) {
       return;
     }
     const next = detentHeights[currentIndex.value];
@@ -786,11 +836,12 @@ export function EgSheets({
     sheetHeight.value = withSpring(next, sheetsDetentSpringConfig);
     // 自适应档：内容高度变化时更新 Sheet 高度。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [measuredContentHeight, detentHeights]);
+  }, [adaptiveMeasuredHeight, detentHeights]);
 
   /** 内容「展开更多」→ large · EdsSemanticAnima('sheets')（spring.sheets-present）。 */
   const animateToLarge = useCallback(
     (index: number) => {
+      freezeAdaptiveMeasure();
       currentIndex.value = index;
       setActiveDetent('large');
       if (reduceMotion) {
@@ -801,7 +852,7 @@ export function EgSheets({
       }
       onDetentChangeRef.current?.('large');
     },
-    [currentIndex, detentHeights, offsetY, reduceMotion, sheetHeight],
+    [currentIndex, detentHeights, freezeAdaptiveMeasure, offsetY, reduceMotion, sheetHeight],
   );
   const expandPendingRef = useRef(false);
   const expand = useCallback(() => {
@@ -832,8 +883,13 @@ export function EgSheets({
     }
   }, [animateToLarge, detentNames, mounted]);
   const sheetsContext = useMemo<EgSheetsContextValue>(
-    () => ({ expand, detent: activeDetent }),
-    [activeDetent, expand],
+    () => ({
+      expand,
+      detent: activeDetent,
+      hosted: true,
+      contentScrollOffset: navScroll.scrollOffset,
+    }),
+    [activeDetent, expand, navScroll.scrollOffset],
   );
 
   const requestDismiss = useCallback(() => {
@@ -855,31 +911,29 @@ export function EgSheets({
     setContentDragLocked(true);
   }, []);
 
+  const beginContentPullDrag = useCallback(() => {
+    setContentDragLocked(true);
+  }, []);
+
   const endLongPressDrag = useCallback(() => {
     setContentDragLocked(false);
   }, []);
 
-  const buildPan = useCallback(
-    (longPress: boolean) => {
-      const pan = Gesture.Pan();
-      if (longPress) {
-        pan.activateAfterLongPress(CONTENT_LONG_PRESS_MS);
-      } else {
-        pan.activeOffsetY([-DRAG_ACTIVATION_PX, DRAG_ACTIVATION_PX]);
-      }
-      return pan
+  const bindSheetDrag = useCallback(
+    (pan: ReturnType<typeof Gesture.Pan>, lockScroll: boolean, hapticOnLock = lockScroll) =>
+      pan
         .onStart(() => {
           'worklet';
           dragging.value = true;
           dragStartVisible.value = sheetHeight.value - offsetY.value;
-          if (longPress) {
-            scheduleOnRN(beginLongPressDrag);
+          if (lockScroll) {
+            scheduleOnRN(hapticOnLock ? beginLongPressDrag : beginContentPullDrag);
           }
         })
         .onFinalize(() => {
           'worklet';
           dragging.value = false;
-          if (longPress) {
+          if (lockScroll) {
             scheduleOnRN(endLongPressDrag);
           }
         })
@@ -936,17 +990,25 @@ export function EgSheets({
             return;
           }
           const index = resolveSheetsDetentIndex(sheetHeight.value, event.velocityY, detentHeights);
-          sheetHeight.value = withSpring(detentHeights[index]!, {
-            ...sheetsDetentSpringConfig,
-            velocity: -event.velocityY,
-          });
-          offsetY.value = withSpring(0, sheetsDetentSpringConfig);
+          const targetHeight = detentHeights[index]!;
+          if (Math.abs(sheetHeight.value - targetHeight) > TOP_DETENT_EPSILON_PX) {
+            sheetHeight.value = withSpring(targetHeight, {
+              ...sheetsDetentSpringConfig,
+              velocity: -event.velocityY,
+            });
+          } else {
+            sheetHeight.value = targetHeight;
+          }
+          if (Math.abs(offsetY.value) > TOP_DETENT_EPSILON_PX) {
+            offsetY.value = withSpring(0, sheetsDetentSpringConfig);
+          } else {
+            offsetY.value = 0;
+          }
           if (index !== currentIndex.value) {
             currentIndex.value = index;
             scheduleOnRN(onDetentSettled, index);
           }
-        });
-    },
+        }),
     [
       animateOut,
       beginLongPressDrag,
@@ -956,6 +1018,7 @@ export function EgSheets({
       dismissible,
       dragStartVisible,
       dragging,
+      beginContentPullDrag,
       endLongPressDrag,
       exitDimFrom,
       exitDistance,
@@ -968,6 +1031,22 @@ export function EgSheets({
       onDetentSettled,
       sheetHeight,
     ],
+  );
+
+  const buildPan = useCallback(
+    (longPress: boolean) => {
+      const pan = Gesture.Pan();
+      if (longPress) {
+        pan
+          .activateAfterLongPress(CONTENT_LONG_PRESS_MS)
+          .failOffsetX([-DRAG_ACTIVATION_PX, DRAG_ACTIVATION_PX])
+          .failOffsetY([-DRAG_ACTIVATION_PX, DRAG_ACTIVATION_PX]);
+      } else {
+        pan.activeOffsetY([-DRAG_ACTIVATION_PX, DRAG_ACTIVATION_PX]);
+      }
+      return bindSheetDrag(pan, longPress);
+    },
+    [bindSheetDrag],
   );
 
   const chromePan = useMemo(() => buildPan(false), [buildPan]);
@@ -1058,10 +1137,84 @@ export function EgSheets({
     );
     return () => clearTimeout(timer);
   }, [resolvedScrollEdgeEffect]);
-  const contentPan = useMemo(
-    () => buildPan(contentScrollable),
-    [buildPan, contentScrollable],
-  );
+  const scrollNative = useMemo(() => Gesture.Native(), []);
+  /**
+   * 停顶后的新手势再下拉 → 拖 Sheet。
+   * 本段滚动中途撞顶不接手，顶向橡皮筋仍由 ScrollView 完成。
+   */
+  const contentTopPullPan = useMemo(() => {
+    const pan = Gesture.Pan()
+      .enabled(contentScrollable)
+      .manualActivation(true)
+      .simultaneousWithExternalGesture(scrollNative)
+      .onTouchesDown((event, state) => {
+        'worklet';
+        const touch = event.allTouches[0];
+        if (!touch) {
+          return;
+        }
+        pullOriginX.value = touch.x;
+        pullOriginY.value = touch.y;
+        gestureStartedAtTopSv.value = scrollAtTopSv.value;
+        if (!scrollAtTopSv.value || dragging.value) {
+          pullDecidedSv.value = true;
+          state.fail();
+          return;
+        }
+        pullDecidedSv.value = false;
+      })
+      .onTouchesMove((event, state) => {
+        'worklet';
+        if (pullDecidedSv.value) {
+          return;
+        }
+        if (dragging.value) {
+          pullDecidedSv.value = true;
+          state.fail();
+          return;
+        }
+        const touch = event.allTouches[0];
+        if (!touch) {
+          return;
+        }
+        const dx = touch.x - pullOriginX.value;
+        const dy = touch.y - pullOriginY.value;
+        if (Math.abs(dx) < DRAG_ACTIVATION_PX && Math.abs(dy) < DRAG_ACTIVATION_PX) {
+          return;
+        }
+        if (
+          !gestureStartedAtTopSv.value ||
+          !scrollAtTopSv.value ||
+          dy <= 0 ||
+          Math.abs(dx) > Math.abs(dy)
+        ) {
+          pullDecidedSv.value = true;
+          state.fail();
+          return;
+        }
+        pullDecidedSv.value = true;
+        state.activate();
+      });
+    return bindSheetDrag(pan, true, false);
+  }, [
+    bindSheetDrag,
+    contentScrollable,
+    dragging,
+    gestureStartedAtTopSv,
+    pullDecidedSv,
+    pullOriginX,
+    pullOriginY,
+    scrollAtTopSv,
+    scrollNative,
+  ]);
+  const contentGesture = useMemo(() => {
+    if (!contentScrollable) {
+      return buildPan(false);
+    }
+    const longPress = buildPan(true).simultaneousWithExternalGesture(scrollNative);
+    /** 与长按并行：停顶后新手势下拉立刻拖 Sheet，不必等 Exclusive 让出。 */
+    return Gesture.Simultaneous(scrollNative, longPress, contentTopPullPan);
+  }, [buildPan, contentScrollable, contentTopPullPan, scrollNative]);
 
   /*
    * 卡片外形 = 四层全宽裁切的交集，每层只负责一个角，全部 transform（无布局属性）：
@@ -1129,10 +1282,12 @@ export function EgSheets({
   /*
    * 收边过渡中内容高度会连续回报；暂存，待贴边 / 浮动稳定后一次性提交，避免每帧 JS 重渲染。
    */
-  const pendingContentHeightRef = useRef<number | null>(null);
   const attachSettledSV = useSharedValue(1);
   const commitContentHeight = useCallback((height: number) => {
     setMeasuredContentHeight((prev) => (prev === height ? prev : height));
+    if (!adaptiveFrozenRef.current) {
+      setAdaptiveMeasuredHeight((prev) => (prev === height ? prev : height));
+    }
   }, []);
   const flushContentHeight = useCallback(() => {
     const pending = pendingContentHeightRef.current;
@@ -1177,7 +1332,7 @@ export function EgSheets({
     return flushToEdgesSV.value ? 0 : sheetsFrameTokens.inset - frame.inset;
   });
 
-  /** 底部 action：底边贴当前档位可视底（不补安全区）；左右下距卡片边 spacing-5 · 上 spacing-3。 */
+  /** 底部 action：底边贴当前档位可视底（不补安全区）；左右 / 底 spacing-5 · 上 0。 */
   const actionsStyle = useAnimatedStyle(() => {
     const frame = resolveFrame(sheetHeight.value);
     return {
@@ -1218,20 +1373,29 @@ export function EgSheets({
     return { ...base, size: base.size ?? 'md' };
   }, [rightActionProp, animateOut]);
 
+  const syncContentScrollAtTop = useCallback(
+    (offsetY: number) => {
+      scrollAtTopSv.value = offsetY <= CONTENT_SCROLL_AT_TOP_Y;
+    },
+    [scrollAtTopSv],
+  );
+
   const onScrollContent = useCallback(
     (event: Parameters<typeof navScroll.onScroll>[0]) => {
       if (!contentScrollable) {
         navScroll.scrollOffset.value = 0;
+        scrollAtTopSv.value = true;
         return;
       }
       navScroll.onScroll(event);
+      syncContentScrollAtTop(event.nativeEvent.contentOffset.y);
     },
-    [contentScrollable, navScroll],
+    [contentScrollable, navScroll, scrollAtTopSv, syncContentScrollAtTop],
   );
 
   const scrollBody = (
-    <GestureDetector gesture={contentPan}>
-      <Animated.View style={styles.scroll}>
+    <Animated.View style={styles.scroll}>
+      <GestureDetector gesture={contentGesture}>
         <ScrollView
           ref={scrollRef}
           style={styles.scroll}
@@ -1243,17 +1407,18 @@ export function EgSheets({
           contentInsetAdjustmentBehavior={nativeScrollInsetLocked ? 'never' : 'automatic'}
           scrollEnabled={contentScrollable && !contentDragLocked}
           bounces={contentScrollable}
+          overScrollMode={contentScrollable ? 'always' : 'never'}
           onScroll={onScrollContent}
           scrollEventThrottle={navScroll.scrollEventThrottle}
           onContentSizeChange={onContentSizeChange}
           {...EG_SCROLL_INDICATOR_HIDDEN}
         >
           <View style={{ paddingBottom: actionsHeight, opacity: contentRevealed ? 1 : 0 }}>
-            <EgSheetsContext.Provider value={sheetsContext}>{children}</EgSheetsContext.Provider>
+            {children}
           </View>
         </ScrollView>
-      </Animated.View>
-    </GestureDetector>
+      </GestureDetector>
+    </Animated.View>
   );
 
   const body = (
@@ -1313,6 +1478,7 @@ export function EgSheets({
           <Animated.View style={[styles.frameBody, clipSize, sheetFrameBodyStyle]}>
           <GlassBlurScope>
             <GlassMaskScrollEdgeScope>
+            <EgSheetsContext.Provider value={sheetsContext}>
             <View style={[styles.sheetBody, { height: viewportHeight }]}>
               {showDragIndicator ? (
                 <View style={styles.grabberOverlay} pointerEvents="none">
@@ -1368,8 +1534,10 @@ export function EgSheets({
                       chromeContext="overlay"
                       mode={mode}
                       title={title}
+                      titleContent={titleContent}
+                      titleContentCenter={titleContentCenter}
                       showTitle={showTitle}
-                      titleAlign="leading"
+                      titleAlign={titleAlign}
                       leadingTitleInset={mobileTheme.spacing['spacing-1'] as number}
                       leadingTitleGap={mobileTheme.spacing['spacing-3'] as number}
                       contentPaddingHorizontal={SHEETS_CHROME_PADDING + sheetLayoutInset}
@@ -1390,29 +1558,30 @@ export function EgSheets({
                     />
                 </View>
               </GestureDetector>
+              {hasActions ? (
+                <GestureDetector gesture={actionsPan}>
+                  <Animated.View
+                    onLayout={onActionsLayout}
+                    style={[
+                      styles.actions,
+                      { backgroundColor: colors['box-flotation'] as string },
+                      actionsStyle,
+                    ]}
+                  >
+                    {actions ?? (
+                      <EgBrandButton
+                        label="确认"
+                        mode={mode}
+                        style={styles.defaultAction}
+                        onPress={animateOut}
+                      />
+                    )}
+                  </Animated.View>
+                </GestureDetector>
+              ) : null}
             </View>
+            </EgSheetsContext.Provider>
             </GlassMaskScrollEdgeScope>
-            {hasActions ? (
-              <GestureDetector gesture={actionsPan}>
-                <Animated.View
-                  onLayout={onActionsLayout}
-                  style={[
-                    styles.actions,
-                    { backgroundColor: colors['box-flotation'] as string },
-                    actionsStyle,
-                  ]}
-                >
-                  {actions ?? (
-                    <EgBrandButton
-                      label="确认"
-                      mode={mode}
-                      style={styles.defaultAction}
-                      onPress={animateOut}
-                    />
-                  )}
-                </Animated.View>
-              </GestureDetector>
-            ) : null}
           </GlassBlurScope>
           </Animated.View>
           </SmoothCornerView>
@@ -1459,8 +1628,7 @@ export function EgSheets({
 }
 
 /**
- * iOS 26+ 内含原生 scroll edge 栈 — 须由 react-native-screens `transparentModal` 承载：
- * 原生栈在 RN `Modal` 内会重复挂载 RN 触摸处理器，Sheet 内容点按全部失效。
+ * iOS 26+ 用 `transparentModal` 承载，避免与页面栈抢同一 RN `Modal` 触摸层。
  */
 function SheetsModalHost({
   visible,
@@ -1533,7 +1701,7 @@ const styles = StyleSheet.create({
     right: 0,
     zIndex: 10,
     gap: mobileTheme.spacing['spacing-3'] as number,
-    paddingTop: mobileTheme.spacing['spacing-3'] as number,
+    paddingTop: 0,
     paddingBottom: SHEETS_CONTENT_PADDING,
   },
   defaultAction: {
@@ -1570,6 +1738,6 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: SHEETS_CONTENT_PADDING,
-    paddingBottom: mobileTheme.spacing['spacing-5'] as number,
+    paddingBottom: SHEETS_CONTENT_PADDING_BOTTOM,
   },
 });

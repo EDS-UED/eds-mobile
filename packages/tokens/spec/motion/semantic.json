@@ -402,7 +402,7 @@
             "离场 → Recipe(page-pop-dismiss) · spring.page-pop-out：沿原路落回屏底外，顶圆角随进度回到 radius-2xl；下层 scale 自 scale-page-pop-under 还原为 1，圆角回到 0，压暗自 opacity-page-pop-dim 退到 0",
             "下层页后退至 scale-page-pop-under、圆角收到 radius-2xl 并压暗 opacity-page-pop-dim，不做 sheets-page 放大 / 淡出。本场景与 EgSheets 内容插槽 Pages（Recipe sheets-page）参数完全独立",
             "全平台 RN `@react-navigation/stack`，不用 iOS 26+ native-stack `slide_from_bottom`。Base spring 名 `page-pop` 仍属 Recipe page-back（左右返回），与本场景无关",
-            "业务入口：EgPagePop + createEgPagePopNavigator() + screenOptions = egPagePopScreenOptions（@eds/mobile-components）",
+            "业务入口：EgPagePop + createEgPagePopNavigator() + screenOptions = egPagePopScreenOptions（`dragDismiss` 默认 false · @eds/mobile-components）",
             "Reduce Motion → fade（无位移 / 缩放）"
           ]
         }

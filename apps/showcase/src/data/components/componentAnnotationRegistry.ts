@@ -199,7 +199,7 @@ export const componentAnnotationBySlug: Record<string, ShowcaseComponentAnnotati
       style: [
         '条体 · `EgGlass` `glass-box` · `fill` · `deep` · `shallow` · `interactive` · `pressLightTier` / `pressScaleTier`',
         '中间文案 · Footnote 13 / 400 · `text-base-primary` × 40%',
-        '圆钮 · `EgSymbolAction` `plain` · `symbol-md`（22px）',
+        '圆钮 · `EgSymbolAction` `plain` · `symbol-lg`（22px）',
       ],
       layout: [
         '默认外边距同 Search · 贴键盘左右 `spacing-3` · 距键盘 `spacing-3`',
@@ -229,7 +229,7 @@ export const componentAnnotationBySlug: Record<string, ShowcaseComponentAnnotati
   'symbol-button-body': assembleComponentAnnotationDoc(
     {
       style: ['图标色 `text-base-primary` · 底 `material-card-shallow`。'],
-      layout: ['正方 `button-md` · 图标居中 `symbol-md`。'],
+      layout: ['正方 `button-md` · 图标居中 `symbol-lg`。'],
       motion: ['`EdsSemanticAnima(\'press\')`。'],
     },
     true,

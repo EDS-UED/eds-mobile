@@ -124,7 +124,7 @@ export function MotionScenarioPreview({
     case 'page-pop':
       return (
         <View style={styles.previewBlock}>
-          <ShowcasePagePopNavigationDemo dragDismiss={customize.pageDragDismiss} />
+          <ShowcasePagePopNavigationDemo dragDismiss={customize.pagePopDragDismiss} />
         </View>
       );
     case 'page-shot':

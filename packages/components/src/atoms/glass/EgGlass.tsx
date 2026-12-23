@@ -419,14 +419,17 @@ export function EgGlass({
     </>
   );
 
-  /** 键盘附加条：子钮直触 · 壳层仍 `GlassInteraction` 按压缩放/提亮，勿包进 Pressable 抢输入焦点。 */
+  /**
+   * 键盘附加条：子钮直触。RN 按压缩放与 GlassBox `interactive` 同构 —
+   * 描边跟本体同一层缩放，避免 absoluteFill 底衬在放大后裁掉 1px 边。
+   */
   if (interactive && interactivePassthroughChildren) {
     const interactiveHitStyle = StyleSheet.flatten([
       styles.passthroughPressHost,
       hostStyle,
     ]) as ViewStyle;
     return (
-      <View style={[rnHostStyle, styles.passthroughHost]} onLayout={onLayout} testID={testID}>
+      <View style={styles.passthroughHost} pointerEvents="box-none">
         <GlassInteraction
           press
           pressScaleTier={pressScaleTier}
@@ -436,11 +439,11 @@ export function EgGlass({
           testID={testID ? `${testID}-press` : undefined}
           style={interactiveHitStyle}
         >
-          <View pointerEvents="none" style={styles.passthroughChromeUnderlay}>
+          <View style={rnHostStyle} onLayout={onLayout} testID={testID}>
             {rnChromeLayers}
-          </View>
-          <View pointerEvents="box-none" style={styles.passthroughChildren}>
-            {children}
+            <View pointerEvents="box-none" style={styles.passthroughChildren}>
+              {children}
+            </View>
           </View>
         </GlassInteraction>
       </View>
@@ -498,13 +501,12 @@ const styles = StyleSheet.create({
   },
   passthroughHost: {
     position: 'relative',
+    overflow: 'visible',
   },
   passthroughPressHost: {
     alignSelf: 'stretch',
     width: '100%',
-  },
-  passthroughChromeUnderlay: {
-    ...StyleSheet.absoluteFill,
+    overflow: 'visible',
   },
   passthroughChildren: {
     alignSelf: 'stretch',

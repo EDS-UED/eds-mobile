@@ -40,6 +40,7 @@ export function ShowcaseInputControlDemoView() {
   const {
     mode,
     valueText: defaultValueText,
+    showValueText,
     showNavigation,
     showTrailing,
     useCustomTrailing,
@@ -109,7 +110,7 @@ export function ShowcaseInputControlDemoView() {
       docked
       mode={mode}
       valueText={valueText}
-      showValueText
+      showValueText={showValueText}
       showNavigation={showNavigation}
       showTrailing={showTrailing && !useCustomTrailing}
       previousDisabled={previousDisabled}

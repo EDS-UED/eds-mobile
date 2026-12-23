@@ -13,7 +13,6 @@ export type EgVerifyScreenOptionsArgs = {
  */
 export function egVerifyScreenOptions(mode: ThemeMode = 'light') {
   const pageFactory = egPagePopScreenOptions({
-    dragDismiss: true,
     mode,
     stackHeader: 'none',
   });

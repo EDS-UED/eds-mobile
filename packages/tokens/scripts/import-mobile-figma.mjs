@@ -130,7 +130,7 @@ const semanticTokens = [
   ['status-danger-weaken', 'color(var(--eds-danger) / 0.12)', 'color(var(--eds-danger) / 0.12)'],
   ['status-danger-mild', 'color(var(--eds-danger) / 0.2)', 'color(var(--eds-danger) / 0.2)'],
   ['status-warning', 'color(var(--eds-warning) / 1)', 'color(var(--eds-warning) / 1)'],
-  ['status-warning-weaken', 'color(var(--eds-warning) / 0.12)', 'color(var(--eds-warning) / 0.12)'],
+  ['status-warning-weaken', 'color(var(--eds-warning) / 0.16)', 'color(var(--eds-warning) / 0.16)'],
   ['status-warning-mild', 'color(var(--eds-warning) / 0.2)', 'color(var(--eds-warning) / 0.2)'],
   ['effect-vulvar-subtle', 'color(var(--eds-same-black) / 0.02)', 'color(var(--eds-same-black) / 0.2)'],
   // Glass · EDS Figma Liquid Glass – Regular – Small（1478:30 · iOS 27）近似
@@ -304,10 +304,11 @@ const scaleSemantic = {
     {
       comment: '图标（Symbol）',
       tokens: [
-        { name: 'symbol-xs', value: 'var(--scale-4)', comment: '16px' },
-        { name: 'symbol-sm', value: 'var(--scale-5)', comment: '20px' },
-        { name: 'symbol-md', value: 'var(--scale-5-5)', comment: '22px' },
-        { name: 'symbol-lg', value: 'var(--scale-6)', comment: '24px' },
+        { name: 'symbol-xs', value: 'var(--scale-3)', comment: '12px' },
+        { name: 'symbol-sm', value: 'var(--scale-4)', comment: '16px' },
+        { name: 'symbol-md', value: 'var(--scale-5)', comment: '20px' },
+        { name: 'symbol-lg', value: 'var(--scale-5-5)', comment: '22px' },
+        { name: 'symbol-xl', value: 'var(--scale-6)', comment: '24px' },
       ],
     },
     {

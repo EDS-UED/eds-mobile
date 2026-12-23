@@ -76,7 +76,7 @@ export function EgInputControlScope({
   children,
   mode = 'light',
   valueText: valueTextOverride,
-  showValueText = true,
+  showValueText = false,
   showNavigation = true,
   showTrailing = true,
   doneDisabled,

@@ -16,8 +16,8 @@ export const TAB_BAR_SHELL_PADDING_BOTTOM =
 export const TAB_BAR_ITEM_PADDING_VERTICAL = mobileTheme.spacing['spacing-2'] as number;
 /** icon ↔ label — `spacing-05`（2px）。 */
 export const TAB_BAR_ITEM_GAP = mobileTheme.spacing['spacing-05'] as number;
-/** Tab 图标槽 · `symbol-md`（22px）。 */
-export const TAB_BAR_ICON_SLOT = mobileTheme.spacing['symbol-md'] as number;
+/** Tab 图标槽 · `symbol-lg`（22px）。 */
+export const TAB_BAR_ICON_SLOT = mobileTheme.spacing['symbol-lg'] as number;
 
 export const TAB_BAR_PILL_RADIUS = mobileTheme.spacing['radius-full'] as number;
 /** `EgSymbol` 尺寸 · 与 `TAB_BAR_ICON_SLOT` 同 token。 */

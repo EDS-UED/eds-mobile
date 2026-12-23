@@ -227,7 +227,7 @@ const PAGE_POP_SNIPPET = [
   '// 全平台 RN · EdsSemanticAnima(\'page-pop\') · Recipe page-pop · 整页自屏底升起 / 落回 · 顶圆角随行程收平 · 下层后退并压暗',
   'const Stack = createEgPagePopNavigator<ParamList>();',
   '',
-  '<Stack.Navigator screenOptions={egPagePopScreenOptions({ dragDismiss: true })}>',
+  '<Stack.Navigator screenOptions={egPagePopScreenOptions({ mode: \'light\' })}>',
   '  <Stack.Screen name="Verify" options={{ title: \'验证\' }}>',
   '    {() => <EgPagePop mode="light">{/* 业务内容 */}</EgPagePop>}',
   '  </Stack.Screen>',

@@ -38,9 +38,9 @@ export type EgSymbolProps = EgCommonProps & {
 
 const SYMBOL_PX: Record<EgSymbolSize, number> = {
   xs: mobileTheme.spacing['symbol-xs'] as number,
-  sm: mobileTheme.spacing['symbol-sm'] as number,
-  md: mobileTheme.spacing['symbol-md'] as number,
-  lg: mobileTheme.spacing['symbol-lg'] as number,
+  sm: mobileTheme.spacing['symbol-md'] as number,
+  md: mobileTheme.spacing['symbol-lg'] as number,
+  lg: mobileTheme.spacing['symbol-xl'] as number,
 };
 
 export function EgSymbol({

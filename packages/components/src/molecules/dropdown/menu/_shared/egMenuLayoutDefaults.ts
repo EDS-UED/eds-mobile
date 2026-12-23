@@ -84,9 +84,9 @@ export function egMenuItemSelectionIconFillTone(): 'decor' {
   return 'decor';
 }
 
-/** 选中勾渲染边长 — symbol-md（scale-5-5 · 22px）。 */
+/** 选中勾渲染边长 — symbol-lg（scale-5-5 · 22px）。 */
 export function egMenuItemSelectionIconDisplayPx(): number {
-  return mobileTheme.spacing['symbol-md'] as number;
+  return mobileTheme.spacing['symbol-lg'] as number;
 }
 
 /** 分割线左右 inset — var(--spacing-4) · 16px */

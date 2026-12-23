@@ -8,9 +8,17 @@ import {
   type ViewProps,
   type ViewStyle,
 } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 
+import { useEgSheets } from '../../organisms/sheets/egSheetsContext.js';
 import { resolveDeformMotionTokens } from './deformMotionTokens.js';
+import { sheetsExpandSpringConfig } from './sheetsMotion.js';
 
 function reanimatedBezierFromCss(cubicBezier: string) {
   const match = /cubic-bezier\(\s*([^)]+)\s*\)/.exec(cubicBezier);
@@ -35,8 +43,8 @@ export type EgEdsAnimaDeformSwapProps = Pick<ViewProps, 'testID'> & {
   style?: StyleProp<ViewStyle>;
   /**
    * 流式占位高度（父级 ScrollView / EgSheets `adaptive` 测高）。
-   * - `from`：`detents` 含 adaptive+large 时保持摘要占位，lg 下拉可先落 adaptive（EgSheets expand 推荐）。
-   * - `active`：占位随 `active` 切换。
+   * - `from`：占位始终按摘要高度。
+   * - `active`：占位随 `active` 切换（EgSheets expand：lg 下展开内容可滚动；自适应测高由 Sheet 冻结）。
    */
   flowMeasure?: EgEdsAnimaDeformSwapFlowMeasure;
   reduceMotion?: boolean;
@@ -56,6 +64,7 @@ export function EgEdsAnimaDeformSwap({
   testID,
 }: EgEdsAnimaDeformSwapProps) {
   const tokens = useMemo(() => resolveDeformMotionTokens(), []);
+  const { hosted: hostedInSheets } = useEgSheets();
   const geometryTiming = useMemo(
     () => toTimingConfig(tokens.geometryDurationMs, tokens.geometryEasing),
     [tokens.geometryDurationMs, tokens.geometryEasing],
@@ -106,13 +115,18 @@ export function EgEdsAnimaDeformSwap({
       opacityTo.value = nextTo;
       return;
     }
-    shellHeight.value = withTiming(target, geometryTiming);
+    if (hostedInSheets) {
+      shellHeight.value = withSpring(target, sheetsExpandSpringConfig);
+    } else {
+      shellHeight.value = withTiming(target, geometryTiming);
+    }
     opacityFrom.value = withTiming(nextFrom, opacityTiming);
     opacityTo.value = withTiming(nextTo, opacityTiming);
   }, [
     active,
     fromHeight,
     geometryTiming,
+    hostedInSheets,
     opacityFrom,
     opacityTiming,
     opacityTo,

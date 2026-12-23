@@ -34,7 +34,7 @@ type RnStackHeaderProps = {
 
 export type EgEdsAnimaPagePopOptions = {
   /**
-   * 自屏幕底缘下拉关闭。默认 true。
+   * 自屏幕底缘下拉关闭。默认 false。
    * Android 恒关闭：整页 Pan 与原生 ScrollView 争抢触摸。
    */
   dragDismiss?: boolean;
@@ -182,7 +182,7 @@ export function createEgEdsAnimaPagePopNavigator<ParamList extends ParamListBase
  * 全平台 RN：`EdsSemanticAnima('page-pop')` · 整页自屏底升起 / 落回 + RN `EgNavBar`。
  */
 export function EgEdsAnimaPagePop({
-  dragDismiss = true,
+  dragDismiss = false,
   mode = 'light',
   scrollEdgeEffect,
   stackHeader = 'inline',

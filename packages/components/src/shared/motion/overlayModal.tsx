@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Modal, Platform, StyleSheet } from 'react-native';
 import { ScreenStack, ScreenStackItem } from 'react-native-screens';
+import type { ScreenProps } from 'react-native-screens';
 
 import { shouldUseEgNavBarNativeStack } from '../../organisms/tab-bar/nav-bar/EgNavBar.js';
 
@@ -19,6 +20,7 @@ export function EgEdsAnimaOverlayModal({
   presentationKey = 0,
   onRequestClose,
   onShow,
+  scrollEdgeEffects,
   children,
 }: {
   visible: boolean;
@@ -29,6 +31,10 @@ export function EgEdsAnimaOverlayModal({
   presentationKey?: number;
   onRequestClose?: () => void;
   onShow?: () => void;
+  /**
+   * iOS 26+ 系统 scroll edge。缺省跟 RNS（automatic）。
+   */
+  scrollEdgeEffects?: ScreenProps['scrollEdgeEffects'];
   children: ReactNode;
 }) {
   if (!shouldUseEgNavBarNativeStack()) {
@@ -69,6 +75,7 @@ export function EgEdsAnimaOverlayModal({
           style={StyleSheet.absoluteFill}
           contentStyle={styles.transparent}
           headerConfig={{ hidden: true }}
+          scrollEdgeEffects={scrollEdgeEffects}
           onAppear={onShow}
           onDismissed={onRequestClose}
         >

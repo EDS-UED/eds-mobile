@@ -235,9 +235,9 @@ effect/themes/{theme}/base.css      --eds-shadow-* / --eds-glass-*（引用 --ed
 
 **Symbol**
 
-| `--symbol-sm` | `--symbol-md` | `--symbol-lg` | `--symbol-xl` |
-|---------------|---------------|---------------|---------------|
-| `16px` | `20px` | `22px` | `24px` |
+| `--symbol-xs` | `--symbol-sm` | `--symbol-md` | `--symbol-lg` | `--symbol-xl` |
+|---------------|---------------|---------------|---------------|---------------|
+| `12px` | `16px` | `20px` | `22px` | `24px` |
 
 **控件高度（px）**
 
@@ -542,7 +542,7 @@ RN：`@eds/mobile-tokens/fonts-native` + `expo-font`；Web：`@eds/mobile-tokens
 | `--status-danger` | `#d7462d` |
 | `--status-danger-weaken` | `#d7462d1f` |
 | `--status-warning` | `#eb9114` |
-| `--status-warning-weaken` | `#eb91141f` |
+| `--status-warning-weaken` | `#eb911429` |
 
 #### Effect 色 / Event / 文档
 

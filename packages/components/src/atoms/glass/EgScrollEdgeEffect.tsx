@@ -134,7 +134,7 @@ function EdgeMaterial({
         Platform.OS === 'android' ? (blurTargetRef ? resolveAndroidBlurMethod() : 'none') : undefined
       }
       blurReductionFactor={Platform.OS === 'android' ? 2 : undefined}
-      style={StyleSheet.absoluteFill}
+      style={styles.blurFill}
     />
   ) : null;
 
@@ -151,7 +151,11 @@ function EdgeMaterial({
     <View style={[StyleSheet.absoluteFill, { backgroundColor: tint.colors[0] }]} />
   );
 
-  if (MaskedView && LinearGradient && softMask) {
+  /**
+   * 顶栏 inset 0：整段都是 blur + 叠色，不必再套 MaskedView。
+   * iOS 上 MaskedView 包 BlurView 滚动时会偶发白帧。
+   */
+  if (MaskedView && LinearGradient && softMask && contentInset > 0) {
     const masked = (content: ReactNode) => (
       <MaskedView
         style={StyleSheet.absoluteFill}
@@ -270,6 +274,10 @@ const styles = StyleSheet.create({
   root: {
     ...StyleSheet.absoluteFill,
     overflow: 'hidden',
+  },
+  blurFill: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'transparent',
   },
   /** hard 底边 module 线 — 避免 `overflow: hidden` 裁掉 hairline。 */
   rootHard: {

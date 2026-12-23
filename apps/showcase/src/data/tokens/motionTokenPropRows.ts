@@ -155,7 +155,7 @@ export const SCENARIO_PROPS: Record<MotionScenario, DocPropRow[]> = {
     row('createEgPagePopNavigator()', '函数 → Stack', '—', '创建自下弹页栈：全平台 RN `@react-navigation/stack`'),
     row('egPagePopScreenOptions(options)', '函数 → screenOptions', '—', 'motion-page-pop：整页自屏底升起落位，顶圆角随行程收平，下层后退并压暗；离场沿原路落回屏底 + RN EgNavBar'),
     row('EgPagePop', '组件', '—', '页内本体，边距与 EgPage 同轨'),
-    row('dragDismiss', 'boolean', 'true', '自屏幕底缘下拉关闭（Android 恒关闭）'),
+    row('dragDismiss', 'boolean', 'false', '自屏幕底缘下拉关闭（Android 恒关闭）'),
     row('mode', "'light' | 'dark'", "'light'", 'NavBar 主题模式'),
     row('stackHeader', "'inline' | 'none'", "'inline'", '栈内是否绘制 EgNavBar'),
     row('options.title', 'string', '—', 'NavBar 标题，写在各 Stack.Screen 的 options'),

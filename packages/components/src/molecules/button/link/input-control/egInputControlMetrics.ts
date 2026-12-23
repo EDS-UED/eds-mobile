@@ -14,8 +14,8 @@ const spacing = mobileTheme.spacing;
  */
 export const EG_INPUT_CONTROL_BAR_HEIGHT = inputHeight('md');
 
-/** 图标 · `symbol-md`（22px）。 */
-export const EG_INPUT_CONTROL_ICON_SIZE = spacing['symbol-md'] as number;
+/** 图标 · `symbol-lg`（22px）。 */
+export const EG_INPUT_CONTROL_ICON_SIZE = spacing['symbol-lg'] as number;
 
 /** 圆钮命中 · 与 Search 关闭胶囊 `capsule-md`。 */
 export const EG_INPUT_CONTROL_ICON_HIT_SIZE = spacing['capsule-md'] as number;

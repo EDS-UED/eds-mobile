@@ -52,10 +52,10 @@ export function egButtonGlassAvatarSlotInnerPx(): number {
 }
 
 function egButtonGlassIconSymbolPx(): number {
-  return mobileTheme.spacing['symbol-md'] as number;
+  return mobileTheme.spacing['symbol-lg'] as number;
 }
 
-/** 多 icon 行主轴长 — n×symbol-md + (n−1)×spacing-4；末位为头像时换 avatar-lg。 */
+/** 多 icon 行主轴长 — n×symbol-lg + (n−1)×spacing-4；末位为头像时换 avatar-lg。 */
 export function egButtonGlassMultiIconRowLength(
   iconCount: EgGlassCapsuleIconCount,
   lastIsAvatar = false,
@@ -67,7 +67,7 @@ export function egButtonGlassMultiIconRowLength(
   return symbol * iconCount + gap * (iconCount - 1) + (lastIsAvatar ? avatar - symbol : 0);
 }
 
-/** 双 symbol 行内容宽 — 2×symbol-md + spacing-4。 */
+/** 双 symbol 行内容宽 — 2×symbol-lg + spacing-4。 */
 export function egButtonGlassDualIconRowWidth(): number {
   return egButtonGlassMultiIconRowLength(2);
 }

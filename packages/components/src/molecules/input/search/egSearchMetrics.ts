@@ -6,8 +6,8 @@ const spacing = mobileTheme.spacing;
 /** Search 唯一尺寸档 · `input-md`（48px）。 */
 export const EG_SEARCH_FIELD_HEIGHT = inputHeight('md');
 
-/** 搜索图标 · `symbol-sm`（20px）。 */
-export const EG_SEARCH_ICON_SIZE = spacing['symbol-sm'] as number;
+/** 搜索图标 · `symbol-md`（20px）。 */
+export const EG_SEARCH_ICON_SIZE = spacing['symbol-md'] as number;
 
 /** 搜索条与右侧关闭胶囊间距 · `spacing-2-5`（10px）。 */
 export const EG_SEARCH_CLOSE_GAP = spacing['spacing-2-5'] as number;

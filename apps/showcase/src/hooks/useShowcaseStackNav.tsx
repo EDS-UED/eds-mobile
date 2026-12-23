@@ -66,8 +66,12 @@ export function useShowcaseStackNav(title: string, navExtras?: UseShowcaseStackN
 
   const stackScreenOptions = useMemo(() => {
     if (native) {
-      /** 默认返回走栈级 `egNavBarNativeStackScreenOptions`（`canGoBack`）；仅 `leftNavAction` 覆盖时传 `left`。 */
-      return ({ navigation: stackNav }: { navigation: { goBack: () => void } }) => ({
+      /**
+       * `<Stack.Screen options>` 须为对象（与 Tab 首页同构）。
+       * 函数 options 不会写入系统栏，内页会落回路由名 / 空标题，scroll edge 也不再跟 hidden→soft。
+       * 页级须带 `left`：`showLeft` 且无 `left` 时会把 `headerBackVisible` 写成 true，叠上系统返回。
+       */
+      return {
         ...egNavBarNativeStackOptions({
           title,
           showLeft: true,
@@ -77,16 +81,14 @@ export function useShowcaseStackNav(title: string, navExtras?: UseShowcaseStackN
           scrollEdgeActive,
           deferScrollEdgeToScrollHandler: false,
           mode: colorTheme,
-          left: navExtras?.leftNavAction
-            ? {
-                ...navExtras.leftNavAction,
-                onPress: navExtras.leftNavAction.onPress ?? (() => stackNav.goBack()),
-              }
-            : undefined,
+          left: {
+            ...leftNavAction,
+            onPress: leftNavAction.onPress ?? (() => navigation.goBack()),
+          },
           right,
         }),
         contentStyle: { backgroundColor: pageBackground },
-      });
+      };
     }
 
     return {
@@ -95,8 +97,9 @@ export function useShowcaseStackNav(title: string, navExtras?: UseShowcaseStackN
     };
   }, [
     colorTheme,
+    leftNavAction,
     native,
-    navExtras?.leftNavAction,
+    navigation,
     pageBackground,
     right,
     scrollEdgeActive,

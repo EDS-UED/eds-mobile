@@ -3,6 +3,7 @@ import type { ThemeMode } from '@eds/mobile-components';
 export type InputControlDemoParams = {
   mode: ThemeMode;
   valueText: string;
+  showValueText: boolean;
   showNavigation: boolean;
   showTrailing: boolean;
   useCustomTrailing: boolean;
@@ -27,6 +28,7 @@ export function buildInputControlDemoParams(
   return {
     mode,
     valueText,
+    showValueText: flag(state.showValueText) ? '1' : '0',
     showNavigation: state.showNavigation === false ? '0' : '1',
     showTrailing: state.showTrailing === false ? '0' : '1',
     useCustomTrailing: flag(state.useCustomTrailing) ? '1' : '0',
@@ -52,6 +54,7 @@ export function parseInputControlDemoParams(
   return {
     mode,
     valueText,
+    showValueText: flag(params.showValueText),
     showNavigation,
     showTrailing,
     useCustomTrailing: flag(params.useCustomTrailing),

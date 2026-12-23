@@ -96,6 +96,6 @@ export function fieldPaddingHorizontal(size: ControlSize): number {
 
 export function iconSizeForControl(size: ControlSize): number {
   return size === 'xs' || size === 'sm'
-    ? (spacing['symbol-xs'] as number)
-    : (spacing['symbol-sm'] as number);
+    ? (spacing['symbol-sm'] as number)
+    : (spacing['symbol-md'] as number);
 }

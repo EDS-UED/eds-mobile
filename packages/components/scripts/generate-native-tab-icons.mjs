@@ -13,7 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const iconsDir = join(root, 'src/atoms/_assets/icons');
 const outDir = join(root, 'src/organisms/tab-bar/_shared/native-tab-icons');
 
-/** 与 token `symbol-md` / RN TabBar 图标槽一致 */
+/** 与 token `symbol-lg` / RN TabBar 图标槽一致 */
 const ICON_PT = 22;
 /** 与 token `stroke-xl`（2px）一致 — 须与 colorizeIconMarkup 同步 */
 const STROKE_LG_PX = 2;

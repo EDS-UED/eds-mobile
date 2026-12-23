@@ -8,7 +8,7 @@ import type { ControlSize } from '../../../shared/types.js';
 
 export function FieldChevron({ mode = 'light', disabled = false }: { mode?: ThemeMode; disabled?: boolean }) {
   const colors = getThemeColors(mode);
-  const iconSize = mobileTheme.spacing['symbol-xs'] as number;
+  const iconSize = mobileTheme.spacing['symbol-sm'] as number;
   return (
     <View style={[styles.box, { width: iconSize, height: iconSize }]}>
       <Text

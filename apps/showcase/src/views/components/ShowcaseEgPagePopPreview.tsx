@@ -10,7 +10,7 @@ type ShowcaseEgPagePopPreviewProps = Record<string, unknown>;
 /** EgPagePop 详情 — 卡片直达 `egPagePopScreenOptions` 全栈演示。 */
 export function ShowcaseEgPagePopPreview(props: ShowcaseEgPagePopPreviewProps) {
   const [demoOpen, setDemoOpen] = useState(false);
-  const dragDismiss = props.pagePopDragDismiss !== false;
+  const dragDismiss = props.pagePopDragDismiss === true;
 
   return (
     <View style={styles.host} testID={typeof props.testID === 'string' ? props.testID : undefined}>

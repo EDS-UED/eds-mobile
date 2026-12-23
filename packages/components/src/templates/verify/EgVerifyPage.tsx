@@ -6,7 +6,7 @@ import {
   egVerifyPageEgPageProps,
   egVerifyPageNavBar,
 } from '../../organisms/verify/egVerifyPageChrome.js';
-import { EgPage } from '../page/EgPage.js';
+import { EgPagePop } from '../page-pop/EgPagePop.js';
 import type { EgVerifyPageProps } from './EgVerifyPage.types.js';
 
 export type { EgVerifyPageProps } from './EgVerifyPage.types.js';
@@ -14,7 +14,7 @@ export type { EgVerifyPageProps } from './EgVerifyPage.types.js';
 /**
  * 全屏 Security Verify — 业务唯一入口。
  *
- * - `EgPage` + `navBar`（关闭）+ {@link egVerifyPageEgPageProps}（禁滚动 · 顶距由 `EgVerify` 自算）
+ * - `EgPagePop` + `navBar`（关闭）+ {@link egVerifyPageEgPageProps}（禁滚动 · 顶距由 `EgVerify` 自算）
  * - 内嵌 `EgVerify` `layout="page"`（环点阵 · 顶距 % · 页脚装饰确定）
  * - 锁定「确定」未传 `onLockedConfirm` 时默认 `onDismiss`
  */
@@ -98,7 +98,7 @@ export function EgVerifyPage({
     );
 
   return (
-    <EgPage
+    <EgPagePop
       mode={mode}
       testID={pageTestID}
       style={pageStyle}
@@ -110,6 +110,6 @@ export function EgVerifyPage({
       }
     >
       {verifyBody}
-    </EgPage>
+    </EgPagePop>
   );
 }

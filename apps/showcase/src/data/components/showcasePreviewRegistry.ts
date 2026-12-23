@@ -26,6 +26,7 @@ const showcasePreviewLoaders: Record<string, ShowcasePreviewLoader> = {
   EgSheets: () => require('@/views/components/ShowcaseSheetsPreview').ShowcaseSheetsPreview,
   EgVerify: () => require('@/views/components/ShowcaseVerifyPreview').ShowcaseVerifyPreview,
   EgPage: () => require('@/views/components/ShowcaseEgPagePreview').ShowcaseEgPagePreview,
+  EgPagePop: () => require('@/views/components/ShowcaseEgPagePopPreview').ShowcaseEgPagePopPreview,
   EgPageShot: () => require('@/views/components/ShowcaseEgPageShotPreview').ShowcaseEgPageShotPreview,
   EgSplitPage: () => require('@/views/components/ShowcaseEgSplitPagePreview').ShowcaseEgSplitPagePreview,
   EgSwitch: () => require('@/views/components/ShowcaseEgSwitchPreview').ShowcaseEgSwitchPreview,

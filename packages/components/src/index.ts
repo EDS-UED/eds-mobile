@@ -598,6 +598,11 @@ export {
   shouldUseEgEdsAnimaNativePage,
 } from './shared/motion/EgEdsAnimaPage.js';
 export type { EgEdsAnimaPageDirection, EgEdsAnimaPageOptions } from './shared/motion/EgEdsAnimaPage.js';
+export {
+  EgEdsAnimaPagePop,
+  createEgEdsAnimaPagePopNavigator,
+} from './shared/motion/EgEdsAnimaPagePop.js';
+export type { EgEdsAnimaPagePopOptions } from './shared/motion/EgEdsAnimaPagePop.js';
 export { EgEdsAnimaPageShot, EgEdsAnimaPageShotTrigger } from './shared/motion/EgEdsAnimaPageShot.js';
 export type {
   EgEdsAnimaPageShotPageApi,
@@ -627,6 +632,12 @@ export {
   useEgPageContentRevealClock,
 } from './templates/page/index.js';
 export type { EgPageProps, EgPageScrollViewHandle, EgPageDirection, EgPageScreenOptions, EgPageContentPaddingTopPreset } from './templates/page/index.js';
+export {
+  EgPagePop,
+  createEgPagePopNavigator,
+  egPagePopScreenOptions,
+} from './templates/page-pop/index.js';
+export type { EgPagePopProps, EgPagePopScreenOptions } from './templates/page-pop/index.js';
 export {
   EgVerifyPage,
   egVerifyScreenOptions,

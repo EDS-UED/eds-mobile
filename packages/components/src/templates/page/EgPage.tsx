@@ -158,7 +158,7 @@ export function EgPage({
             onScroll?.(event);
           };
           /**
-           * iOS 26+ 页内顶栏把内容放进 `GlassMaskScrollEdgeHost` 的 ScreenStack。
+           * iOS 26+ 且 `nativeScrollEdge` 时，页内顶栏把内容放进 `GlassMaskScrollEdgeHost` 的 ScreenStack。
            * 附加条必须和 TextInput 同屏，出口在栈外时 `didMoveToWindow` 绑不上，
            * 密码框会露出系统 Passwords 条，逐字 `reloadInputViews` 还会闪。
            */

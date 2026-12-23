@@ -4,11 +4,8 @@ import {
 } from '@/navigation/ShowcaseSectionStack';
 import { showcaseStackRouteOptions } from '@/navigation/showcaseStackLayoutOptions';
 import { showcaseVerifyDemoScreenOptions } from '@/navigation/showcaseVerifyDemoStackOptions';
-import { useShowcaseThemeContext } from '@/theme/ShowcaseThemeProvider';
 
 export default function ComponentsLayout() {
-  const { colorTheme } = useShowcaseThemeContext();
-
   return (
     <ShowcaseSectionStack>
       <ShowcaseSectionStackScreen name="index" options={showcaseStackRouteOptions('')} />
@@ -24,7 +21,7 @@ export default function ComponentsLayout() {
       />
       <ShowcaseSectionStackScreen
         name="verify-demo"
-        options={showcaseVerifyDemoScreenOptions(colorTheme) as never}
+        options={showcaseVerifyDemoScreenOptions() as never}
       />
       <ShowcaseSectionStackScreen
         name="keyboard-demo"

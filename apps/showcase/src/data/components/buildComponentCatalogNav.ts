@@ -64,6 +64,7 @@ export const FAMILY_LABELS: Record<string, string> = {
   item: 'Item 设置行',
   index: 'Index 索引',
   page: 'Page 页面',
+  'page-pop': 'Page Pop 自下弹页',
   'page-shot': 'Page Shot 弹层页',
   'split-page': 'Split Page 分栏页',
   symbol: 'Symbol 图标',
@@ -146,6 +147,10 @@ const SHOWCASE_NAV_PROMOTE_BY_SLUG: Record<
   'page-body': {
     family: 'page',
     directory: 'packages/components/src/templates/page',
+  },
+  'page-pop-body': {
+    family: 'page-pop',
+    directory: 'packages/components/src/templates/page-pop',
   },
   'page-shot-body': {
     family: 'page-shot',
@@ -461,6 +466,7 @@ const FAMILY_EG_EXPORT_OVERRIDES: Record<string, string> = {
   verify: 'EgVerify',
   keyboard: 'EgKeyBoard',
   page: 'EgPage',
+  'page-pop': 'EgPagePop',
   'page-shot': 'EgPageShot',
   tab: 'EgTab',
   'segmented-control': 'EgSegmentedControl',
@@ -534,6 +540,9 @@ export function familyTierRowHint(nav: ComponentFamilyNav): string {
   if (nav.family === 'page') {
     return '常规页面';
   }
+  if (nav.family === 'page-pop') {
+    return '自下全屏弹页';
+  }
   if (nav.family === 'page-shot') {
     return '弹窗页面';
   }
@@ -576,6 +585,7 @@ const FAMILY_TIER_DIRECT_DETAIL_SLUG: Partial<Record<string, string>> = {
   verify: 'verify-body',
   keyboard: 'keyboard-body',
   page: 'page-body',
+  'page-pop': 'page-pop-body',
   'page-shot': 'page-shot-body',
   'split-page': 'split-page-body',
 };

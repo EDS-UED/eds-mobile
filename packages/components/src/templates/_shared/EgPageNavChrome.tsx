@@ -94,7 +94,8 @@ export function EgPageNavChrome({
     [navScrollHandler, scrollY],
   );
 
-  const nativeEdge = isIos26OrLater();
+  /** iOS 26+ 且本页驱动系统 scroll edge 时才把内容放进 ScreenStack；RN 栈 / page-pop 走 RN 遮罩，避免转场卡片里套原生栈。 */
+  const nativeEdge = nativeScrollEdge && isIos26OrLater();
   const [insetLocked, setInsetLocked] = useState(!nativeEdge);
   const lockInset = useCallback(() => setInsetLocked(true), []);
   const [nativeEdgeHeight, setNativeEdgeHeight] = useState(0);
@@ -147,6 +148,34 @@ export function EgPageNavChrome({
     ) : null;
 
   const styles = egPageNavBarUiStyles;
+  const navBarNode = (
+    <EgNavBar
+      chromeContext="overlay"
+      mode={mode}
+      title={navBar.title}
+      titleAlign="leading"
+      leadingTitleInset={0}
+      contentPaddingHorizontal={PANE_NAV_BAR_PADDING_HORIZONTAL}
+      showLeft={false}
+      showRight={false}
+      titleContent={
+        <EgPageNavBarContent
+          title={navBar.title}
+          titleAlign={navBar.titleAlign ?? 'leading'}
+          titleStyle={titleStyle}
+          slots={slots}
+          mode={mode}
+          testID={testID ? `${testID}-nav-bar` : undefined}
+        />
+      }
+      background={navBar.background ?? (pinned ? 'auto' : 'hidden')}
+      scrollEdgeEffect="soft"
+      scrollOffset={navScroll.scrollOffset}
+      topInset={navTop}
+      manageStatusBar={false}
+      testID={testID ? `${testID}-nav-bar` : undefined}
+    />
+  );
 
   return (
     <EgSideToolbarContext.Provider value={toolbarHost}>
@@ -161,43 +190,20 @@ export function EgPageNavChrome({
         {rail?.side === 'leading' ? railView : null}
         <View style={styles.chromeMain}>
           <View style={styles.chromeInner}>
-            <GlassMaskScrollEdgeHost
-              mode={mode}
-              edgeEffect="soft"
-              active={pinned && navScroll.scrollEdgeActive}
-              onEdgeHeightChange={onNativeEdgeHeight}
-            >
-              {children(bindings)}
-            </GlassMaskScrollEdgeHost>
+            {nativeEdge ? (
+              <GlassMaskScrollEdgeHost
+                mode={mode}
+                edgeEffect="soft"
+                active={pinned && navScroll.scrollEdgeActive}
+                onEdgeHeightChange={onNativeEdgeHeight}
+              >
+                {children(bindings)}
+              </GlassMaskScrollEdgeHost>
+            ) : (
+              children(bindings)
+            )}
             <Animated.View style={[styles.navFollow, navFollowStyle]} pointerEvents="box-none">
-              <GlassMaskScrollEdgeScope>
-                <EgNavBar
-                  chromeContext="overlay"
-                  mode={mode}
-                  title={navBar.title}
-                  titleAlign="leading"
-                  leadingTitleInset={0}
-                  contentPaddingHorizontal={PANE_NAV_BAR_PADDING_HORIZONTAL}
-                  showLeft={false}
-                  showRight={false}
-                  titleContent={
-                    <EgPageNavBarContent
-                      title={navBar.title}
-                      titleAlign={navBar.titleAlign ?? 'leading'}
-                      titleStyle={titleStyle}
-                      slots={slots}
-                      mode={mode}
-                      testID={testID ? `${testID}-nav-bar` : undefined}
-                    />
-                  }
-                  background={navBar.background ?? (pinned ? 'auto' : 'hidden')}
-                  scrollEdgeEffect="soft"
-                  scrollOffset={navScroll.scrollOffset}
-                  topInset={navTop}
-                  manageStatusBar={false}
-                  testID={testID ? `${testID}-nav-bar` : undefined}
-                />
-              </GlassMaskScrollEdgeScope>
+              {nativeEdge ? <GlassMaskScrollEdgeScope>{navBarNode}</GlassMaskScrollEdgeScope> : navBarNode}
             </Animated.View>
           </View>
         </View>

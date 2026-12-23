@@ -13,6 +13,7 @@ function resolveFamily(entry: ShowcaseCatalogEntry): string {
   }
   const slug = entry.slug;
   if (slug.startsWith('page-shot')) return 'page-shot';
+  if (slug.startsWith('page-pop')) return 'page-pop';
   if (slug.startsWith('page-')) return 'page';
   if (slug.includes('tab-bar')) return 'tab-bar';
   if (slug.includes('glass')) return 'glass';

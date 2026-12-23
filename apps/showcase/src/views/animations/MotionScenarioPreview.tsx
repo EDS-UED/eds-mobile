@@ -25,6 +25,7 @@ import {
 import type { ShowcaseColorMap } from '@/hooks/useShowcaseColors';
 import { ShowcaseSheetsPreview } from '@/views/components/ShowcaseSheetsPreview';
 import { ShowcasePageNavigationDemo } from '@/views/animations/ShowcasePageNavigationDemo';
+import { ShowcasePagePopNavigationDemo } from '@/views/animations/ShowcasePagePopNavigationDemo';
 import { edsTokenFont } from '@/views/shared/resolveEdsTheme';
 import { showcaseTheme as theme } from '@/views/shared/showcaseTheme';
 
@@ -118,6 +119,12 @@ export function MotionScenarioPreview({
             dragDismiss={customize.pageDragDismiss}
             contentWave={customize.pageContentWave}
           />
+        </View>
+      );
+    case 'page-pop':
+      return (
+        <View style={styles.previewBlock}>
+          <ShowcasePagePopNavigationDemo dragDismiss={customize.pageDragDismiss} />
         </View>
       );
     case 'page-shot':

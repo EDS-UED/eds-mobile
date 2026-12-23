@@ -136,9 +136,10 @@
       "label": "Sheets Page",
       "springRef": "sheets-page",
       "timingRef": "sheets-page-forward-in",
+      "cssRecipe": "motion-recipe-sheets-page",
       "velocityAware": false,
       "interruptible": true,
-      "notes": "上下级 Sheet 切换（已有 EgSheets 呈现时再呈现的 EgSheets）· 视觉上始终一张卡片：上下级同一 spring.sheets-page 伸缩卡片外形（高度 / 边距 / 圆角）自上级档位到下级档位（返回反向），卡片底不做透明度；仅内容层以卡片底边中点缩放 + 交叉淡化：进入 上级 1 → scale-sheets-page-advance、下级 scale-sheets-page-recede → 1；返回 下级 1 → recede、上级 advance → 1 · 透明度 timing.sheets-page-forward-* / back-* · 遮罩仅最底层 Sheet 绘制 · 非独立 Semantic"
+      "notes": "上下级 Sheet 切换（已有 EgSheets 呈现时再呈现的 EgSheets）· 视觉上始终一张卡片：上下级同一 spring.sheets-page 伸缩卡片外形（高度 / 边距 / 圆角）自上级档位到下级档位（返回反向），卡片底不做透明度；仅内容层以卡片底边中点缩放 + 交叉淡化：进入 上级 1 → scale-sheets-page-advance、下级 scale-sheets-page-recede → 1；返回 下级 1 → recede、上级 advance → 1 · 透明度 timing.sheets-page-forward-* / back-* · 遮罩仅最底层 Sheet 绘制 · 非独立 Semantic · 与 Semantic page-pop 无关"
     },
     {
       "id": "page",
@@ -158,6 +159,25 @@
       "velocityAware": true,
       "interruptible": true,
       "notes": "返回 · 当前页右移离场、下层页整屏同速推回（非视差）轻回弹；左缘侧滑跟手松手继承速度 · iOS 26+ 原生栈为系统 pop · 非独立 Semantic"
+    },
+    {
+      "id": "page-pop",
+      "label": "Page Pop",
+      "springRef": "page-pop-in",
+      "cssRecipe": "motion-recipe-page-pop",
+      "semanticClass": "motion-page-pop",
+      "velocityAware": true,
+      "interruptible": true,
+      "notes": "自下全屏弹页入场 · 整页自屏底外升起落位 · 顶圆角 radius-2xl 随进度收到 0 · 下层后退成圆角卡片并压暗 · spring.page-pop-in 临界夹取 · 与 Recipe sheets-page 独立"
+    },
+    {
+      "id": "page-pop-dismiss",
+      "label": "Page Pop Dismiss",
+      "springRef": "page-pop-out",
+      "cssRecipe": "motion-recipe-page-pop",
+      "velocityAware": true,
+      "interruptible": true,
+      "notes": "自下全屏弹页离场 · 整页沿原路落回屏底外 · 顶圆角随进度回到 radius-2xl · 下层还原、压暗退去 · spring.page-pop-out 临界阻尼 · 非独立 Semantic"
     },
     {
       "id": "page-shot",
@@ -245,6 +265,16 @@
           "name": "motion-duration-page-shot",
           "value": "var(--motion-6)",
           "comment": "400ms · Page Shot 弹层页面 / 卡片展开 / 收起（CSS 近似 spring page-shot-open / close）"
+        },
+        {
+          "name": "motion-duration-sheets-page",
+          "value": "var(--motion-2)",
+          "comment": "180ms · Sheets Page 内容缩放交叉（CSS 近似 spring sheets-page · ≈ 170ms 落定）"
+        },
+        {
+          "name": "motion-duration-page-pop",
+          "value": "var(--motion-6)",
+          "comment": "400ms · Page Pop 自下弹页入场 / 离场（CSS 近似 spring page-pop-in / page-pop-out）"
         },
         {
           "name": "motion-delay-layout-deform-content-swap",
@@ -337,6 +367,14 @@
         {
           "name": "motion-recipe-page-shot",
           "value": "transform var(--motion-duration-page-shot) var(--motion-easing-page), top var(--motion-duration-page-shot) var(--motion-easing-page), left var(--motion-duration-page-shot) var(--motion-easing-page), width var(--motion-duration-page-shot) var(--motion-easing-page), height var(--motion-duration-page-shot) var(--motion-easing-page), border-radius var(--motion-duration-page-shot) var(--motion-easing-page)"
+        },
+        {
+          "name": "motion-recipe-sheets-page",
+          "value": "transform var(--motion-duration-sheets-page) var(--motion-easing-standard), opacity var(--motion-duration-sheets-page) var(--motion-easing-standard)"
+        },
+        {
+          "name": "motion-recipe-page-pop",
+          "value": "transform var(--motion-duration-page-pop) var(--motion-easing-page), opacity var(--motion-duration-page-pop) var(--motion-easing-page), border-radius var(--motion-duration-page-pop) var(--motion-easing-page)"
         }
       ]
     }
@@ -357,6 +395,8 @@
     { "name": "motion-duration-menu", "value": "var(--motion-0)" },
     { "name": "motion-duration-sheets", "value": "var(--motion-0)" },
     { "name": "motion-duration-page", "value": "var(--motion-0)" },
-    { "name": "motion-duration-page-shot", "value": "var(--motion-0)" }
+    { "name": "motion-duration-page-shot", "value": "var(--motion-0)" },
+    { "name": "motion-duration-sheets-page", "value": "var(--motion-0)" },
+    { "name": "motion-duration-page-pop", "value": "var(--motion-0)" }
   ]
 }

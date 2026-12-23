@@ -46,6 +46,7 @@ export const SHOWCASE_GLASS_BUTTON_BODY_SLUG = 'glass-button-body';
 export const SHOWCASE_SYMBOL_BUTTON_BODY_SLUG = 'symbol-button-body';
 
 export const SHOWCASE_PAGE_BODY_SLUG = 'page-body';
+export const SHOWCASE_PAGE_POP_BODY_SLUG = 'page-pop-body';
 export const SHOWCASE_PAGE_SHOT_BODY_SLUG = 'page-shot-body';
 export const SHOWCASE_SPLIT_PAGE_BODY_SLUG = 'split-page-body';
 
@@ -247,6 +248,16 @@ export const SHOWCASE_INFRA_CATALOG: ShowcaseInfraEntry[] = [
     tier: 'templates',
     family: 'page',
     slug: SHOWCASE_PAGE_BODY_SLUG,
+    figmaPage: INFRA_PAGE,
+    kind: 'component',
+  },
+  {
+    figmaName: 'EgPagePop',
+    showcaseLabel: '自下全屏弹页 · egPagePopScreenOptions · motion-page-pop',
+    exportName: 'EgPagePop',
+    tier: 'templates',
+    family: 'page-pop',
+    slug: SHOWCASE_PAGE_POP_BODY_SLUG,
     figmaPage: INFRA_PAGE,
     kind: 'component',
   },

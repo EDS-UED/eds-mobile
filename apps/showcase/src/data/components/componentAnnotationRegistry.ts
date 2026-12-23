@@ -23,6 +23,20 @@ export const componentAnnotationBySlug: Record<string, ShowcaseComponentAnnotati
     },
     true,
   ),
+  'page-pop-body': assembleComponentAnnotationDoc(
+    {
+      style: ['`EgPagePop` 滚动容器默认底 `box-page`；页内契约与 `EgPage` 相同。'],
+      layout: [
+        '水平内边距 `spacing-5`（20px）',
+        '底部内边距 `spacing-10`（40px）',
+        '栈须 `createEgPagePopNavigator` + `egPagePopScreenOptions`',
+      ],
+      platform: ['全平台 RN `@react-navigation/stack`；不用 iOS 26+ native-stack `slide_from_bottom`。'],
+      motion: ['`EdsSemanticAnima(\'page-pop\')` · 整页自屏底升起落位，顶圆角随行程收平，下层后退并压暗；离场沿原路落回屏底。'],
+      other: ['预览卡片直达全栈演示浮层（`createEgPagePopNavigator` + `egPagePopScreenOptions`）'],
+    },
+    true,
+  ),
   'page-shot-body': assembleComponentAnnotationDoc(
     {
       style: ['`EgPageShot` 全屏弹层区背景 `box-page`（与页内 Scroll 色一致）。'],
@@ -112,7 +126,7 @@ export const componentAnnotationBySlug: Record<string, ShowcaseComponentAnnotati
       layout: ['符号区 104 · 内圈 91 · 图标 42 · 输入 `input-xl`。'],
       motion: ['`EgVerifyRingDots` 追光 · `EgDoneTick` 成功描边动画。'],
       other: [
-        '详情「预览」→ `verify-demo` · 业务同款 `EgVerifyPage` + `egVerifyScreenOptions` · 禁滚动 · 顶距 % 由 `EgVerify` 自算 · 页脚装饰确定。',
+        '详情「预览」→ 窗口浮层全屏演示 · 业务同款 `EgVerifyPage` + `egVerifyScreenOptions`（`EgPagePop` · `motion-page-pop`）· 禁滚动 · 顶距 % 由 `EgVerify` 自算 · 页脚装饰确定。',
       ],
     },
     true,

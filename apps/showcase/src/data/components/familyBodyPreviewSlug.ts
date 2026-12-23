@@ -27,5 +27,6 @@ export const familyBodyPreviewSlug: Record<string, string> = {
   'sheets-body': 'sheets-body',
   'verify-body': 'verify-body',
   'page-body': 'page-body',
+  'page-pop-body': 'page-pop-body',
   'page-shot-body': 'page-shot-body',
 };

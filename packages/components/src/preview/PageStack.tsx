@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type {
@@ -11,6 +11,7 @@ import {
   useEgPageContentWaveOption,
 } from '../shared/motion/EgPageContentReveal.js';
 import { EgPage } from '../templates/page/EgPage.js';
+import type { EgPageProps } from '../templates/page/EgPage.types.js';
 import { EgPageShotContent } from '../templates/page-shot/EgPageShotContent.js';
 import { edsFontStyle } from '../shared/fontFamily.js';
 import { getThemeColors, mobileTheme, type ThemeMode } from '../theme/index.js';
@@ -38,6 +39,7 @@ export function PageStackDemoPage({
   pageShotApi,
   pageShotLayer = 'stack-page',
   contentWave,
+  Page = EgPage,
 }: {
   mode: ThemeMode;
   title: string;
@@ -56,6 +58,8 @@ export function PageStackDemoPage({
   pageShotApi?: EgEdsAnimaPageShotRootApi | EgEdsAnimaPageShotPageApi;
   pageShotLayer?: 'modal-root' | 'stack-page';
   contentWave?: boolean;
+  /** 页壳。默认 `EgPage`；page-pop 演示传 `EgPagePop`，与业务入口 1:1。 */
+  Page?: ComponentType<EgPageProps>;
 }) {
   const colors = getThemeColors(mode);
   const primary = colors['text-base-primary'] as string;
@@ -146,7 +150,7 @@ export function PageStackDemoPage({
       );
     }
     return (
-      <EgPage
+      <Page
         mode={mode}
         topInset={topInset}
         scrollTopInset={topInset > 0 ? topInset : undefined}
@@ -156,7 +160,7 @@ export function PageStackDemoPage({
         {...pageWaveProps}
       >
         {list}
-      </EgPage>
+      </Page>
     );
   }
   return (

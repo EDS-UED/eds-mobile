@@ -200,6 +200,26 @@
       ]
     },
     {
+      "comment": "Page Pop · 自下全屏弹页（独立于 Sheets Page）",
+      "tokenList": [
+        {
+          "name": "motion-ratio-page-pop-offset",
+          "value": "1",
+          "comment": "入场起点 / 离场终点纵向位移 = 屏高 × 1（整页自屏底外升起 / 落回屏底外）"
+        },
+        {
+          "name": "motion-scale-page-pop-under",
+          "value": "0.94",
+          "comment": "被覆盖页后退 scale · 新页在位时下层收到 0.94，离场还原"
+        },
+        {
+          "name": "motion-opacity-page-pop-dim",
+          "value": "0.28",
+          "comment": "被覆盖页压暗强度（× material-same-black）· 随新页进度 0 → 此值"
+        }
+      ]
+    },
+    {
       "comment": "Opacity · Sheets 遮罩",
       "tokenList": [
         {
@@ -406,6 +426,20 @@
       "blendDuration": 0.10,
       "reanimated": { "damping": 25, "stiffness": 273, "mass": 1 },
       "comment": "Recipe page-back · 当前页右移离场 · 下层页整屏同速推回 约 2.6% 轻过冲（侧滑返回继承手势速度）"
+    },
+    "page-pop-in": {
+      "response": 0.44,
+      "dampingFraction": 1.0,
+      "blendDuration": 0.12,
+      "reanimated": { "damping": 29, "stiffness": 204, "mass": 1 },
+      "comment": "Semantic page-pop · 整页自屏底升起落位 · 临界阻尼、夹取不过冲"
+    },
+    "page-pop-out": {
+      "response": 0.38,
+      "dampingFraction": 1.0,
+      "blendDuration": 0.10,
+      "reanimated": { "damping": 33, "stiffness": 273, "mass": 1 },
+      "comment": "Recipe page-pop-dismiss · 整页落回屏底外 · 临界阻尼、无过冲"
     },
     "page-shot-open": {
       "response": 0.44,

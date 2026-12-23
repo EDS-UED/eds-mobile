@@ -223,6 +223,7 @@ export const previewComponentLoaders: Record<string, PreviewLoader> = {
   EgDataList: () => require('../organisms/data-list/EgDataList.js').EgDataList,
   EgTabBarText: () => require('../organisms/tab-bar/tab-bar-text/EgTabBarText.js').EgTabBarText,
   EgPage: () => require('../templates/page/EgPage.js').EgPage,
+  EgPagePop: () => require('../templates/page-pop/EgPagePop.js').EgPagePop,
   EgPageShot: () => require('../templates/page-shot/EgPageShot.js').EgPageShot,
   EgSplitPage: () => require('../templates/split-page/EgSplitPage.js').EgSplitPage,
 };

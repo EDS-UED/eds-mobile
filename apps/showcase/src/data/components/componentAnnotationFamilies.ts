@@ -120,6 +120,11 @@ const FAMILY_SPECS: Record<string, FamilySpec> = {
     style: ['滚动区背景 `box-page`（`backgroundColor` / `style` 可覆盖）。'],
     layout: ['水平 `spacing-5` · 底 `spacing-10` · 顶 `contentPaddingTop` 默认 lg（12px）。'],
   },
+  'page-pop': {
+    style: ['滚动区背景 `box-page`（与 EgPage 同色票）。'],
+    layout: ['页内边距与 EgPage 同轨；栈为全平台 RN JS 栈。'],
+    motion: ['`EdsSemanticAnima(\'page-pop\')` · 整页自屏底升起落位，顶圆角随行程收平，下层后退并压暗；离场沿原路落回屏底。'],
+  },
   'page-shot': {
     style: ['弹层全屏区背景 `box-page` · 与 EgPage 同色票。'],
     layout: ['全屏宿主；内层仍用 EgPage content 边距契约（由组合方式决定）。'],

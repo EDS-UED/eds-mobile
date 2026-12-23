@@ -307,8 +307,8 @@ function verifyBodyDoc(): RnDocConfig {
   return {
     componentTag: 'EgVerify',
     previewSlug: 'verify-body',
-    importCode: `// 业务全屏路由 · EgVerifyPage + egVerifyScreenOptions（与 Showcase verify-demo 一致）
-import { EgVerifyPage, egVerifyScreenOptions } from '@eds/mobile-components';
+    importCode: `// 业务全屏路由 · EgVerifyPage + egVerifyScreenOptions（EgPagePop · motion-page-pop · 与 Showcase verify-demo 一致）
+import { EgVerifyPage, createEgPagePopNavigator, egVerifyScreenOptions } from '@eds/mobile-components';
 // 详情内联 preview 才用 EgVerify layout="embedded"`,
     customizeDefaults: { ...verifyCustomizeDefaults },
     customizeControls: verifyCustomizeControls,
@@ -477,6 +477,45 @@ import {
   {/* 默认 左右 20 · 底 40 · 顶边距可 contentPaddingTop 或 contentContainerStyle 覆盖 */}
 </EgPage>`;
     },
+  };
+}
+
+function pagePopBodyDoc(): RnDocConfig {
+  return {
+    componentTag: 'EgPagePop',
+    previewSlug: 'page-pop-body',
+    importCode: `// EgPagePop 本体 + createEgPagePopNavigator / egPagePopScreenOptions（EgEdsAnimaPagePop · EdsSemanticAnima('page-pop')）
+import {
+  createEgPagePopNavigator,
+  egPagePopScreenOptions,
+  EgPagePop,
+} from '@eds/mobile-components';`,
+    customizeDefaults: { mode: 'light', pagePopDragDismiss: true },
+    customizeControls: [{ kind: 'boolean', key: 'pagePopDragDismiss', label: '拖拽关闭' }],
+    propRows: [
+      { name: 'mode', type: "'light' | 'dark'", defaultValue: "'light'", description: '主题 · 页面底色 box-page' },
+      { name: 'children', type: 'ReactNode', defaultValue: '—', description: '滚动内容插槽 · 边距与 EgPage 同轨' },
+      {
+        name: 'createEgPagePopNavigator',
+        type: '函数 → Stack',
+        defaultValue: '—',
+        description: '全平台 RN JS 栈 · 不用 iOS 26+ native-stack',
+      },
+      {
+        name: 'egPagePopScreenOptions',
+        type: '函数 → screenOptions',
+        defaultValue: '—',
+        description: "motion-page-pop · dragDismiss 默认 true · Android 恒关闭拖拽",
+      },
+    ],
+    propQueryKeys: ['mode', 'pagePopDragDismiss'],
+    buildUsageSnippet: () => `const Stack = createEgPagePopNavigator<ParamList>();
+<Stack.Navigator screenOptions={egPagePopScreenOptions({ mode: 'light' })}>
+  …
+</Stack.Navigator>
+<EgPagePop mode="light">
+  {/* 边距与 EgPage 同轨 */}
+</EgPagePop>`,
   };
 }
 
@@ -2779,6 +2818,7 @@ export const rnDocBySlug: Record<string, RnDocConfig> = {
   'sheets-body': sheetsBodyDoc(),
   'verify-body': verifyBodyDoc(),
   'page-body': pageBodyDoc(),
+  'page-pop-body': pagePopBodyDoc(),
   'page-shot-body': pageShotBodyDoc(),
   'split-page-body': splitPageBodyDoc(),
   'data-list-body': dataListBodyDoc(),

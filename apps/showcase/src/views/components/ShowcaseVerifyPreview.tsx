@@ -1,14 +1,18 @@
 import type { ThemeMode } from '@eds/mobile-components';
-import { router } from 'expo-router';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { buildVerifyDemoParams } from '@/data/components/verifyDemoParams';
+import {
+  buildVerifyDemoParams,
+  parseVerifyDemoParams,
+} from '@/data/components/verifyDemoParams';
 import {
   verifyCustomizeControls,
   verifyCustomizeDefaults,
 } from '@/data/components/verifyCustomizeModel';
+import { ShowcasePagePopOverlay } from '@/views/animations/ShowcasePagePopOverlay';
 import { ShowcaseCardRow } from '@/views/shared/ShowcaseCardRow';
+import { ShowcaseVerifyDemoStack } from '@/views/components/ShowcaseVerifyDemoView';
 import { showcaseTheme } from '@/views/shared/showcaseTheme';
 
 type ShowcaseVerifyPreviewProps = Record<string, unknown> & {
@@ -28,23 +32,40 @@ function resolveVerifyPreviewHint(props: Record<string, unknown>): string {
     stateControl?.kind === 'select'
       ? stateControl.options.find((option) => option.value === state)?.label ?? state
       : state;
-  return `${typeLabel} · ${stateLabel} · EgPage 全屏演示`;
+  return `${typeLabel} · ${stateLabel} · EgPagePop 全屏演示`;
 }
 
-/** EgVerify 详情 — 与 EgSheets 同构：预览区卡片点按进入演示。 */
+/**
+ * EgVerify 详情预览 — 与 EgPagePop 同构：窗口浮层承载内层 page-pop 栈。
+ * 不走 native stack `verify-demo`，避免 iOS 26+ 宿主先压暗再揭开。
+ */
 export function ShowcaseVerifyPreview(props: ShowcaseVerifyPreviewProps) {
   const hint = useMemo(() => resolveVerifyPreviewHint(props), [props]);
+  const demo = useMemo(
+    () => parseVerifyDemoParams(buildVerifyDemoParams(props)),
+    [props],
+  );
+  const [open, setOpen] = useState(false);
+  const [overlayReady, setOverlayReady] = useState(false);
 
-  const openDemo = () => {
-    router.push({
-      pathname: '/(components)/verify-demo',
-      params: buildVerifyDemoParams(props),
-    });
-  };
+  useEffect(() => {
+    if (!open) setOverlayReady(false);
+  }, [open]);
 
   return (
     <View style={styles.host} testID={typeof props.testID === 'string' ? props.testID : undefined}>
-      <ShowcaseCardRow title="预览" hint={hint} onPress={openDemo} />
+      <ShowcaseCardRow title="预览" hint={hint} onPress={() => setOpen(true)} />
+      <ShowcasePagePopOverlay
+        visible={open}
+        onShow={() => setOverlayReady(true)}
+        onRequestClose={() => setOpen(false)}
+      >
+        <ShowcaseVerifyDemoStack
+          demo={demo}
+          ready={overlayReady}
+          onExit={() => setOpen(false)}
+        />
+      </ShowcasePagePopOverlay>
     </View>
   );
 }

@@ -13,6 +13,7 @@ export type MotionScenarioId =
   | 'menu'
   | 'sheets'
   | 'page'
+  | 'page-pop'
   | 'page-shot';
 
 export type MotionScenarioCustomizeState = {
@@ -192,6 +193,10 @@ export function motionScenarioCustomizeControls(scenario: MotionScenarioId): Doc
 
   if (scenario === 'page') {
     return [{ kind: 'boolean', key: 'pageContentWave', label: '内容波浪', row: 0 }];
+  }
+
+  if (scenario === 'page-pop') {
+    return [{ kind: 'boolean', key: 'pageDragDismiss', label: '拖拽关闭', row: 0 }];
   }
 
   if (scenario === 'amount-input') {

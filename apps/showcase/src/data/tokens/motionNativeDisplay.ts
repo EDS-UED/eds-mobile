@@ -221,6 +221,19 @@ const PAGE_SNIPPET = [
   '</Stack.Navigator>',
 ].join('\n');
 
+const PAGE_POP_SNIPPET = [
+  "import { createEgPagePopNavigator, egPagePopScreenOptions, EgPagePop } from '@eds/mobile-components';",
+  '',
+  '// 全平台 RN · EdsSemanticAnima(\'page-pop\') · Recipe page-pop · 整页自屏底升起 / 落回 · 顶圆角随行程收平 · 下层后退并压暗',
+  'const Stack = createEgPagePopNavigator<ParamList>();',
+  '',
+  '<Stack.Navigator screenOptions={egPagePopScreenOptions({ dragDismiss: true })}>',
+  '  <Stack.Screen name="Verify" options={{ title: \'验证\' }}>',
+  '    {() => <EgPagePop mode="light">{/* 业务内容 */}</EgPagePop>}',
+  '  </Stack.Screen>',
+  '</Stack.Navigator>',
+].join('\n');
+
 const PAGE_SHOT_SNIPPET = [
   "import { EgPage, EgPageShot, EgPageShotContent, EgPageShotTrigger } from '@eds/mobile-components';",
   '',
@@ -268,6 +281,8 @@ export function motionScenarioUsageSnippet(scenarioId: string): string {
       return SHEETS_SNIPPET;
     case 'page':
       return PAGE_SNIPPET;
+    case 'page-pop':
+      return PAGE_POP_SNIPPET;
     case 'page-shot':
       return PAGE_SHOT_SNIPPET;
     default:
@@ -306,6 +321,11 @@ export function resolveMotionTokenLiveNativeSnippet(
       case 'page':
       case 'page-back':
         return PAGE_SNIPPET;
+      case 'sheets-page':
+        return SHEETS_SNIPPET;
+      case 'page-pop':
+      case 'page-pop-dismiss':
+        return PAGE_POP_SNIPPET;
       case 'page-shot':
       case 'page-shot-dismiss':
         return PAGE_SHOT_SNIPPET;
@@ -332,6 +352,8 @@ export function resolveMotionTokenLiveNativeSnippet(
         return SHEETS_SNIPPET;
       case 'page':
         return PAGE_SNIPPET;
+      case 'page-pop':
+        return PAGE_POP_SNIPPET;
       case 'page-shot':
         return PAGE_SHOT_SNIPPET;
       default:

@@ -221,6 +221,7 @@ dist 内容之外的变更（新增 / 升级依赖、package `exports`、native 
 - **已声明**的原生增强：仅在该组件 / 场景入口内叠加；**不得**改 token 语义或 Eg* 对外契约；原生不可用 → 仍呈现 RN + token 外观（见 §6.1），**不得空白**。
 - **已声明 · Android 平滑圆角**：`SmoothCornerView`（`packages/components/android` · Expo 模块 `EdsSmoothCorner`）— Android 13+ Outline path 裁成 Figma 60% squircle；用于 `EgGlass` 裁切层与 `EgSheets` 卡片。iOS 仍 `borderCurve: 'continuous'`；Android ≤12 / Expo Go / 未重编 dev client → 普通圆角。
 - **已声明 · iOS 26+ page / page-shot NavBar 原生**：`createEgEdsAnimaPageNavigator` → native-stack（系统 `UINavigationBar` 样式 / 交互 + 系统 push / pop 转场与侧滑）；`EgEdsAnimaPageShot` 弹层内页面栈 → react-native-screens `ScreenStack`（同上），栏项为 EDS 玻璃钮（返回 / 关闭）；page-shot 展开 / 收回仍为 EDS spring。Android · iOS ≤25 → EDS page spring + RN `EgNavBar`。
+- **page-pop · 全平台 RN 栈（非原生增强）**：自下全屏弹页走 `createEgPagePopNavigator` + `egPagePopScreenOptions` + 页内 `EgPagePop`；动效 `EdsSemanticAnima('page-pop')`（独立 Recipe `page-pop`：入场整页自屏底外升起落位、顶圆角随行程收平、下层后退并压暗；离场 Recipe `page-pop-dismiss` 沿原路落回屏底外。与 EgSheets Pages / `sheets-page` 无关）。不用 iOS 26+ native-stack `slide_from_bottom`。左右 `page` 仍按上条分流。
 - **Scroll Edge Effect · RN 栈（非原生增强）**：`EgScrollEdgeEffect`（`glass-mask-box` 材质）按 iOS 26 `scrollEdgeEffectStyle` 同名四档绘制 — 单层模糊（scale `blur-sm` → `nativeBlurIntensity`，与 token 构建同换算）+ 单层不透明度渐变 — `soft` 淡出至透明、无分割线；`hard` 更不透明 + 分割线；`automatic` 页面 soft / Sheet hard；`hidden` 不绘。`EgNavBar`（RN 栏）与 `EgSheets` 顶栏一律走此路径，双端一致；仅 iOS 26+ 页面栈系统 `UINavigationBar`（上条 page 声明）自带系统 scroll edge。
 
 ### 6.1 EDSGlassView 顶层原则
@@ -266,12 +267,13 @@ EdsGlassView
   - **RN** — 同 spec 生成 `@eds/mobile-animations`（`EdsRecipeAnima` · `EdsSemanticAnima` · `resolveMotionComposition`）
 - 解析链 Semantic → Recipe → Base；catalog：`@eds/mobile-tokens/motion/catalog`
 - consumer 禁止硬编码 spring；Reduce Motion 用 `motion-reduced-fade`
-- **场景动效业务入口（声明）** — EDS 封装好，业务只按 showcase「定制」配参数，禁止用 `EdsSemanticAnima` 手拼：命名 `EgEdsAnima{场景}` — press `EgEdsAnimaPress` · slide `EgEdsAnimaSlide` · layout-content `EgEdsAnimaLayoutContent` · page `EgEdsAnimaPage({ direction, dragDismiss })` · page-shot `EgEdsAnimaPageShot` + `EgEdsAnimaPageShotTrigger`；menu / sheets 入口即 catalog 组件 `EgMenu` / `EgSheets`（§3 命名，不另起名）
-- **页面切换（声明）** — 两类，动效各自唯一：
+- **场景动效业务入口（声明）** — EDS 封装好，业务只按 showcase「定制」配参数，禁止用 `EdsSemanticAnima` 手拼：命名 `EgEdsAnima{场景}` — press `EgEdsAnimaPress` · slide `EgEdsAnimaSlide` · layout-content `EgEdsAnimaLayoutContent` · page `EgEdsAnimaPage({ direction, dragDismiss })` · page-pop `EgEdsAnimaPagePop` · page-shot `EgEdsAnimaPageShot` + `EgEdsAnimaPageShotTrigger`；menu / sheets 入口即 catalog 组件 `EgMenu` / `EgSheets`（§3 命名，不另起名）
+- **页面切换（声明）** — 三类，动效各自唯一：
  - **普通左右切换** → `EdsSemanticAnima('page')`（返回 / 侧滑 `page-back`）
+ - **自下全屏弹页** → `EdsSemanticAnima('page-pop')`：独立 Recipe `page-pop`（入场整页自屏底外升起落位、顶圆角随行程收平；下层后退成圆角卡片并压暗；离场 `page-pop-dismiss` 沿原路落回屏底外）。与 EgSheets 内容插槽 Pages / `sheets-page` 无关。全平台 RN `@react-navigation/stack`。Base spring 名 `page-pop` 仍属 Recipe `page-back`（左右返回）；本场景 spring 为 `page-pop-in` / `page-pop-out`
  - **弹层页面、卡片等** → `EdsSemanticAnima('page-shot')`：自**触发元素** frame 展开整页、收起飞回；卡片 / 按钮 / 列表行等仅触发元素不同，**动效一致**（不另做无源 / 淡入变体）
  - **可互相嵌套**：page 页面里可开 page-shot，page-shot 弹层内可左右切换 page；嵌套不改变任一方动效
- - **业务默认**：页面切换 — `createEgEdsAnimaPageNavigator()` + `screenOptions={EgEdsAnimaPage({ direction, dragDismiss })}`（`@eds/mobile-components`）；平台分流见 §6.0「page / page-shot NavBar」声明
+ - **业务默认**：左右 — `createEgEdsAnimaPageNavigator()` + `screenOptions={EgEdsAnimaPage({ direction, dragDismiss })}`；自下弹页 — `createEgPagePopNavigator()` + `screenOptions={egPagePopScreenOptions()}` + 页内 `EgPagePop`（`@eds/mobile-components`）；平台分流见 §6.0「page / page-shot NavBar」与「page-pop」声明
 
 ## 7. EDS Desktop 对照（跨端 · 不强制改名）
 
@@ -374,4 +376,10 @@ Mobile 与 Desktop **组件集不同**；export 名按各端 Figma catalog，**�
 - 2026-11-11：§6.0 — 用户声明 iOS 26+ page / page-shot NavBar 原生（native-stack / RNS `ScreenStack` · 系统栏与转场）；其余平台 EDS page spring + `EgNavBar`；业务入口 `createEgEdsAnimaPageNavigator` + `EgEdsAnimaPage`。
 - 2026-11-15：§6.0 — 撤销 iOS 26+ `glass-mask-box` 原生背景声明（删 `GlassMaskScrollEdgeScope` / `Host`）；Scroll Edge Effect 改 RN 栈 `EgScrollEdgeEffect`（soft / hard / automatic / hidden）；`EgSheets` 顶栏完全 RN（RN `Modal` 宿主）。
 - 2026-12-11：§0 / §2 / §5 / §8 / §9 / §10 — **撤销「同步」口令**：业务 consumer 实时跟随本仓构建（`postbuild` → `scripts/push-linked-consumers.mjs` 组装 `packages/mobile/dist` · token 自动 reload 业务 Metro · `build:mobile` 末尾单次推送）；依赖层变更 Agent 主动 `pnpm sync`；业务源码仍只读；默认开启的新能力须在 EDS 内部生效。
+- 2026-12-22：§6 Motion — 新增 `page-pop`（自下全屏弹页 · Recipe `sheets-page` · 全平台 RN 栈）；Templates `EgPagePop`；`EgVerifyPage` 改走 page-pop。左右 `page` 与 `page-shot` 不变。
+- 2026-12-22：§6 Motion — `page-pop` 改为独立动效（入场自屏高 50% 膨胀上移 + 弹性；离场微缩下移至 50%）；不再复用 `sheets-page`，EgSheets Pages 不变。
+- 2026-12-22：§6 Motion — `page-pop` 位移改为屏高 30%；入场不透明度保持 1；离场不透明度 1 → 0。`egVerifyScreenOptions` 1:1 包 `egPagePopScreenOptions`。
+- 2026-12-22：§6 Motion — `page-pop` 改为整页自屏底升起 / 落回：下层后退并压暗，飞行圆角 radius-xl → 0，近临界弹簧夹取不过冲。
+- 2026-12-22：§6 Motion — `page-pop` 改为卡片落位：圆角保持至 dock 再收平，下层轻退并柔和压暗，临界弹簧；验证页等转场结束再聚焦。
+- 2026-12-22：§6 Motion — `page-pop` 改为贴底卡片升起：顶圆角 radius-2xl 随行程连续收到 0，下层后退成圆角卡片并压暗，临界弹簧约 400ms；去掉 dock 分段。
 - 2026-11-09：§6.1 — 玻璃平台分流定调：iOS 26+ 完全原生（材质 + 交互）；Android 与 iOS ≤25 一律毛玻璃兜底；移除 Android 平台增强（react-native-android-liquid-glass）。

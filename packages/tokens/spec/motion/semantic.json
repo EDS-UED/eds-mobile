@@ -1,6 +1,6 @@
 {
   "$figma": "https://www.figma.com/design/LlB2jT8KdxM6taf5wOSAEM/EverGreen-Design-System--Mobile-",
-  "$description": "EDS Mobile Motion Semantic — press / slide / layout-content / fade / deform（offset 位移）/ menu / sheets。",
+  "$description": "EDS Mobile Motion Semantic — press / slide / layout-content / fade / deform（offset 位移）/ menu / sheets / page / page-pop / page-shot。",
   "groups": [
     {
       "comment": "Press（点按 · EgEdsAnimaPress）",
@@ -363,6 +363,52 @@
       ]
     },
     {
+      "comment": "Page Pop（自下全屏弹页 · 独立动效，不复用 Sheets Page）",
+      "styles": [
+        {
+          "title": "自下全屏弹页 · 自屏底升起 / 落回屏底（全平台 RN 栈）",
+          "className": "motion-page-pop",
+          "scenarioId": "page-pop",
+          "recipe": "page-pop",
+          "properties": {
+            "transition": "var(--motion-recipe-page-pop)",
+            "transform": "translateY(0)",
+            "opacity": "var(--motion-opacity-visible)",
+            "border-radius": "0"
+          },
+          "stateStyles": [
+            {
+              "hostClass": "motion-page-pop.is-entering",
+              "title": "入场起点 · 整页在屏底外 · 顶圆角 radius-2xl",
+              "properties": {
+                "transform": "translateY(calc(var(--motion-ratio-page-pop-offset) * 100%))",
+                "opacity": "var(--motion-opacity-visible)",
+                "border-radius": "var(--radius-2xl)"
+              }
+            },
+            {
+              "hostClass": "motion-page-pop.is-exiting",
+              "title": "离场终点 · 整页落回屏底外 · 顶圆角 radius-2xl",
+              "properties": {
+                "transform": "translateY(calc(var(--motion-ratio-page-pop-offset) * 100%))",
+                "opacity": "var(--motion-opacity-visible)",
+                "border-radius": "var(--radius-2xl)"
+              }
+            }
+          ],
+          "notes": [
+            "Semantic → Recipe(page-pop) → Base(spring.page-pop-in · ratio-page-pop-offset · scale-page-pop-under · opacity-page-pop-dim)",
+            "入场：整页自屏底外升至原位，不透明度保持 1，顶圆角 radius-2xl 随进度连续收到 0，spring.page-pop-in 临界落位且夹取不过冲",
+            "离场 → Recipe(page-pop-dismiss) · spring.page-pop-out：沿原路落回屏底外，顶圆角随进度回到 radius-2xl；下层 scale 自 scale-page-pop-under 还原为 1，圆角回到 0，压暗自 opacity-page-pop-dim 退到 0",
+            "下层页后退至 scale-page-pop-under、圆角收到 radius-2xl 并压暗 opacity-page-pop-dim，不做 sheets-page 放大 / 淡出。本场景与 EgSheets 内容插槽 Pages（Recipe sheets-page）参数完全独立",
+            "全平台 RN `@react-navigation/stack`，不用 iOS 26+ native-stack `slide_from_bottom`。Base spring 名 `page-pop` 仍属 Recipe page-back（左右返回），与本场景无关",
+            "业务入口：EgPagePop + createEgPagePopNavigator() + screenOptions = egPagePopScreenOptions（@eds/mobile-components）",
+            "Reduce Motion → fade（无位移 / 缩放）"
+          ]
+        }
+      ]
+    },
+    {
       "comment": "Page Shot（弹层页面 / 卡片 → 整页 · App Store Today）",
       "styles": [
         {
@@ -445,6 +491,9 @@
     "motion-page",
     "motion-page.is-entering",
     "motion-page.is-covered",
+    "motion-page-pop",
+    "motion-page-pop.is-entering",
+    "motion-page-pop.is-exiting",
     "motion-page-shot",
     "motion-page-shot.is-collapsed",
     "motion-page-shot.is-dragging"
@@ -464,9 +513,10 @@
       { "from": "motion-menu", "toStrategy": "fade", "utilityClass": "motion-reduced-fade" },
       { "from": "motion-sheets", "toStrategy": "fade", "utilityClass": "motion-reduced-fade" },
       { "from": "motion-page", "toStrategy": "fade", "utilityClass": "motion-reduced-fade" },
+      { "from": "motion-page-pop", "toStrategy": "fade", "utilityClass": "motion-reduced-fade" },
       { "from": "motion-page-shot", "toStrategy": "fade", "utilityClass": "motion-reduced-fade" }
     ],
-    "rules": ["Press → instant", "Slide → fade", "Layout Content → instant / 无位移", "Amount Input → instant（字符直接替换）", "Menu → fade（无缩放 / 位移）", "Sheets → fade（呈现 / 收起不滑动；拖拽档位仍可用）", "Page → fade（无位移 / 视差）", "Page Shot → fade（整页原地淡入淡出，不自源 frame 展开）"],
+    "rules": ["Press → instant", "Slide → fade", "Layout Content → instant / 无位移", "Amount Input → instant（字符直接替换）", "Menu → fade（无缩放 / 位移）", "Sheets → fade（呈现 / 收起不滑动；拖拽档位仍可用）", "Page → fade（无位移 / 视差）", "Page Pop → fade（无位移 / 缩放）", "Page Shot → fade（整页原地淡入淡出，不自源 frame 展开）"],
     "hapticReduced": {
       "enabled": false,
       "notes": ["由 consumer AccessibilityInfo 决定"]

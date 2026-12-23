@@ -38,6 +38,7 @@ export const motionScenarioDemos: MotionScenarioDemo[] = [
   motionScenarioDemo('menu', '浮层展开', 'motion-menu'),
   motionScenarioDemo('sheets', '底部浮层', 'motion-sheets'),
   motionScenarioDemo('page', '页面切换', 'motion-page'),
+  motionScenarioDemo('page-pop', '自下弹页', 'motion-page-pop'),
   motionScenarioDemo('page-shot', '弹层整页', 'motion-page-shot'),
 ];
 
@@ -61,6 +62,7 @@ const TOKEN_ALIASES: Record<string, string> = {
   'sheets-dismiss': 'motion-sheets',
   page: 'motion-page',
   'page-back': 'motion-page',
+  'page-pop': 'motion-page-pop',
   'page-shot': 'motion-page-shot',
   'page-shot-dismiss': 'motion-page-shot',
 };

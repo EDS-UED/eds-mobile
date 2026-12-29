@@ -523,7 +523,7 @@ RN：`@eds/mobile-tokens/fonts-native` + `expo-font`；Web：`@eds/mobile-tokens
 | `--status-danger` | `#d7462d` |
 | `--status-danger-weaken` | `#d7462d1f` |
 | `--status-warning` | `#eb9114` |
-| `--status-warning-weaken` | `#eb911429` |
+| `--status-warning-weaken` | `#eb91141f` |
 
 #### Effect 色 / Event / 文档
 

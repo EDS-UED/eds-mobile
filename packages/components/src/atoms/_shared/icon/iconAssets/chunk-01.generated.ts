@@ -16,6 +16,12 @@ const assets: Record<string, Asset> = {
     "kind": "fill",
     "fillTone": "primary"
   },
+  "eds-api-connector": {
+    "markup": "<svg viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<path d=\"M26.8333 5.16675C23.5 1.83337 18.9167 3.91668 17.6667 5.16675L15.1667 7.66675L24.3333 16.8334L26.8333 14.3334C28.0833 13.0833 30.1667 8.50008 26.8333 5.16675ZM26.8333 5.16675L30 2M5.16667 26.8333C8.5 30.1667 13.0833 28.0833 14.3333 26.8333L16.8333 24.3333L7.66667 15.1666L5.16667 17.6666C3.91667 18.9167 1.83333 23.4999 5.16667 26.8333ZM5.16667 26.8333L2 30M15.1667 22.6667L18.5 19.3333M9.33333 16.8333L12.6667 13.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"eds-i-s\"/>\n</svg>",
+    "colorMode": "token",
+    "kind": "stroke",
+    "fillTone": "primary"
+  },
   "eds-app-ecology": {
     "markup": "<svg viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<g clip-path=\"url(#eds-app-ecology-clip0_164_5926)\">\n<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M12.4844 18.5175H3.99835C3.44698 18.5175 3 18.9645 3 19.5159V28.0019C3 28.5533 3.44698 29.0003 3.99835 29.0003H12.4844C13.0358 29.0003 13.4828 28.5533 13.4828 28.0019V19.5159C13.4828 18.9645 13.0358 18.5175 12.4844 18.5175Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"eds-i-s\"/>\n<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M28.0017 18.5175H19.5155C18.9641 18.5175 18.5172 18.9645 18.5172 19.5159V28.0019C18.5172 28.5533 18.9641 29.0003 19.5155 29.0003H28.0017C28.553 29.0003 28.9998 28.5533 28.9998 28.0019V19.5159C28.9998 18.9645 28.553 18.5175 28.0017 18.5175Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"eds-i-s\"/>\n<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M12.4844 3H3.99835C3.44698 3 3 3.44698 3 3.99836V12.4844C3 13.0358 3.44698 13.4828 3.99835 13.4828H12.4844C13.0358 13.4828 13.4828 13.0358 13.4828 12.4844V3.99836C13.4828 3.44698 13.0358 3 12.4844 3Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"eds-i-s\"/>\n<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M18.3428 9.01513C17.728 8.90819 17.728 8.02574 18.3428 7.9188C20.5697 7.53137 22.341 5.83511 22.8244 3.62696L22.8615 3.4577C22.9944 2.85016 23.8594 2.84638 23.9977 3.45273L24.0427 3.64999C24.5441 5.84773 26.3157 7.52965 28.5366 7.916C29.1545 8.02349 29.1545 8.91044 28.5366 9.01793C26.3157 9.4043 24.5441 11.0862 24.0427 13.2839L23.9977 13.4812C23.8594 14.0876 22.9944 14.0838 22.8615 13.4762L22.8244 13.307C22.341 11.0988 20.5697 9.40258 18.3428 9.01513Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"eds-i-s\"/>\n</g>\n<defs>\n<clipPath id=\"eds-app-ecology-clip0_164_5926\">\n<rect width=\"32\" height=\"32\" fill=\"white\"/>\n</clipPath>\n</defs>\n</svg>",
     "colorMode": "token",
@@ -98,6 +104,12 @@ const assets: Record<string, Asset> = {
     "markup": "<svg viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<path d=\"M21.4023 1.5C22.5067 1.5002 23.4023 2.39555 23.4023 3.5L23.4014 5H27.8125C29.1258 5 30 5.87421 30 7.1875V27.8125C30 29.1258 29.1258 30 27.8125 30H4.1875C2.87421 30 2 29.1258 2 27.8125V7.1875C2 5.87553 2.75013 5 4.1875 5H8.58398L8.58496 3.5C8.58496 2.39543 9.48039 1.5 10.585 1.5C11.6895 1.50003 12.585 2.39545 12.585 3.5L12.584 5H19.4014L19.4023 3.5C19.4023 2.39543 20.2978 1.5 21.4023 1.5ZM7 23H11V19H7V23ZM14 23H18V19H14V23ZM7 16H11V12H7V16ZM14 16H18V12H14V16ZM21 16H25V12H21V16Z\" class=\"eds-i-f\"/>\n</svg>",
     "colorMode": "token",
     "kind": "fill",
+    "fillTone": "primary"
+  },
+  "eds-cancel-thumbtack": {
+    "markup": "<svg viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<path d=\"M8.75 13.75L5.5 21.3846H16.5M25.9615 21.3846L20.7298 9.10662L22.7609 2H8.54554L9.25 4.25M2 2L29 29M15.7308 30V21.9231\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"eds-i-s\"/>\n</svg>",
+    "colorMode": "token",
+    "kind": "stroke",
     "fillTone": "primary"
   },
   "eds-circle": {
@@ -336,6 +348,12 @@ const assets: Record<string, Asset> = {
   },
   "eds-thumbs-down": {
     "markup": "<svg viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<g clip-path=\"url(#eds-thumbs-down-clip0_4875_885)\">\n<path d=\"M22.001 4.5H28.001C28.2662 4.5 28.5205 4.60536 28.7081 4.79289C28.8956 4.98043 29.001 5.23478 29.001 5.5V16.5C29.001 16.7652 28.8956 17.0196 28.7081 17.2071C28.5205 17.3946 28.2662 17.5 28.001 17.5H22.001M22.001 4.5V17.5M22.001 4.5H6.76654C6.27907 4.5 5.80838 4.67803 5.44294 5.00064C5.07749 5.32325 4.84245 5.76822 4.78199 6.25193L3.28199 18.2519C3.24681 18.5333 3.27188 18.819 3.35553 19.09C3.43919 19.3609 3.57951 19.611 3.76719 19.8236C3.95486 20.0362 4.18561 20.2065 4.44411 20.3231C4.70261 20.4397 4.98295 20.5 5.26654 20.5H13.001V23.5C13.001 24.0253 13.1044 24.5454 13.3055 25.0307C13.5065 25.516 13.8011 25.957 14.1726 26.3284C14.544 26.6999 14.9849 26.9945 15.4702 27.1955C15.9555 27.3965 16.4757 27.5 17.001 27.5L22.001 17.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"eds-i-s\"/>\n</g>\n<defs>\n<clipPath id=\"eds-thumbs-down-clip0_4875_885\">\n<rect width=\"32\" height=\"32\" fill=\"white\" transform=\"matrix(-1 0 0 1 32 0)\"/>\n</clipPath>\n</defs>\n</svg>",
+    "colorMode": "token",
+    "kind": "stroke",
+    "fillTone": "primary"
+  },
+  "eds-thumbtacked": {
+    "markup": "<svg viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<path d=\"M15.7308 30V21.9231M20.7298 9.10662L22.7609 2H8.54554L10.5766 9.10662L5.5 21.3846H25.9615L20.7298 9.10662Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"eds-i-s\"/>\n</svg>",
     "colorMode": "token",
     "kind": "stroke",
     "fillTone": "primary"

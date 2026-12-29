@@ -130,7 +130,7 @@ const semanticTokens = [
   ['status-danger-weaken', 'color(var(--eds-danger) / 0.12)', 'color(var(--eds-danger) / 0.12)'],
   ['status-danger-mild', 'color(var(--eds-danger) / 0.2)', 'color(var(--eds-danger) / 0.2)'],
   ['status-warning', 'color(var(--eds-warning) / 1)', 'color(var(--eds-warning) / 1)'],
-  ['status-warning-weaken', 'color(var(--eds-warning) / 0.16)', 'color(var(--eds-warning) / 0.16)'],
+  ['status-warning-weaken', 'color(var(--eds-warning) / 0.12)', 'color(var(--eds-warning) / 0.12)'],
   ['status-warning-mild', 'color(var(--eds-warning) / 0.2)', 'color(var(--eds-warning) / 0.2)'],
   ['effect-vulvar-subtle', 'color(var(--eds-same-black) / 0.02)', 'color(var(--eds-same-black) / 0.2)'],
   // Glass · EDS Figma Liquid Glass – Regular – Small（1478:30 · iOS 27）近似

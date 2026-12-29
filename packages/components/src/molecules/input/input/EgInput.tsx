@@ -43,6 +43,7 @@ export function EgInput(props: EgInputProps) {
     inputRef: inputRefProp,
     size,
     mode,
+    shape = 'round',
     ...rest
   } = props;
 
@@ -139,6 +140,7 @@ export function EgInput(props: EgInputProps) {
       kind="input"
       size={size ?? 'xl'}
       mode={mode}
+      shape={shape}
       event={event}
       disabled={disabled}
       value={value}

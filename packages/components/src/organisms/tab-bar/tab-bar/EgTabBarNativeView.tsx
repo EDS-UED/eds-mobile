@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { Tabs, type TabsHostProps, type TabsScreenProps } from 'react-native-screens';
 
 import { useEgSideToolbarWindow } from '../../../shared/sideToolbar.js';
-import { getThemeColors, resolveThemeMode, type ThemeMode } from '../../../theme/index.js';
+import { getThemeColors, type ThemeMode } from '../../../theme/index.js';
 import { egTabBarNativeActiveTintColor } from '../_shared/tabBarSelectionAccent.js';
 import { normalizeTabIndex } from '../_shared/useEgTabBarController.js';
+import { useEgTabBarMode } from '../_shared/useEgTabBarMode.js';
 import { EG_TAB_BAR_NATIVE_TABS } from './egTabBarNativePreset.js';
 import type { EgTabBarNativeTriggerIcon, EgTabBarNativeViewProps } from './EgTabBarNativeLayout.types.js';
 
@@ -42,7 +43,7 @@ export function EgTabBarNativeView({
   selectionAccent = 'brand',
   minimizeBehavior = 'onScrollDown',
 }: EgTabBarNativeViewProps) {
-  const mode: ThemeMode = modeProp ?? resolveThemeMode(undefined);
+  const mode: ThemeMode = useEgTabBarMode(modeProp);
   const colors = getThemeColors(mode);
   const tintColor =
     tintColorProp ?? egTabBarNativeActiveTintColor(colors, selectionAccent);
@@ -88,6 +89,7 @@ export function EgTabBarNativeView({
 
   return (
     <Tabs.Host
+      key={mode}
       colorScheme={mode}
       navStateRequest={{ selectedScreenKey: selectedTab.routeName, baseProvenance: provenance }}
       onTabSelected={onTabSelected}
@@ -102,7 +104,11 @@ export function EgTabBarNativeView({
             title={tab.label}
             badgeValue={tab.badge === '' ? undefined : tab.badge}
             preventNativeSelection={disabled}
-            ios={{ icon: nativeIcon(tab.icon, false), selectedIcon: nativeIcon(tab.icon, true) }}
+            ios={{
+              icon: nativeIcon(tab.icon, false),
+              selectedIcon: nativeIcon(tab.icon, true),
+              experimental_userInterfaceStyle: mode,
+            }}
           >
             {renderScreen(tab, tabs.indexOf(tab))}
           </Tabs.Screen>

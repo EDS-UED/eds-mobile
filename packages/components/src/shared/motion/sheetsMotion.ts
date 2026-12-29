@@ -55,7 +55,7 @@ export const sheetsPageScaleAdvance = readSheetsPageScale('sheets-page-advance')
 export const sheetsPageScaleRecede = readSheetsPageScale('sheets-page-recede');
 
 /**
- * 上下级 Sheet 切换透明度（timing.sheets-page-*）— 仅内容层（顶栏 + 内容 + action），卡片底不做透明度。
+ * 上下级 Sheet 切换透明度（timing.sheets-page-*）— 内容 / 顶栏 / action 交叉淡化；顶栏不缩放，卡片底不做透明度。
  * `forward`：上级 `out` 让位 · 下级 `in` 显示；`back`：下级 `out` 收起 · 上级 `in` 重新显示。
  */
 export const sheetsPageFade = {

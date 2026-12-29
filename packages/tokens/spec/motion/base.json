@@ -527,27 +527,27 @@
       "comment": "Menu 展开 · 内容自上而下逐行起步间隔（与 spring.menu-content-wave 过冲叠出波浪）"
     },
     "sheets-page-forward-out": {
-      "duration": 50,
+      "duration": 120,
       "easing": [0.5, 1, 0.89, 1],
-      "comment": "Recipe sheets-page · 进入下级 · 上级 Sheet 内容淡出（ease-out quad · 极快让位）"
+      "comment": "Recipe sheets-page · 进入下级 · 上级 Sheet 内容淡出（ease-out quad · 与卡片伸缩同程，高度差大时仍可见交叉）"
     },
     "sheets-page-forward-in": {
-      "duration": 100,
+      "duration": 150,
       "easing": [0.5, 1, 0.89, 1],
-      "comment": "Recipe sheets-page · 进入下级 · 下级 Sheet 内容淡入（ease-out quad）"
+      "comment": "Recipe sheets-page · 进入下级 · 下级 Sheet 内容淡入（ease-out quad · 覆盖 spring.sheets-page 主行程）"
     },
     "sheets-page-back-out": {
-      "duration": 90,
+      "duration": 130,
       "easing": [0, 0, 1, 1],
-      "comment": "Recipe sheets-page · 返回上级 · 下级 Sheet 内容淡出（线性）"
+      "comment": "Recipe sheets-page · 返回上级 · 下级 Sheet 内容淡出（线性 · 与卡片伸缩同程）"
     },
     "sheets-page-back-in": {
-      "duration": 70,
+      "duration": 120,
       "easing": [0.5, 1, 0.89, 1],
       "comment": "Recipe sheets-page · 返回上级 · 上级 Sheet 内容淡入（ease-out quad · 延后 sheets-page-back-in-delay 起步）"
     },
     "sheets-page-back-in-delay": {
-      "duration": 15,
+      "duration": 20,
       "easing": [0, 0, 1, 1],
       "comment": "Recipe sheets-page · 返回上级 · 上级内容淡入起步延迟（线性占位 · 与下级淡出同帧）"
     },

@@ -69,6 +69,7 @@ export type {
   EgGlassCapsuleStackDiagnostics,
 } from './molecules/button/button-glass';
 export { EgInput } from './molecules/input/input';
+export type { EgInputProps, EgInputShape } from './molecules/input/input';
 export {
   EgSearch,
   EG_SEARCH_CLOSE_GAP,

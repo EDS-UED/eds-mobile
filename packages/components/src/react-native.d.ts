@@ -214,6 +214,7 @@ declare module 'react-native' {
   };
 
   export function useWindowDimensions(): { width: number; height: number; scale: number; fontScale: number };
+  export function useColorScheme(): ColorSchemeName;
 
   export const PixelRatio: {
     get(): number;

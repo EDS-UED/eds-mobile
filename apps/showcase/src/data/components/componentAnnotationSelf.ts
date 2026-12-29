@@ -152,7 +152,10 @@ const SELF_BY_SLUG: Record<string, ComponentSelfAnnotationSpec | ((exportName: s
       '输入字 `typography-body-medium` · `text-base-primary`。',
       '占位 `text-base-tertiary` · 描边 `stroke-input` · focus `event-focus-brand`。',
     ],
-    layout: ['高度 `input-md` 等档；水平内边距 `spacing-4` · `spacing-5`。'],
+    layout: [
+      '高度 `input-md` 等档；水平内边距 `spacing-4` · `spacing-5`。',
+      '外形默认圆形 `radius-full`；方形沿用现有 `radius-sm` / `radius-xs`。',
+    ],
     motion: ['focus / blur 走 `event-focus` token（无整页 semantic）。'],
     other: [
       '默认 `inputControl` · **仅聚焦输入时**挂载 `EgInputControl`（iOS accessory · Android 贴键盘）· `false` 关闭。',

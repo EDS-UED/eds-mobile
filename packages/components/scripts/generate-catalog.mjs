@@ -662,6 +662,10 @@ export type { EgPopoversEdge, EgPopoversProps } from './molecules/popovers/popov
     return `export { EgLocate, EG_LOCATE_DEFAULT_KEYS, EG_LOCATE_TRAILING_INSET } from './molecules/locate/locate';
 export type { EgLocateProps } from './molecules/locate/locate';`;
   }
+  if (e.exportName === 'EgInput') {
+    return `export { EgInput } from './molecules/input/input';
+export type { EgInputProps, EgInputShape } from './molecules/input/input';`;
+  }
   if (e.exportName === 'EgSearch') {
     return `export {
   EgSearch,

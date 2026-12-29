@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { resolveColor } from '../../../shared/resolveColor.js';
 import { useEgSlideTrack } from '../../../shared/motion/useEgSlideTrack.js';
-import { getThemeColors, resolveThemeMode, type ThemeMode } from '../../../theme/index.js';
+import { getThemeColors, type ThemeMode } from '../../../theme/index.js';
 import type { EgTabBarItemData, EgTabBarProps } from '../tab-bar/EgTabBar.types.js';
+import { useEgTabBarMode } from './useEgTabBarMode.js';
 
 export function normalizeTabIndex(value: number | string | undefined, fallback: number): number {
   if (typeof value === 'number' && !Number.isNaN(value)) {
@@ -46,7 +47,7 @@ export function useEgTabBarController(
     followDrag = true,
   } = props;
 
-  const mode: ThemeMode = modeProp ?? resolveThemeMode(undefined);
+  const mode: ThemeMode = useEgTabBarMode(modeProp);
   const colors = getThemeColors(mode);
   const items = itemsProp ?? DEFAULT_TAB_BAR_ITEMS;
 

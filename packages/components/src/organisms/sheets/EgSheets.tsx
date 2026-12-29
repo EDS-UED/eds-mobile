@@ -122,8 +122,8 @@ function resolveSheetsScrollEdgeEffect(
   return scrollable && active ? whenActive : 'hidden';
 }
 /**
- * iOS 26+ 上下级各在独立 `transparentModal`（RN `Modal` 宿主则寄放同一 Modal，见 `sheetsPortal`），两张卡片的显隐无法保证同帧提交：
- * 先显示接手的卡片，隔两帧再隐藏交出的卡片，交接期间始终至少一张不透明卡片（不透出遮罩）。
+ * 上下级寄放同一宿主（见 `sheetsPortal`）。上级在下级伸缩落定后再隐藏，
+ * 交接期间始终至少一张不透明卡片（不透出页面背景）。
  */
 const SHEETS_PAGE_HANDOFF_MS = 34;
 /**
@@ -158,7 +158,8 @@ function normalizeDetents(detents: readonly EgSheetsDetent[] | undefined): EgShe
  * 顶栏：左侧返回（默认隐藏）；右侧默认关闭，可由 `rightAction` 覆盖（如文本 `EgGlassCapsule`）。
  * 顶栏按钮 / 内容插槽 / action 距卡片边恒定，不随档位变化。
  * 下级 Sheet：已有 Sheet 呈现时再呈现的 `EgSheets` — 视觉上始终一张卡片（Recipe sheets-page）：
- * 上下级同进度把卡片外形自上级档位伸缩到下级档位，内容层以卡片底边中点缩放 + 交叉淡化，卡片底不做透明度；
+ * 上下级同进度把卡片外形自上级档位伸缩到下级档位，内容与 action 以卡片底边中点缩放 + 交叉淡化；
+ * 顶栏钉在卡片上（返回钮不随内容缩放平移），卡片底不做透明度；
  * 下级不另叠遮罩（沿用上级），收起时反向伸缩回上级档位。
  */
 export function EgSheets({
@@ -173,6 +174,7 @@ export function EgSheets({
   titleContentCenter,
   showTitle = true,
   titleAlign = 'leading',
+  titleCentered = false,
   showLeft: showLeftProp,
   onBack: onBackProp,
   showRight = true,
@@ -354,8 +356,12 @@ export function EgSheets({
   }, [detentHeights, detentNames]);
 
   const [mounted, setMounted] = useState(visible);
-  /** RN `Modal` 宿主下叠在已有 Sheet 之上 → 寄放进栈底 Sheet 的 Modal（见 `sheetsPortal`）；iOS 26+ 恒为 null。 */
-  const [portalHostId, setPortalHostId] = useState<number | null>(null);
+  /**
+   * 叠在已有 Sheet 之上 → 寄放进栈底宿主（见 `sheetsPortal`），避免另开一层把上级藏掉。
+   * 首帧即判定，避免先开一层再撤掉时透出页面背景。
+   */
+  const stackRootId = sheetsStackRootId(sheetsId);
+  const portalHostId = (mounted || visible) && stackRootId !== undefined ? stackRootId : null;
   const guests = useSheetsGuests(sheetsId);
   const [contentScrollEnabled, setContentScrollEnabled] = useState(initialIndex === topIndex);
   /** 顶栏背景 `auto`：内容滚入栏下时显现（同 EgNavBar 页面态）。 */
@@ -406,12 +412,12 @@ export function EgSheets({
   const closing = useSharedValue(0);
   /** 拖拽进行中冻结滚动态：避免跨档时重建内容区手势而中断当前拖拽。 */
   const dragging = useSharedValue(false);
-  /** 上下级切换 · 内容层缩放 / 透明度（Recipe sheets-page · 卡片底不参与）。 */
+  /** 上下级切换 · 内容 / action 缩放，内容 / 顶栏 / action 交叉淡化（Recipe sheets-page · 卡片底与顶栏位置不参与）。 */
   const contentScale = useSharedValue(1);
   const contentOpacity = useSharedValue(1);
   /** 整张显隐 · 仅瞬时切换（被下级接手外形后隐藏）。 */
   const sheetVisible = useSharedValue(1);
-  /** 卡片底显隐 · 仅瞬时切换（上下级伸缩期间由上级卡片承载外形，毛玻璃不做半透明）。 */
+  /** 卡片底显隐 · 仅瞬时切换。上下级交接期间接手卡片保持不透明，避免透出页面背景。 */
   const glassVisible = useSharedValue(1);
   /** 卡片外形伸缩：非 null 时外形取 from → to 按 morphProgress 插值，不由自身档位推导。 */
   const morph = useSharedValue<{ from: SheetsFrame; to: SheetsFrame } | null>(null);
@@ -471,6 +477,27 @@ export function EgSheets({
   const motionRef = useRef({ readGeometry, restingGeometry, startMorph });
   motionRef.current = { readGeometry, restingGeometry, startMorph };
 
+  /** 伸缩落定后补上 morph 期间被拦住的自适应高度，避免测高把卡片伸缩弹簧打断。 */
+  const syncAdaptiveHeightAfterMorph = useCallback(() => {
+    if (!mounted || closingRef.current || coveredRef.current || morph.value !== null) {
+      return;
+    }
+    if (detentNames[currentIndex.value] !== 'adaptive' || adaptiveFrozenRef.current) {
+      return;
+    }
+    const next = detentHeights[currentIndex.value];
+    if (next == null || Math.abs(sheetHeight.value - next) <= 1) {
+      return;
+    }
+    sheetHeight.value = withSpring(next, sheetsPageSpringConfig);
+  }, [detentHeights, detentNames, mounted, morph, sheetHeight]);
+  const syncAdaptiveHeightAfterMorphRef = useRef(syncAdaptiveHeightAfterMorph);
+  syncAdaptiveHeightAfterMorphRef.current = syncAdaptiveHeightAfterMorph;
+  /** morph 落定回调在 UI 线程；这里只把稳定 RN 函数交给 scheduleOnRN。 */
+  const runSyncAdaptiveHeightAfterMorph = useCallback(() => {
+    syncAdaptiveHeightAfterMorphRef.current();
+  }, []);
+
   const layerImplRef = useRef<SheetsLayer | null>(null);
   layerImplRef.current = {
     geometry: readGeometry,
@@ -490,11 +517,13 @@ export function EgSheets({
     },
     reveal: (from) => {
       coveredRef.current = false;
+      glassVisible.value = 1;
       sheetVisible.value = 1;
       startMorph(from ?? readGeometry(), restingGeometry(), (finished) => {
         'worklet';
         if (finished) {
           morph.value = null;
+          scheduleOnRN(runSyncAdaptiveHeightAfterMorph);
         }
       });
       if (!reduceMotion) {
@@ -616,8 +645,11 @@ export function EgSheets({
       const from = motion.readGeometry();
       const to = sheetsLayerBelow(sheetsId)?.restingGeometry() ?? from;
       dismissSheetsLayer(sheetsId, from);
-      glassVisible.value = withDelay(SHEETS_PAGE_HANDOFF_MS, withTiming(0, { duration: 0 }));
-      /** 内容淡出早于伸缩落定；卸载 Modal 较重，待上级伸缩落定后再卸载，避免伸缩中途掉帧。 */
+      /**
+       * 返回时下级卡片底保持不透明，直到伸缩落定再卸载。
+       * 提前隐材质会在上级 Modal 尚未露出来时透出页面背景。
+       */
+      glassVisible.value = 1;
       motion.startMorph(from, to, done);
       if (!reduceMotion) {
         contentScale.value = withSpring(sheetsPageScaleRecede, sheetsPageSpringConfig);
@@ -687,12 +719,20 @@ export function EgSheets({
     sheetVisible.value = 1;
     stackedRef.current = presentSheetsLayer(sheetsId, sheetsLayer);
     stackedSV.value = stackedRef.current;
-    setPortalHostId(stackedRef.current && !isIos26OrLater() ? (sheetsStackRootId(sheetsId) ?? null) : null);
     ownDim.value = stackedRef.current ? 0 : 1;
     if (stackedRef.current) {
       presence.value = 1;
       offsetY.value = 0;
-      glassVisible.value = 0;
+      /**
+       * 下级寄放同一宿主。呈现即铺实心底，并先落到上级几何，避免测高前透出页面背景。
+       */
+      const below = sheetsLayerBelow(sheetsId)?.geometry();
+      if (below) {
+        sheetHeight.value = below.height;
+        offsetY.value = below.offsetY;
+      }
+      glassVisible.value = 1;
+      sheetVisible.value = 1;
       contentScale.value = reduceMotion ? 1 : sheetsPageScaleRecede;
       contentOpacity.value = SHEETS_PAGE_FADED_OPACITY;
       stackEnterPendingRef.current = true;
@@ -714,6 +754,7 @@ export function EgSheets({
     // 仅在 visible 切换时呈现 / 收起。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
+
   /** 下级 Sheet 入场 · 待自适应高度量得、内容区显现后起步，避免入场中卡片高度跳变 / 内容后出。 */
   useEffect(() => {
     if (!stackEnterPendingRef.current || !mounted || !contentRevealed) {
@@ -730,12 +771,14 @@ export function EgSheets({
       stackEnterPendingRef.current = false;
       const to = restingGeometry();
       const from = sheetsLayerBelow(sheetsId)?.geometry() ?? to;
+      /** 接手卡片从伸缩首帧起不透明，交接期间始终有一张实心底。 */
+      glassVisible.value = 1;
       coverSheetsBelow(sheetsId, to);
       startMorph(from, to, (finished) => {
         'worklet';
         if (finished) {
-          glassVisible.value = 1;
           morph.value = null;
+          scheduleOnRN(runSyncAdaptiveHeightAfterMorph);
         }
       });
       if (!reduceMotion) {
@@ -805,7 +848,7 @@ export function EgSheets({
   useEffect(() => {
     const prevHeights = laidOutHeightsRef.current;
     laidOutHeightsRef.current = detentHeights;
-    if (!mounted || closingRef.current || coveredRef.current) {
+    if (!mounted || closingRef.current || coveredRef.current || morph.value !== null) {
       return;
     }
     const index = Math.min(currentIndex.value, topIndex);
@@ -819,7 +862,7 @@ export function EgSheets({
   }, [detentHeights]);
 
   useEffect(() => {
-    if (!mounted || closingRef.current || coveredRef.current) {
+    if (!mounted || closingRef.current || coveredRef.current || morph.value !== null) {
       return;
     }
     if (detentNames[currentIndex.value] !== 'adaptive' || adaptiveFrozenRef.current) {
@@ -1258,16 +1301,23 @@ export function EgSheets({
     };
   });
 
-  /** 内容层回到屏幕原点（全宽）。 */
-  /** 上下级切换 · 内容层（顶栏 + 内容 + action）以卡片底边中点缩放 + 淡化。 */
+  /** 内容层回到屏幕原点（全宽）。顶栏钉在卡片上，不随上下级缩放平移。 */
   const sheetFrameBodyStyle = useAnimatedStyle(() => {
     const frame = resolveFrame(sheetHeight.value);
     return {
-      opacity: contentOpacity.value,
-      transform: [{ translateX: frame.inset }, { scale: contentScale.value }],
-      transformOrigin: ['50%', sheetHeight.value, 0],
+      transform: [{ translateX: frame.inset }],
     };
   });
+  /** 上下级切换 · 内容与 action 以卡片底边中点缩放 + 淡化。 */
+  const sheetContentMotionStyle = useAnimatedStyle(() => ({
+    opacity: contentOpacity.value,
+    transform: [{ scale: contentScale.value }],
+    transformOrigin: ['50%', sheetHeight.value, 0],
+  }));
+  /** 顶栏 / 拖拽条只交叉淡化，位置不跟内容缩放。 */
+  const sheetChromeMotionStyle = useAnimatedStyle(() => ({
+    opacity: contentOpacity.value,
+  }));
   const glassStyle = useAnimatedStyle(() => ({ opacity: glassVisible.value }));
 
   /*
@@ -1421,8 +1471,13 @@ export function EgSheets({
     </Animated.View>
   );
 
+  /**
+   * 下级寄放进栈底宿主时，手势根沿用宿主那一层。
+   * 再套一层 `GestureHandlerRootView` 会让 iOS 26+ `transparentModal` 内点按全部失效。
+   */
+  const SheetRoot = portalHostId !== null ? View : GestureHandlerRootView;
   const body = (
-      <GestureHandlerRootView style={styles.root} onLayout={onRootLayout}>
+      <SheetRoot style={styles.root} onLayout={onRootLayout}>
         {Platform.OS === 'android' ? (
           <StatusBar
             translucent
@@ -1472,7 +1527,14 @@ export function EgSheets({
         <SmoothCornerView style={StyleSheet.absoluteFill} pointerEvents="box-none">
           <Animated.View style={[styles.clipLayer, clipSize, clipTopRightStyle]}>
           <SmoothCornerView style={StyleSheet.absoluteFill} pointerEvents="box-none">
-          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, glassStyle]}>
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              StyleSheet.absoluteFill,
+              { backgroundColor: colors['box-flotation'] as string },
+              glassStyle,
+            ]}
+          >
             <EgGlass box={EG_GLASS_SHEETS_BOX} mode={mode} style={StyleSheet.absoluteFill} />
           </Animated.View>
           <Animated.View style={[styles.frameBody, clipSize, sheetFrameBodyStyle]}>
@@ -1480,8 +1542,48 @@ export function EgSheets({
             <GlassMaskScrollEdgeScope>
             <EgSheetsContext.Provider value={sheetsContext}>
             <View style={[styles.sheetBody, { height: viewportHeight }]}>
+              <Animated.View
+                pointerEvents="box-none"
+                style={[styles.contentMotion, sheetContentMotionStyle]}
+              >
+              <GlassBlurBackdrop style={styles.sheetBlurBackdrop}>
+                <Animated.View style={[styles.scroll, contentFrameStyle]}>
+                  <GlassMaskScrollEdgeHost
+                    mode={mode}
+                    edgeEffect={nativeScrollEdgeEffect}
+                    onEdgeHeightChange={onNativeEdgeHeight}
+                  >
+                    {scrollBody}
+                  </GlassMaskScrollEdgeHost>
+                </Animated.View>
+              </GlassBlurBackdrop>
+              {hasActions ? (
+                <GestureDetector gesture={actionsPan}>
+                  <Animated.View
+                    onLayout={onActionsLayout}
+                    style={[
+                      styles.actions,
+                      { backgroundColor: colors['box-flotation'] as string },
+                      actionsStyle,
+                    ]}
+                  >
+                    {actions ?? (
+                      <EgBrandButton
+                        label="确认"
+                        mode={mode}
+                        style={styles.defaultAction}
+                        onPress={animateOut}
+                      />
+                    )}
+                  </Animated.View>
+                </GestureDetector>
+              ) : null}
+              </Animated.View>
               {showDragIndicator ? (
-                <View style={styles.grabberOverlay} pointerEvents="none">
+                <Animated.View
+                  style={[styles.grabberOverlay, sheetChromeMotionStyle]}
+                  pointerEvents="none"
+                >
                   <View
                     style={[
                       styles.grabberBar,
@@ -1515,21 +1617,12 @@ export function EgSheets({
                       ]}
                     />
                   </View>
-                </View>
-              ) : null}
-              <GlassBlurBackdrop style={styles.sheetBlurBackdrop}>
-                <Animated.View style={[styles.scroll, contentFrameStyle]}>
-                  <GlassMaskScrollEdgeHost
-                    mode={mode}
-                    edgeEffect={nativeScrollEdgeEffect}
-                    onEdgeHeightChange={onNativeEdgeHeight}
-                  >
-                    {scrollBody}
-                  </GlassMaskScrollEdgeHost>
                 </Animated.View>
-              </GlassBlurBackdrop>
+              ) : null}
               <GestureDetector gesture={chromePan}>
-                <View style={[styles.sheetChrome, { height: navBarContentHeight }]}>
+                <Animated.View
+                  style={[styles.sheetChrome, { height: navBarContentHeight }, sheetChromeMotionStyle]}
+                >
                     <EgNavBar
                       chromeContext="overlay"
                       mode={mode}
@@ -1538,6 +1631,7 @@ export function EgSheets({
                       titleContentCenter={titleContentCenter}
                       showTitle={showTitle}
                       titleAlign={titleAlign}
+                      titleCentered={titleCentered}
                       leadingTitleInset={mobileTheme.spacing['spacing-1'] as number}
                       leadingTitleGap={mobileTheme.spacing['spacing-3'] as number}
                       contentPaddingHorizontal={SHEETS_CHROME_PADDING + sheetLayoutInset}
@@ -1556,29 +1650,8 @@ export function EgSheets({
                       manageStatusBar={false}
                       style={styles.navBar}
                     />
-                </View>
+                </Animated.View>
               </GestureDetector>
-              {hasActions ? (
-                <GestureDetector gesture={actionsPan}>
-                  <Animated.View
-                    onLayout={onActionsLayout}
-                    style={[
-                      styles.actions,
-                      { backgroundColor: colors['box-flotation'] as string },
-                      actionsStyle,
-                    ]}
-                  >
-                    {actions ?? (
-                      <EgBrandButton
-                        label="确认"
-                        mode={mode}
-                        style={styles.defaultAction}
-                        onPress={animateOut}
-                      />
-                    )}
-                  </Animated.View>
-                </GestureDetector>
-              ) : null}
             </View>
             </EgSheetsContext.Provider>
             </GlassMaskScrollEdgeScope>
@@ -1598,7 +1671,7 @@ export function EgSheets({
             {guest.node}
           </View>
         ))}
-      </GestureHandlerRootView>
+      </SheetRoot>
   );
 
   useLayoutEffect(() => {
@@ -1606,7 +1679,7 @@ export function EgSheets({
       setSheetsGuest(
         portalHostId,
         sheetsId,
-        mounted ? { id: sheetsId, node: body, requestClose: requestDismiss } : null,
+        mounted || visible ? { id: sheetsId, node: body, requestClose: requestDismiss } : null,
       );
     }
   });
@@ -1628,7 +1701,8 @@ export function EgSheets({
 }
 
 /**
- * iOS 26+ 用 `transparentModal` 承载，避免与页面栈抢同一 RN `Modal` 触摸层。
+ * iOS 26+ 用 `transparentModal` 承载栈底 Sheet，避免与页面栈抢同一 RN `Modal` 触摸层。
+ * 下级寄放进该宿主，不再另开一层。
  */
 function SheetsModalHost({
   visible,
@@ -1692,6 +1766,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     left: 0,
+  },
+  contentMotion: {
+    ...StyleSheet.absoluteFill,
   },
   sheetBody: {},
   actions: {

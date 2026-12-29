@@ -42,9 +42,13 @@ export function presentSheetsLayer(id: number, layer: SheetsLayer): boolean {
   return below !== undefined;
 }
 
-/** 栈底 Sheet（自带 Modal 的那一层）· 不含自身。 */
+/** 栈底 Sheet（自带宿主的那一层）。自身已是栈底、或栈空 → undefined。 */
 export function sheetsStackRootId(id: number): number | undefined {
-  return layers.find((entry) => entry.id !== id)?.id;
+  const root = layers[0];
+  if (root === undefined || root.id === id) {
+    return undefined;
+  }
+  return root.id;
 }
 
 export function sheetsLayerBelow(id: number): SheetsLayer | undefined {

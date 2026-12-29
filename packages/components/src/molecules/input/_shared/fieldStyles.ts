@@ -19,6 +19,8 @@ export type FieldVisualState = {
   multiline?: boolean;
   /** 浅底 · 默认 true；false → `material-hide`（文本域 Showcase / 业务）。 */
   showBackground?: boolean;
+  /** 仅 Input · 默认圆形 `radius-full`；`square` 用现有圆角。 */
+  shape?: 'round' | 'square';
 };
 
 const spacing = mobileTheme.spacing;
@@ -35,8 +37,9 @@ function fieldSurfaceColor(
   return resolveColor(colors, showBackground ? token : 'material-hide');
 }
 
-function fieldRadius(kind: FieldKind, size: ControlSize): number {
+function fieldRadius(kind: FieldKind, size: ControlSize, shape?: 'round' | 'square'): number {
   if (kind === 'search') return spacing['radius-full'] as number;
+  if (kind === 'input' && shape !== 'square') return spacing['radius-full'] as number;
   if (size === 'lg' || size === 'xl') return spacing['radius-sm'] as number;
   return spacing['radius-xs'] as number;
 }
@@ -84,7 +87,7 @@ export function createFieldStyles(state: FieldVisualState): {
       state.multiline || state.kind === 'textarea'
         ? (spacing['spacing-2'] as number)
         : undefined,
-    borderRadius: fieldRadius(state.kind, state.size),
+    borderRadius: fieldRadius(state.kind, state.size, state.shape),
     borderWidth: spacing['stroke-md'] as number,
     borderColor: 'transparent',
     gap: state.kind === 'search' ? (spacing['spacing-2'] as number) : (spacing['spacing-3'] as number),

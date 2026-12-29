@@ -1,9 +1,9 @@
 import { useCallback, useSyncExternalStore, type ReactNode } from 'react';
 
 /**
- * RN `Modal` 宿主（Android · iOS ≤25）下的下级 Sheet 寄放：
- * RN `Modal` 自其所在 React 位置最近的 ViewController 呈现，与上级同级声明的下级会被已在呈现上级的根控制器拒绝（iOS），
- * 多窗口也无法保证两张卡片同帧交接 → 下级不另开 Modal，整棵内容树挂进栈底 Sheet 的 Modal 内、页面层之上。
+ * 下级 Sheet 寄放进栈底宿主（RN `Modal` 或 iOS 26+ `transparentModal`）：
+ * 另开一层会让系统藏起 / 淡入淡出上级，交接中透出页面背景。
+ * 下级不另开宿主，整棵内容树挂进栈底 Sheet 内、页面层之上。
  */
 export type SheetsGuest = {
   id: number;

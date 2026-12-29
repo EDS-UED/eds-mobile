@@ -372,6 +372,7 @@ import { EgSheets } from '@eds/mobile-components';`,
       { name: 'onDetentChange', type: '(detent) => void', defaultValue: 'undefined', description: '拖拽吸附到新档位' },
       { name: 'title', type: 'string', defaultValue: 'undefined', description: '顶部 EgNavBar 标题 · 顶栏悬浮于内容上，背景 auto（滚动时显现）' },
       { name: 'showTitle', type: 'boolean', defaultValue: 'true', description: '显示标题' },
+      { name: 'titleCentered', type: 'boolean', defaultValue: 'false', description: '标题居中 · 关闭保持现有布局，开启后标题相对整栏居中' },
       { name: 'showLeft', type: 'boolean', defaultValue: 'false', description: '显示左侧返回 · 按钮由 EDS 锁定（eds-arrow-left-ios），业务侧禁止修改 / 替换 · 下级 Sheet 默认显示' },
       { name: 'onBack', type: '() => void', defaultValue: 'undefined', description: '左侧返回点击回调 · 下级 Sheet 缺省为收起自身、回到上级' },
       { name: 'showRight', type: 'boolean', defaultValue: 'true', description: '显示右侧关闭 · 按钮由 EDS 锁定（eds-close，点击收起），业务侧禁止修改 / 替换' },
@@ -2283,6 +2284,15 @@ export { familyBodyPreviewSlug } from './familyBodyPreviewSlug.js';
 const inputCustomizeControls: DocCustomizeControl[] = [
   ...fieldCustomizeControls,
   {
+    kind: 'select',
+    key: 'shape',
+    label: '形状',
+    options: [
+      { value: 'round', label: '圆形' },
+      { value: 'square', label: '方形' },
+    ],
+  },
+  {
     kind: 'boolean',
     key: 'showPaste',
     label: '粘贴',
@@ -2315,6 +2325,7 @@ const inputCustomizeControls: DocCustomizeControl[] = [
 
 const inputCustomizeDefaults = {
   ...fieldCustomizeDefaults,
+  shape: 'round',
   showPaste: false,
   showUnit: false,
   showMax: false,
@@ -2324,6 +2335,12 @@ const inputCustomizeDefaults = {
 
 const inputPropRows: DocPropRow[] = [
   ...fieldPropRows,
+  {
+    name: 'shape',
+    type: "'round' | 'square'",
+    defaultValue: "'round'",
+    description: '外形 · 圆形 `radius-full` · 方形沿用现有圆角',
+  },
   {
     name: 'showPaste',
     type: 'boolean',
@@ -2356,6 +2373,7 @@ function inputDoc(componentTag: string, previewSlug: string): RnDocConfig {
       'event',
       'placeholder',
       'disabled',
+      'shape',
       'showPaste',
       'showUnit',
       'showMax',

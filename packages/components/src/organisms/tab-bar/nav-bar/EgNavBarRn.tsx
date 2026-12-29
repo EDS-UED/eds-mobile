@@ -205,6 +205,7 @@ export function EgNavBarRn(props: EgNavBarProps) {
     showLeft = true,
     showTitle = true,
     titleAlign = 'center',
+    titleCentered = false,
     leadingTitleInset,
     leadingTitleGap,
     contentPaddingHorizontal,
@@ -298,9 +299,16 @@ export function EgNavBarRn(props: EgNavBarProps) {
   const titleInteractive = Boolean(titleContent);
   /** 自定义标题（分段等）— 相对整行几何居中，避免左右槽隐形占位挤偏 flex 标题区。 */
   const centerTitleContent =
+    !titleCentered &&
     Boolean(titleContent) &&
     showTitle &&
     (titleContentCenter ?? (titleAlign === 'center' && !leading));
+  const centeredActionWidth = Math.max(
+    leftVisible ? leftWidth || egButtonGlassIconMinSize() : 0,
+    rightVisible ? rightWidth || egButtonGlassIconMinSize() : 0,
+  );
+  const centeredTitleInset =
+    rowPaddingHorizontal + (centeredActionWidth > 0 ? centeredActionWidth + titleLeadingGap : 0);
   const leadingShiftStyle = useAnimatedStyle(
     () => ({ transform: [{ translateX: edgeShift ? -edgeShift.value : 0 }] }),
     [edgeShift],
@@ -363,7 +371,7 @@ export function EgNavBarRn(props: EgNavBarProps) {
       <View
         style={[
           styles.row,
-          centerTitleContent ? styles.rowWithTitleOverlay : null,
+          centerTitleContent || titleCentered ? styles.rowWithTitleOverlay : null,
           {
             paddingHorizontal: rowPaddingHorizontal,
             paddingTop: rowPaddingTop,
@@ -397,7 +405,42 @@ export function EgNavBarRn(props: EgNavBarProps) {
           </EgNavBarSlot>
         )}
 
-        {!centerTitleContent ? (
+        {titleCentered ? (
+          <>
+            <View style={styles.titleOverlayRowSpacer} pointerEvents="none" />
+            <Animated.View
+              style={[
+                styles.titleContentOverlay,
+                {
+                  paddingHorizontal: centeredTitleInset,
+                  paddingTop: rowPaddingTop,
+                  paddingBottom: rowPaddingBottom,
+                },
+                titleFadeStyle,
+              ]}
+              pointerEvents={titleInteractive ? 'box-none' : 'none'}
+            >
+              {titleContent && showTitle ? (
+                <View pointerEvents="auto">{titleContent}</View>
+              ) : (
+                <Text
+                  accessibilityRole="header"
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                  style={[
+                    leading ? styles.titleLeading : styles.title,
+                    styles.titleCenteredText,
+                    { color: colors['text-base-primary'] as string },
+                  ]}
+                >
+                  {title ?? ''}
+                </Text>
+              )}
+            </Animated.View>
+          </>
+        ) : null}
+
+        {!centerTitleContent && !titleCentered ? (
           <Animated.View
             style={[
               styles.titleWrap,
@@ -538,5 +581,9 @@ const styles = StyleSheet.create({
   titleLeading: {
     ...presetTitle(),
     textAlign: 'left',
+  },
+  titleCenteredText: {
+    maxWidth: '100%',
+    textAlign: 'center',
   },
 });

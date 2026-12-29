@@ -27,6 +27,7 @@ export function ShowcaseEgInputPreview(props: Record<string, unknown>) {
   const showMax = props.showMax === true;
   const unit = typeof props.unit === 'string' ? props.unit : 'Unit';
   const inputControlEnabled = props.inputControl !== false;
+  const shape = props.shape === 'square' ? 'square' : 'round';
 
   return (
     <View style={styles.fieldHost} testID={testID}>
@@ -41,6 +42,7 @@ export function ShowcaseEgInputPreview(props: Record<string, unknown>) {
         showMax={showMax}
         unit={unit}
         inputControl={inputControlEnabled}
+        shape={shape}
         style={styles.fieldChromeReset}
         testID={testID ?? 'input-input'}
       />

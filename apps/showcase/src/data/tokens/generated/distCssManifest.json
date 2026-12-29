@@ -463,11 +463,11 @@
       "ios-amount-input-opacity": "duration:120,easing:cubic-bezier(0.25,0.1,0.25,1)",
       "ios-menu-content-in": "duration:120,easing:cubic-bezier(0.25,0.1,0.25,1)",
       "ios-menu-content-in-stagger": "duration:30,easing:cubic-bezier(0,0,1,1)",
-      "ios-sheets-page-forward-out": "duration:50,easing:cubic-bezier(0.5,1,0.89,1)",
-      "ios-sheets-page-forward-in": "duration:100,easing:cubic-bezier(0.5,1,0.89,1)",
-      "ios-sheets-page-back-out": "duration:90,easing:cubic-bezier(0,0,1,1)",
-      "ios-sheets-page-back-in": "duration:70,easing:cubic-bezier(0.5,1,0.89,1)",
-      "ios-sheets-page-back-in-delay": "duration:15,easing:cubic-bezier(0,0,1,1)",
+      "ios-sheets-page-forward-out": "duration:120,easing:cubic-bezier(0.5,1,0.89,1)",
+      "ios-sheets-page-forward-in": "duration:150,easing:cubic-bezier(0.5,1,0.89,1)",
+      "ios-sheets-page-back-out": "duration:130,easing:cubic-bezier(0,0,1,1)",
+      "ios-sheets-page-back-in": "duration:120,easing:cubic-bezier(0.5,1,0.89,1)",
+      "ios-sheets-page-back-in-delay": "duration:20,easing:cubic-bezier(0,0,1,1)",
       "ios-sheets-dismiss": "duration:800,easing:cubic-bezier(0.32,0.72,0,1)",
       "motion-interaction-velocity-aware": "1",
       "motion-interaction-interruptible": "1",
@@ -3370,31 +3370,31 @@
         "file": "base.css",
         "startLine": 290,
         "endLine": 290,
-        "snippet": "  --ios-sheets-page-forward-out: duration:50,easing:cubic-bezier(0.5,1,0.89,1);"
+        "snippet": "  --ios-sheets-page-forward-out: duration:120,easing:cubic-bezier(0.5,1,0.89,1);"
       },
       "ios-sheets-page-forward-in": {
         "file": "base.css",
         "startLine": 291,
         "endLine": 291,
-        "snippet": "  --ios-sheets-page-forward-in: duration:100,easing:cubic-bezier(0.5,1,0.89,1);"
+        "snippet": "  --ios-sheets-page-forward-in: duration:150,easing:cubic-bezier(0.5,1,0.89,1);"
       },
       "ios-sheets-page-back-out": {
         "file": "base.css",
         "startLine": 292,
         "endLine": 292,
-        "snippet": "  --ios-sheets-page-back-out: duration:90,easing:cubic-bezier(0,0,1,1);"
+        "snippet": "  --ios-sheets-page-back-out: duration:130,easing:cubic-bezier(0,0,1,1);"
       },
       "ios-sheets-page-back-in": {
         "file": "base.css",
         "startLine": 293,
         "endLine": 293,
-        "snippet": "  --ios-sheets-page-back-in: duration:70,easing:cubic-bezier(0.5,1,0.89,1);"
+        "snippet": "  --ios-sheets-page-back-in: duration:120,easing:cubic-bezier(0.5,1,0.89,1);"
       },
       "ios-sheets-page-back-in-delay": {
         "file": "base.css",
         "startLine": 294,
         "endLine": 294,
-        "snippet": "  --ios-sheets-page-back-in-delay: duration:15,easing:cubic-bezier(0,0,1,1);"
+        "snippet": "  --ios-sheets-page-back-in-delay: duration:20,easing:cubic-bezier(0,0,1,1);"
       },
       "ios-sheets-dismiss": {
         "file": "base.css",

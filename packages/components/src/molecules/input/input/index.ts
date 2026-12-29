@@ -1,2 +1,2 @@
 export { EgInput } from './EgInput';
-export type { EgInputProps } from './EgInput.types';
+export type { EgInputProps, EgInputShape } from './EgInput.types';

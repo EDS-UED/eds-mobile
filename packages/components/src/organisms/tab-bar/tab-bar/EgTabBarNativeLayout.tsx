@@ -1,10 +1,11 @@
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 
 import { useEgSideToolbarWindow } from '../../../shared/sideToolbar.js';
-import { getThemeColors, resolveThemeMode, type ThemeMode } from '../../../theme/index.js';
+import { getThemeColors, type ThemeMode } from '../../../theme/index.js';
 import { egTabBarTextNativeTriggerProps } from '../_shared/egTabBarTextNativeAppearance.js';
 import { egTabBarNativeActiveTintColor } from '../_shared/tabBarSelectionAccent.js';
 import { tabBarTextNativeLabelStyle } from '../_shared/tabBarTypography.js';
+import { useEgTabBarMode } from '../_shared/useEgTabBarMode.js';
 import type {
   EgTabBarNativeLayoutProps,
   EgTabBarNativeTriggerIcon,
@@ -38,19 +39,28 @@ export function EgTabBarNativeLayout({
   minimizeBehavior = 'onScrollDown',
   itemPresentation = 'icon',
 }: EgTabBarNativeLayoutProps) {
-  const mode: ThemeMode = modeProp ?? resolveThemeMode(undefined);
+  const mode: ThemeMode = useEgTabBarMode(modeProp);
   const colors = getThemeColors(mode);
   const tintColor =
     tintColorProp ?? egTabBarNativeActiveTintColor(colors, selectionAccent);
   const textOnly = itemPresentation === 'text';
   const textNativeTriggerProps = textOnly ? egTabBarTextNativeTriggerProps() : null;
+  const triggerNativeProps = {
+    ios: {
+      ...((textNativeTriggerProps?.unstable_nativeProps.ios as Record<string, unknown> | undefined) ??
+        {}),
+      experimental_userInterfaceStyle: mode,
+    },
+  };
   const sideToolbar = useEgSideToolbarWindow();
 
   return (
     <NativeTabs
+      key={mode}
       hidden={hidden}
       minimizeBehavior={sideToolbar ? 'never' : minimizeBehavior}
       tintColor={tintColor}
+      unstable_nativeProps={{ colorScheme: mode }}
       {...(textOnly
         ? {
             labelStyle: {
@@ -65,7 +75,7 @@ export function EgTabBarNativeLayout({
           key={tab.routeName}
           name={tab.routeName}
           hidden={tab.hidden}
-          {...(textNativeTriggerProps ? (textNativeTriggerProps as never) : {})}
+          unstable_nativeProps={triggerNativeProps as never}
         >
           {textOnly ? null : tab.icon?.src ? (
             <NativeTabs.Trigger.Icon

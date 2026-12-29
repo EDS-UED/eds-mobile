@@ -76,6 +76,8 @@ export type EgFieldBaseProps = EgCommonProps & {
   showChevron?: boolean;
   /** 容器浅底 · 默认 true；false → `material-hide`。 */
   showBackground?: boolean;
+  /** 仅 Input · 默认圆形；`square` 用现有圆角。 */
+  shape?: 'round' | 'square';
   secureTextEntry?: boolean;
   keyboardType?: EgFieldKeyboardType;
   inputAccessoryViewID?: string;
@@ -209,6 +211,7 @@ export function EgFieldBase({
   trailing,
   showChevron = kind === 'dropdown' || kind === 'menu',
   showBackground = true,
+  shape,
   secureTextEntry = false,
   keyboardType,
   inputAccessoryViewID,
@@ -261,6 +264,7 @@ export function EgFieldBase({
         focused,
         multiline: resolvedKind === 'textarea',
         showBackground,
+        shape,
       }),
     [
       disabled,
@@ -269,6 +273,7 @@ export function EgFieldBase({
       pressed,
       resolvedEvent,
       resolvedKind,
+      shape,
       showBackground,
       size,
     ],

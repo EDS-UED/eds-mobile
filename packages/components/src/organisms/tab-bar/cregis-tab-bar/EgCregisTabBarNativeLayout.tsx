@@ -1,5 +1,6 @@
-import { getThemeColors, resolveThemeMode, type ThemeMode } from '../../../theme/index.js';
+import { getThemeColors, type ThemeMode } from '../../../theme/index.js';
 import { egTabBarNativeActiveTintColor } from '../_shared/tabBarSelectionAccent.js';
+import { useEgTabBarMode } from '../_shared/useEgTabBarMode.js';
 import { EgTabBarNativeLayout } from '../tab-bar/EgTabBarNativeLayout.js';
 import type { EgTabBarNativeLayoutProps } from '../tab-bar/EgTabBarNativeLayout.types.js';
 import { CREGIS_TAB_BAR_NATIVE_TABS } from './cregisTabBarNativePreset.js';
@@ -19,7 +20,7 @@ export function EgCregisTabBarNativeLayout({
   tintColor: tintColorProp,
   ...rest
 }: EgCregisTabBarNativeLayoutProps) {
-  const mode: ThemeMode = modeProp ?? resolveThemeMode(undefined);
+  const mode: ThemeMode = useEgTabBarMode(modeProp);
   const colors = getThemeColors(mode);
   const tintColor =
     tintColorProp ?? egTabBarNativeActiveTintColor(colors, 'decor');

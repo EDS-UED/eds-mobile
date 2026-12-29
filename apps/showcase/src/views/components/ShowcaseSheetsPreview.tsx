@@ -205,6 +205,7 @@ export function ShowcaseSheetsPreview(props: ShowcaseSheetsPreviewProps) {
         mode={mode}
         title={sheetProps.title}
         showTitle={sheetProps.showTitle}
+        titleCentered={sheetProps.titleCentered}
         showLeft={sheetProps.showLeft}
         onBack={() => setOpen(false)}
         showRight={sheetProps.showRight}
@@ -228,6 +229,7 @@ export function ShowcaseSheetsPreview(props: ShowcaseSheetsPreviewProps) {
         onDismiss={() => setPage(null)}
         mode={mode}
         title={subPage?.title}
+        titleCentered={sheetProps.titleCentered}
         scrollEdgeEffect={sheetProps.scrollEdgeEffect}
         flushToEdges={sheetProps.flushToEdges}
       >

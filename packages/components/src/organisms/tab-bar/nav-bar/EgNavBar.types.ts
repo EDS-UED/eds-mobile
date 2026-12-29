@@ -70,6 +70,11 @@ export type EgNavBarProps = {
   showTitle?: boolean;
   /** 标题布局；默认 `center`。`leading` 仅 RN 栏生效（`forceRnImplementation` / Android / iOS ≤25）。 */
   titleAlign?: EgNavBarTitleAlign;
+  /**
+   * 标题相对整栏几何居中（仅 RN 栏）· 默认 `false`。
+   * 开启后保留 `titleAlign` 的字号与左右槽位，两侧按较宽操作对称让位。
+   */
+  titleCentered?: boolean;
   /** `titleAlign="leading"` 且无左操作 — 标题距行内容起点（默认 `spacing-2` / 8px）。 */
   leadingTitleInset?: number;
   /** `titleAlign="leading"` 且有左操作 — 标题与左操作间距（默认 `spacing-1` / 4px）。 */

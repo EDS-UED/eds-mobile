@@ -1,4 +1,4 @@
-/** Auto-generated from EDS Mobile Figma — 212 components */
+/** Auto-generated from EDS Mobile Figma — 214 components */
 export type FigmaComponentEntry = {
   figmaName: string;
   exportName: string;
@@ -905,6 +905,24 @@ export const figmaComponentCatalog: FigmaComponentEntry[] = [
     "tier": "atoms",
     "family": "icon",
     "slug": "icon-eds-arrow-go-last",
+    "figmaPage": "iCons 图标 ✅🕒",
+    "kind": "component"
+  },
+  {
+    "figmaName": "eds-arrow-go-top",
+    "exportName": "EgIconArrowGoTop",
+    "tier": "atoms",
+    "family": "icon",
+    "slug": "icon-eds-arrow-go-top",
+    "figmaPage": "iCons 图标 ✅🕒",
+    "kind": "component"
+  },
+  {
+    "figmaName": "eds-arrow-go-bottom",
+    "exportName": "EgIconArrowGoBottom",
+    "tier": "atoms",
+    "family": "icon",
+    "slug": "icon-eds-arrow-go-bottom",
     "figmaPage": "iCons 图标 ✅🕒",
     "kind": "component"
   },

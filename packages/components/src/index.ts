@@ -236,6 +236,8 @@ export { EgIconArrowEntry } from './atoms/icon/icon-arrow-entry';
 export { EgIconArrowExport } from './atoms/icon/icon-arrow-export';
 export { EgIconArrowGoFirst } from './atoms/icon/icon-arrow-go-first';
 export { EgIconArrowGoLast } from './atoms/icon/icon-arrow-go-last';
+export { EgIconArrowGoTop } from './atoms/icon/icon-arrow-go-top';
+export { EgIconArrowGoBottom } from './atoms/icon/icon-arrow-go-bottom';
 export { EgIconArrowIntegratedSort } from './atoms/icon/icon-arrow-integrated-sort';
 export { EgIconArrowIntegratedSortMini } from './atoms/icon/icon-arrow-integrated-sort-mini';
 export { EgIconArrowLaunchCircle } from './atoms/icon/icon-arrow-launch-circle';

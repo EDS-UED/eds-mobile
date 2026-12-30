@@ -28,6 +28,12 @@ const assets: Record<string, Asset> = {
     "kind": "stroke",
     "fillTone": "primary"
   },
+  "eds-arrow-go-top": {
+    "markup": "<svg viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<g clip-path=\"url(#eds-arrow-go-top-clip0_5234_9667)\">\n<path d=\"M6 16L16 8L26 16M6 24L16 16L26 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"eds-i-s\"/>\n</g>\n<defs>\n<clipPath id=\"eds-arrow-go-top-clip0_5234_9667\">\n<rect width=\"32\" height=\"32\" fill=\"white\"/>\n</clipPath>\n</defs>\n</svg>",
+    "colorMode": "token",
+    "kind": "stroke",
+    "fillTone": "primary"
+  },
   "eds-arrow-launch-circle": {
     "markup": "<svg viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<g clip-path=\"url(#eds-arrow-launch-circle-clip0_2065_2141)\">\n<path d=\"M11.5 14.8571L15.7857 10.5714L20.0714 14.8571M15.7857 10.5714V22.3571M29.5 16C29.5 23.4558 23.4558 29.5 16 29.5C8.54416 29.5 2.5 23.4558 2.5 16C2.5 8.54416 8.54416 2.5 16 2.5C23.4558 2.5 29.5 8.54416 29.5 16Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"eds-i-s\"/>\n</g>\n<defs>\n<clipPath id=\"eds-arrow-launch-circle-clip0_2065_2141\">\n<rect width=\"32\" height=\"32\" fill=\"white\"/>\n</clipPath>\n</defs>\n</svg>",
     "colorMode": "token",

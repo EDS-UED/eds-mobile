@@ -16,6 +16,12 @@ const assets: Record<string, Asset> = {
     "kind": "stroke",
     "fillTone": "primary"
   },
+  "eds-arrow-go-bottom": {
+    "markup": "<svg viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<g clip-path=\"url(#eds-arrow-go-bottom-clip0_5234_9668)\">\n<path d=\"M6 16L16 24L26 16M6 8L16 16L26 8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"eds-i-s\"/>\n</g>\n<defs>\n<clipPath id=\"eds-arrow-go-bottom-clip0_5234_9668\">\n<rect width=\"32\" height=\"32\" fill=\"white\"/>\n</clipPath>\n</defs>\n</svg>",
+    "colorMode": "token",
+    "kind": "stroke",
+    "fillTone": "primary"
+  },
   "eds-arrow-integrated-sort": {
     "markup": "<svg viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<g clip-path=\"url(#eds-arrow-integrated-sort-clip0_2065_2133)\">\n<path d=\"M23 9L16 2L9 9M23 23L16 30L9 23\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"eds-i-s\"/>\n</g>\n<defs>\n<clipPath id=\"eds-arrow-integrated-sort-clip0_2065_2133\">\n<rect width=\"32\" height=\"32\" fill=\"white\"/>\n</clipPath>\n</defs>\n</svg>",
     "colorMode": "token",

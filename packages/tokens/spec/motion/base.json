@@ -249,8 +249,8 @@
       "tokenList": [
         {
           "name": "motion-ratio-page-shot-close-launch",
-          "value": "12",
-          "comment": "收回起步速度（progress / s · 1 = 整页→触发元素全程）— 离场先快后慢：起步即峰值、临界阻尼平稳减速落位；跟手松手更快时取跟手速度"
+          "value": "2",
+          "comment": "收回起步速度（progress / s · 1 = 整页→触发元素全程）— 离场缓和起步、临界阻尼减速落位；跟手松手更快时取跟手速度"
         },
         {
           "name": "motion-opacity-page-shot-dim",
@@ -264,8 +264,8 @@
         },
         {
           "name": "motion-radius-page-shot",
-          "value": "var(--radius-2xl)",
-          "comment": "跟手时整页圆角（静止整页为 0；收起终点用触发元素圆角）"
+          "value": "var(--radius-lg)",
+          "comment": "静止整页与下拉跟手圆角（展开自触发元素圆角收到此值；收起终点回到触发元素圆角）"
         },
         {
           "name": "motion-ratio-page-shot-morph",
@@ -274,13 +274,13 @@
         },
         {
           "name": "motion-ratio-page-shot-body-in-start",
-          "value": "0.55",
-          "comment": "展开 · 正文淡入起始 progress（低于此前仅壳 / 卡片区）"
+          "value": "0.88",
+          "comment": "展开 · 正文波浪起始 progress（壳接近铺满后逐行波浪）"
         },
         {
           "name": "motion-ratio-page-shot-body-in-span",
-          "value": "0.45",
-          "comment": "展开 · 正文淡入 progress 跨度（至 1 落满）"
+          "value": "0.12",
+          "comment": "展开 · 正文起点后至落满的 progress 跨度"
         },
         {
           "name": "motion-ratio-page-shot-land",
@@ -449,11 +449,11 @@
       "comment": "Semantic page-shot · 弹层页面 / 卡片自源 frame 展开铺满整页 · 约 2% 过冲（App Store Today 实测拟合 · ≈ 280ms 落定）"
     },
     "page-shot-close": {
-      "response": 0.34,
+      "response": 0.50,
       "dampingFraction": 1.0,
       "blendDuration": 0.10,
-      "reanimated": { "damping": 37, "stiffness": 342, "mass": 1 },
-      "comment": "Recipe page-shot-dismiss · 弹层整页飞回触发元素 · 先快后慢：起步速度 ratio-page-shot-close-launch + 临界阻尼（≈ 55ms 过半 · 165ms 达 90% · 无过冲）"
+      "reanimated": { "damping": 25, "stiffness": 158, "mass": 1 },
+      "comment": "Recipe page-shot-dismiss · 弹层整页飞回触发元素 · 缓和收回：起步速度 ratio-page-shot-close-launch + 临界阻尼（≈ 80ms 过半 · 250ms 达 90% · 无过冲）"
     }
   },
   "haptics": {
@@ -527,29 +527,29 @@
       "comment": "Menu 展开 · 内容自上而下逐行起步间隔（与 spring.menu-content-wave 过冲叠出波浪）"
     },
     "sheets-page-forward-out": {
-      "duration": 120,
+      "duration": 140,
       "easing": [0.5, 1, 0.89, 1],
-      "comment": "Recipe sheets-page · 进入下级 · 上级 Sheet 内容淡出（ease-out quad · 与卡片伸缩同程，高度差大时仍可见交叉）"
+      "comment": "Recipe sheets-page · 进入下级 · 上级 Sheet 内容膨胀淡出（ease-out quad · 与下级淡入重叠）"
     },
     "sheets-page-forward-in": {
-      "duration": 150,
+      "duration": 160,
       "easing": [0.5, 1, 0.89, 1],
-      "comment": "Recipe sheets-page · 进入下级 · 下级 Sheet 内容淡入（ease-out quad · 覆盖 spring.sheets-page 主行程）"
+      "comment": "Recipe sheets-page · 进入下级 · 下级 Sheet 内容膨胀淡入（ease-out quad）"
     },
     "sheets-page-back-out": {
-      "duration": 130,
-      "easing": [0, 0, 1, 1],
-      "comment": "Recipe sheets-page · 返回上级 · 下级 Sheet 内容淡出（线性 · 与卡片伸缩同程）"
+      "duration": 150,
+      "easing": [0.22, 1, 0.36, 1],
+      "comment": "Recipe sheets-page · 返回上级 · 下级 Sheet 内容收缩淡出（ease-out）"
     },
     "sheets-page-back-in": {
-      "duration": 120,
-      "easing": [0.5, 1, 0.89, 1],
-      "comment": "Recipe sheets-page · 返回上级 · 上级 Sheet 内容淡入（ease-out quad · 延后 sheets-page-back-in-delay 起步）"
+      "duration": 150,
+      "easing": [0.22, 1, 0.36, 1],
+      "comment": "Recipe sheets-page · 返回上级 · 上级 Sheet 内容收缩淡入（ease-out · 与下级淡出同帧）"
     },
     "sheets-page-back-in-delay": {
-      "duration": 20,
+      "duration": 0,
       "easing": [0, 0, 1, 1],
-      "comment": "Recipe sheets-page · 返回上级 · 上级内容淡入起步延迟（线性占位 · 与下级淡出同帧）"
+      "comment": "Recipe sheets-page · 返回上级 · 上级内容淡入起步延迟（与下级淡出同帧，无额外等待）"
     },
     "sheets-dismiss": {
       "duration": 800,

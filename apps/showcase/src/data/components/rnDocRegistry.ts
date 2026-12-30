@@ -372,7 +372,6 @@ import { EgSheets } from '@eds/mobile-components';`,
       { name: 'onDetentChange', type: '(detent) => void', defaultValue: 'undefined', description: '拖拽吸附到新档位' },
       { name: 'title', type: 'string', defaultValue: 'undefined', description: '顶部 EgNavBar 标题 · 顶栏悬浮于内容上，背景 auto（滚动时显现）' },
       { name: 'showTitle', type: 'boolean', defaultValue: 'true', description: '显示标题' },
-      { name: 'titleCentered', type: 'boolean', defaultValue: 'false', description: '标题居中 · 关闭保持现有布局，开启后标题相对整栏居中' },
       { name: 'showLeft', type: 'boolean', defaultValue: 'false', description: '显示左侧返回 · 按钮由 EDS 锁定（eds-arrow-left-ios），业务侧禁止修改 / 替换 · 下级 Sheet 默认显示' },
       { name: 'onBack', type: '() => void', defaultValue: 'undefined', description: '左侧返回点击回调 · 下级 Sheet 缺省为收起自身、回到上级' },
       { name: 'showRight', type: 'boolean', defaultValue: 'true', description: '显示右侧关闭 · 按钮由 EDS 锁定（eds-close，点击收起），业务侧禁止修改 / 替换' },
@@ -525,14 +524,14 @@ function pageShotBodyDoc(): RnDocConfig {
     componentTag: 'EgPageShot',
     previewSlug: 'page-shot-body',
     importCode: `// motion-page-shot · 根页须 EgPageShotContent（收回触发卡片含滚后 scroll 同轨已内建）
-import { EgPageContentRevealRow, EgPageShot, EgPageShotContent, EgPageShotTrigger } from '@eds/mobile-components';`,
+import { EgPageShot, EgPageShotContent, EgPageShotTrigger } from '@eds/mobile-components';`,
     customizeDefaults: { mode: 'light', pageShotContentWave: true },
     customizeControls: [
       { kind: 'boolean', key: 'pageShotContentWave', label: '内容波浪' },
     ],
     propRows: [
       { name: 'mode', type: "'light' | 'dark'", defaultValue: "'light'", description: '主题' },
-      { name: 'contentWave', type: 'boolean', defaultValue: 'true', description: '内容逐行波浪 · 根页随正文淡入起播、子页推入即播 · 内容块包 EgPageContentRevealRow' },
+      { name: 'contentWave', type: 'boolean', defaultValue: 'true', description: '内容逐行波浪 · 根页随壳接近铺满起播、子页推入即播 · 内容块包 EgPageContentRevealRow' },
       { name: 'longPressDismiss', type: 'boolean', defaultValue: 'true', description: '长按后下滑关页（任意滚动位置）· false 时仅停顶下拉 + 左缘侧滑' },
       { name: 'renderRoot', type: '(api) => ReactNode', defaultValue: '—', description: '弹层根页 · api.topInset / scrollTopInset / push / close' },
       { name: 'renderPage', type: '(api) => ReactNode', defaultValue: 'undefined', description: '弹层内 motion-page 子页' },
@@ -543,8 +542,8 @@ import { EgPageContentRevealRow, EgPageShot, EgPageShotContent, EgPageShotTrigge
     propQueryKeys: ['mode', 'pageShotContentWave'],
     buildUsageSnippet: (state) => `<EgPageShot mode="light"${state?.pageShotContentWave === false ? ' contentWave={false}' : ''} renderRoot={(api) => (
   <EgPageShotContent mode="light" api={api}>
-    {rows.map((row, i) => (
-      <EgPageContentRevealRow key={row.id} index={i}>{/* 内容块 */}</EgPageContentRevealRow>
+    {rows.map((row) => (
+      <View key={row.id}>{/* 内容块 · 壳层时钟逐行波浪 */}</View>
     ))}
   </EgPageShotContent>
 )}>

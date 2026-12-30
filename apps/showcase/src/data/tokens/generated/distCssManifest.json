@@ -277,13 +277,13 @@
       "motion-opacity-sheets-dim-floating": "0.4",
       "motion-ratio-page-parallax": "0.3",
       "motion-opacity-page-dim": "0.2",
-      "motion-ratio-page-shot-close-launch": "12",
+      "motion-ratio-page-shot-close-launch": "2",
       "motion-opacity-page-shot-dim": "0.8",
       "motion-scale-page-shot-dismiss": "0.82",
-      "motion-radius-page-shot": "var(--radius-2xl)",
+      "motion-radius-page-shot": "var(--radius-lg)",
       "motion-ratio-page-shot-morph": "0.3",
-      "motion-ratio-page-shot-body-in-start": "0.55",
-      "motion-ratio-page-shot-body-in-span": "0.45",
+      "motion-ratio-page-shot-body-in-start": "0.88",
+      "motion-ratio-page-shot-body-in-span": "0.12",
       "motion-ratio-page-shot-land": "0.5",
       "motion-ratio-page-shot-drag-range": "0.35",
       "motion-ratio-page-shot-dismiss-drag-distance": "0.15",
@@ -442,13 +442,13 @@
       "motion-spring-page-shot-open-stiffness": "204",
       "motion-spring-page-shot-open-mass": "1",
       "ios-spring-page-shot-open": "damping:22,stiffness:204,mass:1",
-      "motion-spring-page-shot-close-response": "0.34",
+      "motion-spring-page-shot-close-response": "0.5",
       "motion-spring-page-shot-close-damping-fraction": "1",
       "motion-spring-page-shot-close-blend-duration": "0.1s",
-      "motion-spring-page-shot-close-damping": "37",
-      "motion-spring-page-shot-close-stiffness": "342",
+      "motion-spring-page-shot-close-damping": "25",
+      "motion-spring-page-shot-close-stiffness": "158",
       "motion-spring-page-shot-close-mass": "1",
-      "ios-spring-page-shot-close": "damping:37,stiffness:342,mass:1",
+      "ios-spring-page-shot-close": "damping:25,stiffness:158,mass:1",
       "motion-haptic-selection": "\"selection\"",
       "motion-haptic-light": "\"light\"",
       "ios-layout-deform-content-opacity": "duration:85,easing:cubic-bezier(0.42,0,0.58,1)",
@@ -463,11 +463,11 @@
       "ios-amount-input-opacity": "duration:120,easing:cubic-bezier(0.25,0.1,0.25,1)",
       "ios-menu-content-in": "duration:120,easing:cubic-bezier(0.25,0.1,0.25,1)",
       "ios-menu-content-in-stagger": "duration:30,easing:cubic-bezier(0,0,1,1)",
-      "ios-sheets-page-forward-out": "duration:120,easing:cubic-bezier(0.5,1,0.89,1)",
-      "ios-sheets-page-forward-in": "duration:150,easing:cubic-bezier(0.5,1,0.89,1)",
-      "ios-sheets-page-back-out": "duration:130,easing:cubic-bezier(0,0,1,1)",
-      "ios-sheets-page-back-in": "duration:120,easing:cubic-bezier(0.5,1,0.89,1)",
-      "ios-sheets-page-back-in-delay": "duration:20,easing:cubic-bezier(0,0,1,1)",
+      "ios-sheets-page-forward-out": "duration:140,easing:cubic-bezier(0.5,1,0.89,1)",
+      "ios-sheets-page-forward-in": "duration:160,easing:cubic-bezier(0.5,1,0.89,1)",
+      "ios-sheets-page-back-out": "duration:150,easing:cubic-bezier(0.22,1,0.36,1)",
+      "ios-sheets-page-back-in": "duration:150,easing:cubic-bezier(0.22,1,0.36,1)",
+      "ios-sheets-page-back-in-delay": "duration:0,easing:cubic-bezier(0,0,1,1)",
       "ios-sheets-dismiss": "duration:800,easing:cubic-bezier(0.32,0.72,0,1)",
       "motion-interaction-velocity-aware": "1",
       "motion-interaction-interruptible": "1",
@@ -2254,7 +2254,7 @@
         "file": "base.css",
         "startLine": 98,
         "endLine": 98,
-        "snippet": "  --motion-ratio-page-shot-close-launch: 12; /* 收回起步速度（progress / s · 1 = 整页→触发元素全程）— 离场先快后慢：起步即峰值、临界阻尼平稳减速落位；跟手松手更快时取跟手速度 */"
+        "snippet": "  --motion-ratio-page-shot-close-launch: 2; /* 收回起步速度（progress / s · 1 = 整页→触发元素全程）— 离场缓和起步、临界阻尼减速落位；跟手松手更快时取跟手速度 */"
       },
       "motion-opacity-page-shot-dim": {
         "file": "base.css",
@@ -2272,7 +2272,7 @@
         "file": "base.css",
         "startLine": 101,
         "endLine": 101,
-        "snippet": "  --motion-radius-page-shot: var(--radius-2xl); /* 跟手时整页圆角（静止整页为 0；收起终点用触发元素圆角） */"
+        "snippet": "  --motion-radius-page-shot: var(--radius-lg); /* 静止整页与下拉跟手圆角（展开自触发元素圆角收到此值；收起终点回到触发元素圆角） */"
       },
       "motion-ratio-page-shot-morph": {
         "file": "base.css",
@@ -2284,13 +2284,13 @@
         "file": "base.css",
         "startLine": 103,
         "endLine": 103,
-        "snippet": "  --motion-ratio-page-shot-body-in-start: 0.55; /* 展开 · 正文淡入起始 progress（低于此前仅壳 / 卡片区） */"
+        "snippet": "  --motion-ratio-page-shot-body-in-start: 0.88; /* 展开 · 正文波浪起始 progress（壳接近铺满后逐行波浪） */"
       },
       "motion-ratio-page-shot-body-in-span": {
         "file": "base.css",
         "startLine": 104,
         "endLine": 104,
-        "snippet": "  --motion-ratio-page-shot-body-in-span: 0.45; /* 展开 · 正文淡入 progress 跨度（至 1 落满） */"
+        "snippet": "  --motion-ratio-page-shot-body-in-span: 0.12; /* 展开 · 正文起点后至落满的 progress 跨度 */"
       },
       "motion-ratio-page-shot-land": {
         "file": "base.css",
@@ -3244,7 +3244,7 @@
         "file": "base.css",
         "startLine": 265,
         "endLine": 265,
-        "snippet": "  --motion-spring-page-shot-close-response: 0.34;"
+        "snippet": "  --motion-spring-page-shot-close-response: 0.5;"
       },
       "motion-spring-page-shot-close-damping-fraction": {
         "file": "base.css",
@@ -3262,13 +3262,13 @@
         "file": "base.css",
         "startLine": 268,
         "endLine": 268,
-        "snippet": "  --motion-spring-page-shot-close-damping: 37;"
+        "snippet": "  --motion-spring-page-shot-close-damping: 25;"
       },
       "motion-spring-page-shot-close-stiffness": {
         "file": "base.css",
         "startLine": 269,
         "endLine": 269,
-        "snippet": "  --motion-spring-page-shot-close-stiffness: 342;"
+        "snippet": "  --motion-spring-page-shot-close-stiffness: 158;"
       },
       "motion-spring-page-shot-close-mass": {
         "file": "base.css",
@@ -3280,7 +3280,7 @@
         "file": "base.css",
         "startLine": 271,
         "endLine": 271,
-        "snippet": "  --ios-spring-page-shot-close: damping:37,stiffness:342,mass:1;"
+        "snippet": "  --ios-spring-page-shot-close: damping:25,stiffness:158,mass:1;"
       },
       "motion-haptic-selection": {
         "file": "base.css",
@@ -3370,31 +3370,31 @@
         "file": "base.css",
         "startLine": 290,
         "endLine": 290,
-        "snippet": "  --ios-sheets-page-forward-out: duration:120,easing:cubic-bezier(0.5,1,0.89,1);"
+        "snippet": "  --ios-sheets-page-forward-out: duration:140,easing:cubic-bezier(0.5,1,0.89,1);"
       },
       "ios-sheets-page-forward-in": {
         "file": "base.css",
         "startLine": 291,
         "endLine": 291,
-        "snippet": "  --ios-sheets-page-forward-in: duration:150,easing:cubic-bezier(0.5,1,0.89,1);"
+        "snippet": "  --ios-sheets-page-forward-in: duration:160,easing:cubic-bezier(0.5,1,0.89,1);"
       },
       "ios-sheets-page-back-out": {
         "file": "base.css",
         "startLine": 292,
         "endLine": 292,
-        "snippet": "  --ios-sheets-page-back-out: duration:130,easing:cubic-bezier(0,0,1,1);"
+        "snippet": "  --ios-sheets-page-back-out: duration:150,easing:cubic-bezier(0.22,1,0.36,1);"
       },
       "ios-sheets-page-back-in": {
         "file": "base.css",
         "startLine": 293,
         "endLine": 293,
-        "snippet": "  --ios-sheets-page-back-in: duration:120,easing:cubic-bezier(0.5,1,0.89,1);"
+        "snippet": "  --ios-sheets-page-back-in: duration:150,easing:cubic-bezier(0.22,1,0.36,1);"
       },
       "ios-sheets-page-back-in-delay": {
         "file": "base.css",
         "startLine": 294,
         "endLine": 294,
-        "snippet": "  --ios-sheets-page-back-in-delay: duration:20,easing:cubic-bezier(0,0,1,1);"
+        "snippet": "  --ios-sheets-page-back-in-delay: duration:0,easing:cubic-bezier(0,0,1,1);"
       },
       "ios-sheets-dismiss": {
         "file": "base.css",
@@ -3736,7 +3736,7 @@
         "file": "semantic.css",
         "startLine": 293,
         "endLine": 297,
-        "snippet": ".motion-page-shot\ntransition: var(--motion-recipe-page-shot);\ntransform: none;\nborder-radius: 0;"
+        "snippet": ".motion-page-shot\ntransition: var(--motion-recipe-page-shot);\ntransform: none;\nborder-radius: var(--motion-radius-page-shot);"
       },
       "motion-none": {
         "file": "utilities.css",
@@ -4259,7 +4259,7 @@
           "lines": [
             "transition: var(--motion-recipe-page-shot);",
             "transform: none;",
-            "border-radius: 0;"
+            "border-radius: var(--motion-radius-page-shot);"
           ]
         },
         {

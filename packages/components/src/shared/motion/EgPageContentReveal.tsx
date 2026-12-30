@@ -1,5 +1,5 @@
 import type { NavigationProp, ParamListBase } from '@react-navigation/native';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { NavigationContext, useNavigation, useRoute } from '@react-navigation/native';
 import {
   createContext,
   useContext,
@@ -122,20 +122,36 @@ export function EgPageContentWaveProvider({
   const reduceMotion = useReducedMotion();
   const outerClock = useContext(EgPageContentRevealContext);
   const active = enabled && !reduceMotion && outerClock == null;
+  if (!active) {
+    return <>{children}</>;
+  }
+  return (
+    <EgPageContentWaveProviderNav blockCount={blockCount} reduceMotion={!!reduceMotion}>
+      {children}
+    </EgPageContentWaveProviderNav>
+  );
+}
+
+/** motion-page 栈内起播时钟 · 须在 NavigationContainer 内挂载（外层无 reveal 时钟时）。 */
+function EgPageContentWaveProviderNav({
+  blockCount,
+  reduceMotion,
+  children,
+}: {
+  blockCount: number;
+  reduceMotion: boolean;
+  children: ReactNode;
+}) {
   const revealTotalMs = useMemo(
     () => pageContentRevealTotalMs(Math.min(Math.max(1, blockCount), PAGE_CONTENT_REVEAL_STAGGER_CAP + 1)),
     [blockCount],
   );
   const navigation = useNavigation() as unknown as RevealNavigation;
   const routeKey = useRoute().key;
-  const elapsedMs = useSharedValue(active ? (playedMsOf(routeKey, revealTotalMs) ?? 0) : revealTotalMs);
+  const elapsedMs = useSharedValue(playedMsOf(routeKey, revealTotalMs) ?? 0);
   const playedRef = useRef(false);
 
   useEffect(() => {
-    if (!active) {
-      elapsedMs.value = revealTotalMs;
-      return;
-    }
     const play = () => {
       if (playedRef.current) {
         return;
@@ -182,16 +198,12 @@ export function EgPageContentWaveProvider({
       offFocus();
       offBlur();
     };
-  }, [active, elapsedMs, navigation, revealTotalMs, routeKey]);
+  }, [elapsedMs, navigation, revealTotalMs, routeKey]);
 
   const clock = useMemo<EgPageContentRevealClock>(
-    () => ({ elapsedMs, reduceMotion: !!reduceMotion }),
+    () => ({ elapsedMs, reduceMotion }),
     [elapsedMs, reduceMotion],
   );
-
-  if (!active) {
-    return <>{children}</>;
-  }
 
   return (
     <EgPageContentRevealContext.Provider value={clock}>{children}</EgPageContentRevealContext.Provider>
@@ -306,9 +318,15 @@ function readEgContentWaveFromNavigation(navigation: NavigationProp<ParamListBas
 /** `EgPageContentWaveScopeProvider` → 当前屏 `getOptions` → 父栈 `getOptions`。 */
 export function useEgPageContentWaveOption(): boolean {
   const scope = useContext(EgPageContentWaveScopeContext);
-  const navigation = useNavigation<NavigationProp<ParamListBase>>();
-  const [fromNav, setFromNav] = useState(() => readEgContentWaveFromNavigation(navigation));
+  const navigation = useContext(NavigationContext) as NavigationProp<ParamListBase> | undefined;
+  const [fromNav, setFromNav] = useState(() =>
+    navigation ? readEgContentWaveFromNavigation(navigation) : false,
+  );
   useEffect(() => {
+    if (!navigation) {
+      setFromNav(false);
+      return;
+    }
     const read = () => {
       setFromNav(readEgContentWaveFromNavigation(navigation));
     };

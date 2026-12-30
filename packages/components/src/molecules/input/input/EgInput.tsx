@@ -43,7 +43,7 @@ export function EgInput(props: EgInputProps) {
     inputRef: inputRefProp,
     size,
     mode,
-    shape = 'round',
+    shape = 'square',
     ...rest
   } = props;
 

@@ -11,6 +11,6 @@ export type EgInputProps = EgFieldProps & {
    * `false` 关闭 · 对象覆盖条 props（单字段默认展示上下导航且均为禁用）。
    */
   inputControl?: boolean | EgInputControlHostOptions;
-  /** 外形 · 默认 `round`（`radius-full`）；`square` 用现有圆角。 */
+  /** 外形 · 默认 `square`（`radius-sm` / `radius-xs`）；`round` 为 `radius-full`。 */
   shape?: EgInputShape;
 };

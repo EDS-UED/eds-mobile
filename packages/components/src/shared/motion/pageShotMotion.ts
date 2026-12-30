@@ -13,23 +13,23 @@ export const pageShotCloseSpringConfig = cloneSpringConfig(
   EdsRecipeAnima('page-shot-dismiss').springConfig,
 );
 
-/** Base `motion-ratio-page-shot-close-launch` — 收回起步速度（progress / s），离场先快后慢。 */
-export const pageShotCloseLaunchVelocity = shotRatio('ratio-page-shot-close-launch', 12);
+/** Base `motion-ratio-page-shot-close-launch` — 收回起步速度（progress / s）。 */
+export const pageShotCloseLaunchVelocity = shotRatio('ratio-page-shot-close-launch', 2);
 /** Base `motion-opacity-page-shot-dim`（× material-same-black）。 */
 export const pageShotDimOpacity = mobileTheme.motion.opacity['opacity-page-shot-dim'] ?? 0.8;
 /** Base `motion-scale-page-shot-dismiss` — 下拉跟手最小缩放。 */
 export const pageShotDismissScale = mobileTheme.motion.scale['scale-page-shot-dismiss'] ?? 0.82;
-/** Base `motion-radius-page-shot` → radius-2xl（下拉跟手整页圆角）。 */
+/** Base `motion-radius-page-shot` → radius-lg（静止整页与下拉跟手圆角）。 */
 export const pageShotDragRadius =
   mobileTheme.motion.radius['radius-page-shot'] ??
-  (mobileTheme.spacing['radius-2xl'] as number);
+  (mobileTheme.spacing['radius-lg'] as number);
 
 /** `motion-ratio-page-shot-morph` */
 export const pageShotMorphProgressRatio = shotRatio('ratio-page-shot-morph', 0.3);
 /** `motion-ratio-page-shot-body-in-start` */
-export const pageShotBodyInStartRatio = shotRatio('ratio-page-shot-body-in-start', 0.55);
+export const pageShotBodyInStartRatio = shotRatio('ratio-page-shot-body-in-start', 0.88);
 /** `motion-ratio-page-shot-body-in-span` */
-export const pageShotBodyInSpanRatio = shotRatio('ratio-page-shot-body-in-span', 0.45);
+export const pageShotBodyInSpanRatio = shotRatio('ratio-page-shot-body-in-span', 0.12);
 /** `motion-ratio-page-shot-land` */
 export const pageShotLandRatio = shotRatio('ratio-page-shot-land', 0.5);
 /** `motion-ratio-page-shot-drag-range` */
@@ -98,6 +98,7 @@ export function pageShotFrame(
   pageWidth: number,
   pageHeight: number,
   sourceRadius: number,
+  closing = false,
 ) {
   'worklet';
   const p = Math.min(1, Math.max(0, progress));
@@ -107,18 +108,19 @@ export function pageShotFrame(
   const height = (source.height + (pageHeight - source.height) * t) * land;
   const d = Math.min(1, Math.max(0, drag)) * p;
   const bodySpan = Math.max(1e-4, pageShotBodyInSpanRatio);
+  const openRadius = sourceRadius + (pageShotDragRadius - sourceRadius) * p;
   return {
     left: source.x * (1 - t) + (source.width * (1 - land)) / 2,
     top: source.y * (1 - t) + (source.height * (1 - land)) / 2,
     width,
     height,
     scale: 1 - (1 - pageShotDismissScale) * d,
-    borderRadius: Math.max(sourceRadius * (1 - p), pageShotDragRadius * d),
+    borderRadius: Math.max(openRadius, pageShotDragRadius * d),
     contentScale: width / pageWidth,
     /** 收回落位回弹缩放（≤ 1）· 触发元素外观按自身尺寸绕中心微缩。 */
     land,
     dim: p * pageShotDimOpacity,
-    /** 展开后段淡入（卡片外的正文）。 */
-    bodyOpacity: Math.min(1, Math.max(0, (p - pageShotBodyInStartRatio) / bodySpan)),
+    /** 展开后段正文起点（卡片外的正文波浪由此起播）。 */
+    bodyOpacity: closing ? 1 : Math.min(1, Math.max(0, (p - pageShotBodyInStartRatio) / bodySpan)),
   };
 }

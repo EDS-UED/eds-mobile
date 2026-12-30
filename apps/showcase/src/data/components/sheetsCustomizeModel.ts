@@ -32,7 +32,6 @@ export function parseScrollEdgeEffect(value: unknown): EgNavBarScrollEdgeEffect 
 export const sheetsCustomizeDefaults: Record<string, unknown> = {
   title: '标题',
   showTitle: true,
-  titleCentered: false,
   showLeft: false,
   showRight: true,
   detentSmall: false,
@@ -88,7 +87,6 @@ const SHEETS_CONTENT_KINDS: SheetsContentKind[] = ['slot', 'long', 'expand', 'pa
 export const sheetsCustomizeControls: DocCustomizeControl[] = [
   { kind: 'text', key: 'title', label: '标题', placeholder: '标题' },
   { kind: 'boolean', key: 'showTitle', label: '显示标题' },
-  { kind: 'boolean', key: 'titleCentered', label: '标题居中' },
   { kind: 'boolean', key: 'showLeft', label: '左侧返回', row: 2 },
   { kind: 'boolean', key: 'showRight', label: '右侧关闭', row: 2 },
   { kind: 'heading', key: 'detentHeading', label: '档位' },
@@ -137,7 +135,6 @@ export const sheetsCustomizeControls: DocCustomizeControl[] = [
 export type SheetsPreviewProps = {
   title: string;
   showTitle: boolean;
-  titleCentered: boolean;
   showLeft: boolean;
   showRight: boolean;
   detents: EgSheetsDetent[];
@@ -167,7 +164,6 @@ export function buildSheetsPropsFromCustomize(state: Record<string, unknown>): S
   return {
     title: String(merged.title ?? ''),
     showTitle: Boolean(merged.showTitle),
-    titleCentered: Boolean(merged.titleCentered),
     showLeft: Boolean(merged.showLeft),
     showRight: Boolean(merged.showRight),
     detents,
@@ -197,7 +193,6 @@ export function buildSheetsUsageSnippet(state: Record<string, unknown>): string 
       defaults: {
         title: '',
         showTitle: true,
-        titleCentered: false,
         showLeft: false,
         showRight: true,
         dismissible: true,

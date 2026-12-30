@@ -186,7 +186,7 @@
       "cssRecipe": "motion-recipe-page-shot",
       "semanticClass": "motion-page-shot",
       "interruptible": true,
-      "notes": "弹层页面 / 卡片（App Store Today 式）· 自触发源 frame（卡片、按钮、列表行…）展开铺满整页（圆角 → 0、背后压暗；触发元素不同，动效一致），正文在后段淡入；弹层内左右切换走 page；点按触发源沿用 press"
+      "notes": "弹层页面 / 卡片（App Store Today 式）· 自触发源 frame（卡片、按钮、列表行…）展开铺满整页（圆角收到 radius-page-shot、背后压暗；触发元素不同，动效一致），正文在壳接近铺满后逐行波浪；弹层内左右切换走 page；点按触发源沿用 press"
     },
     {
       "id": "page-shot-dismiss",
@@ -195,7 +195,7 @@
       "cssRecipe": "motion-recipe-page-shot",
       "velocityAware": true,
       "interruptible": true,
-      "notes": "关闭 / 下拉 / 根页左缘侧滑收起 · 跟手缩至 motion-scale-page-shot-dismiss 并加圆角，松手飞回触发元素 · 先快后慢（起步 motion-ratio-page-shot-close-launch · 临界阻尼无过冲）（弹层内整个页面栈一并收起）· 非独立 Semantic"
+      "notes": "关闭 / 下拉 / 根页左缘侧滑收起 · 跟手缩至 motion-scale-page-shot-dismiss 并保持圆角，松手飞回触发元素 · 缓和收回（起步 motion-ratio-page-shot-close-launch · 临界阻尼无过冲）（弹层内整个页面栈一并收起）· 非独立 Semantic"
     }
   ],
   "groups": [

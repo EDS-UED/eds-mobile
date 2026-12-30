@@ -108,7 +108,7 @@ function CardShotRoot({
         </EgPageContentRevealRow>
         <EgPageContentRevealRow index={1}>
           <Text style={[styles.bodyText, { color: secondary }]}>
-            自触发元素展开铺满整页，正文在展开后段淡入。弹层内可继续左右切换页面（page）；关闭、下拉或根页左缘侧滑飞回触发元素。
+            自触发元素展开铺满整页，正文在展开后段逐行波浪显出。弹层内可继续左右切换页面（page）；关闭、下拉或根页左缘侧滑飞回触发元素。
           </Text>
         </EgPageContentRevealRow>
         {SHOT_ROWS.map((row, index) => (
@@ -225,7 +225,7 @@ export function PageShotDemo({
   contentWave = true,
 }: {
   mode: ThemeMode;
-  /** 弹层内容逐行波浪 · 默认开。 */
+  /** 根页正文逐行波浪 · 默认开。 */
   contentWave?: boolean;
 }) {
   const colors = getThemeColors(mode);

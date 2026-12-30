@@ -58,8 +58,6 @@ export type EgSheetsProps = {
   showTitle?: boolean;
   /** 标题布局 · 默认 `leading`（Sheet 常规）。 */
   titleAlign?: EgNavBarTitleAlign;
-  /** 标题居中 · 默认 `false`（保持现有布局）；`true` 时标题相对整栏居中，字号不变。 */
-  titleCentered?: boolean;
   /**
    * 顶部左侧按钮 · EDS 锁定为返回（`eds-arrow-left-ios`），业务侧禁止修改 / 替换，仅可显隐。
    * 默认隐藏；下级 Sheet 默认显示。

@@ -193,6 +193,7 @@ export function ShowcasePageNavigationDemo({
   direction = 'horizontal',
   dragDismiss = true,
   contentWave = false,
+  spring = true,
   showTrigger = true,
   open: openProp,
   onOpenChange,
@@ -202,6 +203,8 @@ export function ShowcasePageNavigationDemo({
   dragDismiss?: boolean;
   /** motion-page 内容波浪（`egPageScreenOptions`）。 */
   contentWave?: boolean;
+  /** motion-page 弹簧（`egPageScreenOptions` / `EgPage`）· 默认开。 */
+  spring?: boolean;
   /** 展示内嵌「打开全屏页面」按钮（Animas 场景页）；详情预览由卡片触发时关。 */
   showTrigger?: boolean;
   /** 受控打开 motion-page 浮层。 */
@@ -251,6 +254,7 @@ export function ShowcasePageNavigationDemo({
                           direction,
                           dragDismiss,
                           contentWave,
+                          spring,
                           mode: 'light',
                         })}
                       >

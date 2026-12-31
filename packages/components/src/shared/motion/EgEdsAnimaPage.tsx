@@ -19,6 +19,7 @@ import {
   pageDimOpacity,
   pageParallaxRatio,
   pagePushSpringConfig,
+  pageTimingDurationMs,
 } from './pageMotion.js';
 
 /** `@react-navigation/stack` `cardStyleInterpolator` 入参（仅用到的字段）。 */
@@ -110,11 +111,13 @@ function focusedTranslates(
   current: EdsPageCardInterpolationProps['current'],
   from: number,
   gestureSettle: Animated.Value,
+  spring: boolean,
 ) {
   const range = { inputRange: [0, 1], outputRange: [from, 0] };
+  const freeExtrapolate = spring ? ('extend' as const) : ('clamp' as const);
   return [
     Animated.multiply(
-      current.progress.interpolate({ ...range, extrapolate: 'extend' }),
+      current.progress.interpolate({ ...range, extrapolate: freeExtrapolate }),
       gestureSettle.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
     ),
     Animated.multiply(current.progress.interpolate({ ...range, extrapolate: 'clamp' }), gestureSettle),
@@ -130,14 +133,20 @@ function pageHorizontalInterpolator(
   sign: 1 | -1,
   coverLeaving: Animated.Value,
   gestureSettle: Animated.Value,
+  spring: boolean,
 ) {
-  const [translateFree, translateSettle] = focusedTranslates(current, sign * screen.width, gestureSettle);
+  const [translateFree, translateSettle] = focusedTranslates(
+    current,
+    sign * screen.width,
+    gestureSettle,
+    spring,
+  );
   const translateUnfocused = next
     ? Animated.multiply(
         next.progress.interpolate({
           inputRange: [0, 1],
           outputRange: [0, -sign * screen.width],
-          extrapolate: 'extend',
+          extrapolate: spring ? 'extend' : 'clamp',
         }),
         coverLeaving.interpolate({ inputRange: [0, 1], outputRange: [pageParallaxRatio, 1] }),
       )
@@ -158,8 +167,9 @@ function pageHorizontalInterpolator(
 function pageVerticalInterpolator(
   { current, layouts: { screen } }: EdsPageCardInterpolationProps,
   gestureSettle: Animated.Value,
+  spring: boolean,
 ) {
-  const [translateFree, translateSettle] = focusedTranslates(current, screen.height, gestureSettle);
+  const [translateFree, translateSettle] = focusedTranslates(current, screen.height, gestureSettle, spring);
   return {
     cardStyle: { transform: [{ translateY: translateFree }, { translateY: translateSettle }] },
     overlayStyle: { opacity: pageOverlayOpacity(current) },
@@ -170,17 +180,21 @@ type PageInterpolator = (
   props: EdsPageCardInterpolationProps,
 ) => ReturnType<typeof pageHorizontalInterpolator> | ReturnType<typeof pageVerticalInterpolator>;
 
-function pageInterpolatorOf(routeKey: string, axis: 'horizontal' | 'horizontal-reverse' | 'vertical') {
-  const cacheKey = `${routeKey}:${axis}`;
+function pageInterpolatorOf(
+  routeKey: string,
+  axis: 'horizontal' | 'horizontal-reverse' | 'vertical',
+  spring: boolean,
+) {
+  const cacheKey = `${routeKey}:${axis}:${spring ? 'spring' : 'timing'}`;
   let interpolator = pageInterpolatorByRoute.get(cacheKey) as PageInterpolator | undefined;
   if (!interpolator) {
     const gestureSettle = routeValueOf(gestureSettleByRoute, routeKey);
     if (axis === 'vertical') {
-      interpolator = (props) => pageVerticalInterpolator(props, gestureSettle);
+      interpolator = (props) => pageVerticalInterpolator(props, gestureSettle, spring);
     } else {
       const coverLeaving = routeValueOf(coverLeavingByRoute, routeKey);
       const sign = axis === 'horizontal-reverse' ? -1 : 1;
-      interpolator = (props) => pageHorizontalInterpolator(props, sign, coverLeaving, gestureSettle);
+      interpolator = (props) => pageHorizontalInterpolator(props, sign, coverLeaving, gestureSettle, spring);
     }
     pageInterpolatorByRoute.set(cacheKey, interpolator);
   }
@@ -195,10 +209,25 @@ function pageOverlayOpacity(current: EdsPageCardInterpolationProps['current']) {
   });
 }
 
-const pageTransitionSpec = {
+const pageSpringTransitionSpec = {
   open: springSpec(pagePushSpringConfig),
   close: springSpec(pageBackSpringConfig),
 };
+
+const pageTimingTransitionSpec = {
+  open: {
+    animation: 'timing' as const,
+    config: { duration: pageTimingDurationMs },
+  },
+  close: {
+    animation: 'timing' as const,
+    config: { duration: pageTimingDurationMs },
+  },
+};
+
+function pageTransitionSpecOf(spring: boolean) {
+  return spring ? pageSpringTransitionSpec : pageTimingTransitionSpec;
+}
 
 export type EgEdsAnimaPageDirection = 'horizontal' | 'horizontal-reverse' | 'vertical';
 
@@ -232,6 +261,13 @@ export type EgEdsAnimaPageOptions = {
    * @default false
    */
   contentWave?: boolean;
+  /**
+   * RN 栈推入 / 返回是否走 Semantic `page` 弹簧（轻过冲）。默认 true。
+   * `false` 时改 Recipe `motion-duration-page` timing，无回弹。iOS 26+ 系统转场忽略此项。
+   * EgSheets 壳内 Stack 关闭。
+   * @default true
+   */
+  spring?: boolean;
 };
 
 type PageNavigation = { goBack: () => void };
@@ -317,12 +353,14 @@ export function EgEdsAnimaPage({
   contentWave = false,
   stackHeader = 'inline',
   jsStack = false,
+  spring = true,
 }: EgEdsAnimaPageOptions = {}) {
   const contentWaveOption = { [EG_PAGE_CONTENT_WAVE_OPTION]: contentWave } as const;
   const vertical = direction === 'vertical';
   const reverse = direction === 'horizontal-reverse';
   const hideStackHeader = stackHeader === 'none';
   const useNativePage = shouldUseEgEdsAnimaNativePage() && !jsStack;
+  const transitionSpec = pageTransitionSpecOf(spring);
 
   const motionOptions = {
     ...contentWaveOption,
@@ -359,8 +397,8 @@ export function EgEdsAnimaPage({
         gestureEnabled: dragDismiss && Platform.OS !== 'android',
         gestureDirection: vertical ? 'vertical' : reverse ? 'horizontal-inverted' : 'horizontal',
         cardOverlayEnabled: true,
-        transitionSpec: pageTransitionSpec,
-        cardStyleInterpolator: pageInterpolatorOf(route.key, direction),
+        transitionSpec,
+        cardStyleInterpolator: pageInterpolatorOf(route.key, direction, spring),
       } as unknown as NativeStackNavigationOptions;
     }
     return {
@@ -368,8 +406,8 @@ export function EgEdsAnimaPage({
       gestureEnabled: dragDismiss && Platform.OS !== 'android',
       gestureDirection: vertical ? 'vertical' : reverse ? 'horizontal-inverted' : 'horizontal',
       cardOverlayEnabled: true,
-      transitionSpec: pageTransitionSpec,
-      cardStyleInterpolator: pageInterpolatorOf(route.key, direction),
+      transitionSpec,
+      cardStyleInterpolator: pageInterpolatorOf(route.key, direction, spring),
       headerMode: 'screen',
       header: ({ options, back, navigation }: RnStackHeaderProps) => (
         <EgNavBar

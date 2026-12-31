@@ -10,6 +10,7 @@ import {
   resolveFamilyCompositionEntries,
   resolveFamilyPageTitle,
   resolveFamilySceneEntries,
+  showcaseFamilyBodyListTitle,
   SHOWCASE_FAMILY_SECTION_BODY,
   SHOWCASE_FAMILY_SECTION_COMPOSITION,
   SHOWCASE_FAMILY_SECTION_SCENES,
@@ -18,7 +19,6 @@ import {
   showcaseFamilyEntryTitle,
 } from '@/data/components/componentFamilyListModel';
 import {
-  familyEgComponentName,
   familyTierPressHref,
   findFamilyNav,
 } from '@/data/components/buildComponentCatalogNav';
@@ -95,7 +95,7 @@ export function ComponentFamilyView() {
               <ShowcaseCardRow
                 variant="inset"
                 titleWeight="600"
-                title={familyEgComponentName(family)}
+                title={showcaseFamilyBodyListTitle(family)}
                 onPress={() => router.push(`/(components)/detail/${bodyEntry.slug}`)}
               />
             ) : null}

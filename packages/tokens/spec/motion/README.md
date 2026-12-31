@@ -60,7 +60,7 @@ Base → Recipe → Semantic
 | `.motion-page-pop` | `page-pop` | `page-pop` |
 | `.motion-page-shot` | `page-shot` | `page-shot` |
 
-**页面切换（声明）**：普通左右切换 → `page`；自下全屏弹页 → `page-pop`（独立 Recipe：入场整页自屏底外升起落位、顶圆角随行程收平、下层后退并压暗；离场 `page-pop-dismiss` 沿原路落回屏底外；与 EgSheets Pages / `sheets-page` 无关；全平台 RN 栈）；弹层页面、卡片等 → `page-shot`（触发元素不同，动效一致）；`page` 与 `page-shot` 可互相嵌套。左右业务默认 `createEgEdsAnimaPageNavigator()` + `screenOptions={EgEdsAnimaPage({ direction, dragDismiss })}`（`@eds/mobile-components`）— iOS 26+ 系统 native-stack（系统 NavBar 样式 / 交互 / 转场），Android · iOS ≤25 走本 spec spring + `EgNavBar`；page-shot 弹层内页面栈同理；自下弹页用 `createEgPagePopNavigator()` + `egPagePopScreenOptions` + 页内 `EgPagePop`；弹层页面 / 卡片用 `EgEdsAnimaPageShot` + `EgEdsAnimaPageShotTrigger`。Base spring 名 `page-pop` 仍只服务 Recipe `page-back`（左右返回），Semantic `page-pop` 用 `page-pop-in` / `page-pop-out`。
+**页面切换（声明）**：普通左右切换 → `page`；自下全屏弹页 → `page-pop`（独立 Recipe：入场整页自屏底外升起落位、顶圆角随行程收平、下层后退并压暗；离场 `page-pop-dismiss` 沿原路落回屏底外；与 EgSheets Pages / `sheets-page` 无关；全平台 RN 栈）；弹层页面、卡片等 → `page-shot`（触发元素不同，动效一致）；`page` 与 `page-shot` 可互相嵌套。左右业务默认 `createEgEdsAnimaPageNavigator()` + `screenOptions={EgEdsAnimaPage({ direction, dragDismiss, spring })}`（`@eds/mobile-components`）— iOS 26+ 系统 native-stack（系统 NavBar 样式 / 交互 / 转场），Android · iOS ≤25 走本 spec spring + `EgNavBar`（`spring` 默认开，关则 Recipe `motion-duration-page` timing）；page-shot 弹层内页面栈同理；EgSheets 壳内 Stack 关弹簧，iOS 26+ 走系统栈；自下弹页用 `createEgPagePopNavigator()` + `egPagePopScreenOptions` + 页内 `EgPagePop`；弹层页面 / 卡片用 `EgEdsAnimaPageShot` + `EgEdsAnimaPageShotTrigger`。Base spring 名 `page-pop` 仍只服务 Recipe `page-back`（左右返回），Semantic `page-pop` 用 `page-pop-in` / `page-pop-out`。
 
 ---
 

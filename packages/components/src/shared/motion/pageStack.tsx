@@ -16,9 +16,12 @@ import {
   pageParallaxRatio,
   pagePushSpringConfig,
   pageShouldCommitBack,
+  pageTimingConfig,
 } from './pageMotion.js';
 
 export type PageProgress = { value: number };
+
+const noopSwipeStart = () => {};
 
 const REDUCED_FADE_MS = 180;
 const EDGE_SWIPE_WIDTH = 24;
@@ -29,7 +32,7 @@ export const PAGE_STACK_MAX_DEPTH = 3;
  * `enters[i]` 驱动第 i 个推入页；被覆盖页由上一层进度推导视差与压暗。
  * `leaves[i]` = 第 i 层离场中（返回 / 侧滑）：被覆盖页改为整屏同速推回，入场仍为视差。
  */
-export function usePageStack(reduceMotion: boolean) {
+export function usePageStack(reduceMotion: boolean, spring = true) {
   const [stack, setStack] = useState<string[]>([]);
   const enter0 = useSharedValue(0);
   const enter1 = useSharedValue(0);
@@ -51,7 +54,9 @@ export function usePageStack(reduceMotion: boolean) {
     };
     sv.value = reduceMotion
       ? withTiming(1, { duration: REDUCED_FADE_MS }, done)
-      : withSpring(1, { ...pagePushSpringConfig, velocity }, done);
+      : spring
+        ? withSpring(1, { ...pagePushSpringConfig, velocity }, done)
+        : withTiming(1, pageTimingConfig, done);
   };
 
   const animateOut = (sv: PageProgress, leaving: PageProgress, velocity = 0) => {
@@ -62,7 +67,9 @@ export function usePageStack(reduceMotion: boolean) {
     };
     sv.value = reduceMotion
       ? withTiming(0, { duration: REDUCED_FADE_MS }, done)
-      : withSpring(0, { ...pageBackSpringConfig, velocity }, done);
+      : spring
+        ? withSpring(0, { ...pageBackSpringConfig, velocity }, done)
+        : withTiming(0, pageTimingConfig, done);
   };
 
   const push = (key: string) => {
@@ -120,6 +127,8 @@ export function PageStackLayer({
   background,
   dimColor,
   onSwipeEnd,
+  onSwipeStart = noopSwipeStart,
+  edgeSwipeWidth = EDGE_SWIPE_WIDTH,
   children,
 }: {
   enter: PageProgress | 'static';
@@ -134,6 +143,9 @@ export function PageStackLayer({
   background: string;
   dimColor: string;
   onSwipeEnd: (commit: boolean, velocity: number) => void;
+  onSwipeStart?: () => void;
+  /** 左缘侧滑热区宽度；默认 24。Sheet 卡片内缩时可加宽，避免贴卡片左缘滑不到。 */
+  edgeSwipeWidth?: number;
   children: ReactNode;
 }) {
   const bleed = width * PAGE_OVERSHOOT_BLEED_RATIO;
@@ -161,11 +173,12 @@ export function PageStackLayer({
 
   const swipe = Gesture.Pan()
     .enabled(isTop && edgeSwipe && progress !== null && !reduceMotion)
-    .hitSlop({ left: 0, width: EDGE_SWIPE_WIDTH })
+    .hitSlop({ left: 0, width: edgeSwipeWidth })
     .activeOffsetX(10)
     .failOffsetY([-12, 12])
     .onStart(() => {
       if (leaving) leaving.value = 1;
+      scheduleOnRN(onSwipeStart);
     })
     .onUpdate((event) => {
       if (progress) progress.value = 1 - Math.max(0, event.translationX) / width;

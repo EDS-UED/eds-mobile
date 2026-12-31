@@ -31,6 +31,8 @@ export type MotionScenarioCustomizeState = {
   pagePopDragDismiss: boolean;
   /** motion-page 推入页内容波浪 · 默认关。 */
   pageContentWave: boolean;
+  /** motion-page 弹簧 · 默认开。 */
+  pageSpring: boolean;
   offsetHorizontal: boolean;
   offsetVertical: boolean;
   offsetTrigger: boolean;
@@ -61,6 +63,7 @@ export function defaultMotionScenarioCustomizeState(): MotionScenarioCustomizeSt
     pageDragDismiss: true,
     pagePopDragDismiss: false,
     pageContentWave: false,
+    pageSpring: true,
     offsetHorizontal: true,
     offsetVertical: false,
     offsetTrigger: false,
@@ -195,7 +198,10 @@ export function motionScenarioCustomizeControls(scenario: MotionScenarioId): Doc
   }
 
   if (scenario === 'page') {
-    return [{ kind: 'boolean', key: 'pageContentWave', label: '内容波浪', row: 0 }];
+    return [
+      { kind: 'boolean', key: 'pageContentWave', label: '内容波浪', row: 0 },
+      { kind: 'boolean', key: 'pageSpring', label: '弹簧', row: 0 },
+    ];
   }
 
   if (scenario === 'page-pop') {

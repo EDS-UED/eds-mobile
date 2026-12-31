@@ -67,5 +67,10 @@ export type EgPageProps = Omit<
   contentWave?: boolean;
   /** `contentWave` 为 true 时必填 · 参与波浪的块数。 */
   contentWaveBlockCount?: number;
+  /**
+   * 与 `egPageScreenOptions({ spring })` 同语义 · 默认开。
+   * RN 栈推入 / 返回走 Semantic `page` 弹簧；`false` 改 timing、无回弹。iOS 26+ 系统转场忽略此项。
+   */
+  spring?: boolean;
   children?: ReactNode;
 };

@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { useCallback, useContext } from 'react';
+import { createContext, useCallback, useContext } from 'react';
 import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
@@ -25,6 +25,9 @@ import {
 import { PAGE_CONTENT_REVEAL_STAGGER_CAP } from '../../shared/motion/contentRevealWaveMotion.js';
 import type { EgPageProps } from './EgPage.types.js';
 
+/** 与 `egPageScreenOptions({ spring })` 同语义 · 默认开。栈转场读 `egPageScreenOptions`，本 context 供页内读取。 */
+export const EgPageSpringContext = createContext(true);
+
 /**
  * Templates · 页面本体（motion-page 叠在导航栈上，业务只维护本组件内的内容）。
  *
@@ -49,6 +52,7 @@ export function EgPage({
   contentPaddingBottom,
   contentWave = false,
   contentWaveBlockCount,
+  spring = true,
   scrollEnabled = true,
   testID,
   ...rest
@@ -78,13 +82,14 @@ export function EgPage({
     const resolvedWaveBlocks =
       contentWaveBlockCount ?? PAGE_CONTENT_REVEAL_STAGGER_CAP + 1;
     const waveActive = contentWave && resolvedWaveBlocks > 0;
-    const inner = waveActive ? (
+    const waved = waveActive ? (
       <EgPageContentWaveProvider enabled blockCount={resolvedWaveBlocks}>
         {children}
       </EgPageContentWaveProvider>
     ) : (
       children
     );
+    const inner = <EgPageSpringContext.Provider value={spring}>{waved}</EgPageSpringContext.Provider>;
     const body = (
       <EgPageChromeInsetProvider value={{ navContentInsetTop }}>{inner}</EgPageChromeInsetProvider>
     );

@@ -156,14 +156,28 @@ export function showcaseSceneListTitle(family: string, exportName: string): stri
 
   const menu = /^EgMenu(.+)$/.exec(exportName);
   if (menu?.[1] && family === 'menu') {
+    if (exportName === 'EgMenuConfirmation') {
+      return 'EgMenuConfirmation';
+    }
     return `EgMenu${menu[1]}`;
   }
 
   return exportName;
 }
 
+/** 族索引 · 本体行标题（Menu 等与 Tier 列表 `EgMenu` 区分）。 */
+export function showcaseFamilyBodyListTitle(family: string): string {
+  if (family === 'menu') {
+    return 'EgMenu 本体';
+  }
+  return familyEgComponentName(family);
+}
+
 /** 族列表主标题 — infra 用 Figma 名，其余走场景化标题。 */
 export function showcaseFamilyEntryTitle(family: string, entry: ShowcaseCatalogEntry): string {
+  if (entry.slug === 'dropdown-confirmation') {
+    return 'EgMenuConfirmation';
+  }
   if (isShowcaseInfraEntry(entry)) {
     return entry.figmaName;
   }

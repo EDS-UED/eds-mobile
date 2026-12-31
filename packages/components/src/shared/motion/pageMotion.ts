@@ -1,4 +1,5 @@
 import { EdsRecipeAnima, EdsSemanticAnima } from '@eds/mobile-animations';
+import { Easing } from 'react-native-reanimated';
 
 import { mobileTheme } from '../../theme/index.js';
 import { cloneSpringConfig } from '../slideMotion.js';
@@ -17,6 +18,20 @@ export const pageDimOpacity = mobileTheme.motion.opacity['opacity-page-dim'] ?? 
 
 /** spring 过冲时页面两侧外扩背景比例（容器宽 ×），覆盖 ≈ 1.5% 过冲并留余量。 */
 export const PAGE_OVERSHOOT_BLEED_RATIO = 0.06;
+
+/**
+ * Recipe `motion-duration-page` → Base `motion-5`（350ms）· CSS 近似 page-push / page-pop。
+ * RN `mobileTheme.motion` 未导出 duration 阶梯，与 recipe spec 同值。
+ */
+export const pageTimingDurationMs = 350;
+
+/** Base `motion-ease-8` decelerate · 弹簧关闭时不过冲。 */
+export const pageTimingEasing = Easing.bezier(0, 0, 0.2, 1);
+
+export const pageTimingConfig = {
+  duration: pageTimingDurationMs,
+  easing: pageTimingEasing,
+} as const;
 
 /**
  * 页面切换几何 · `progress` 0 = 下层页在位，1 = 上层（新）页在位；spring 过冲时可略超出 [0, 1]。

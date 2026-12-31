@@ -214,7 +214,7 @@ const PAGE_SNIPPET = [
   '// EgPage 默认 左右 20 · 顶 lg 12 · 底 40 · contentPadding* / contentContainerStyle 可覆盖',
   'const Stack = createEgPageNavigator<ParamList>();',
   '',
-  "<Stack.Navigator screenOptions={egPageScreenOptions({ direction: 'horizontal', dragDismiss: true })}>",
+  "<Stack.Navigator screenOptions={egPageScreenOptions({ direction: 'horizontal', dragDismiss: true, spring: true })}>",
   "  <Stack.Screen name=\"Detail\" options={{ title: '订单详情' }}>",
   '    {() => <EgPage mode="light">{/* 业务内容 */}</EgPage>}',
   '  </Stack.Screen>',

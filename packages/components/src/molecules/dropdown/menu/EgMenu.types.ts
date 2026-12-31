@@ -64,7 +64,8 @@ export type EgMenuProps = EgCommonProps & {
   /** 浮层最大高度（px）— 内容自适应，默认 580。 */
   menuMaxHeight?: number;
   /**
-   * Confirmation 场景 — 各端 RN 锚定浮层 {@link EgMenuConfirmationPanel}（iOS 26+ 亦不走系统 Menu）。
+   * Confirmation 场景 — RN 锚定浮层 {@link EgMenuConfirmationPanel}（不走系统 `MenuView`）；
+   * iOS 26+ 面板壳仍走原生 `GlassView` · {@link EG_GLASS_BOX_PANEL}。
    */
   confirmation?: EgMenuConfirmationContent;
 };

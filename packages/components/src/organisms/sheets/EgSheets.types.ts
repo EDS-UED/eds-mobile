@@ -98,6 +98,11 @@ export type EgSheetsProps = {
    *   `active={egSheetsExpandContentActive(detent)}` 或 `detent === 'large'`；
    *   `flowMeasure="active"` 让 lg 下展开内容可滚动；离开 adaptive 后冻结自适应测高，下拉仍可落回 adaptive。
    * - 滚动：溢出时顶底系统橡皮筋；滚到顶并松手后，再下拉拖整张 Sheet。
+   *
+   * **Stack（Showcase `content: 'stack'`）**
+   * - 根页仍走本插槽；插槽内 `useEgSheets().pushPage()` 推进下一页，可连续多层。
+   * - 顶栏返回 / 左缘侧滑回到上一页；动效 Semantic `page` / Recipe `page-back`。
+   * - 与跨壳下级 EgSheets（Recipe sheets-page）独立。
    */
   children?: ReactNode;
   /**

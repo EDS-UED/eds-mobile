@@ -12,7 +12,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import {
   buildSheetsPropsFromCustomize,
-  type SheetsContentKind,
+  type SheetsInteractionKind,
 } from '@/data/components/sheetsCustomizeModel';
 import { ShowcaseCardRow } from '@/views/shared/ShowcaseCardRow';
 import { showcaseTheme } from '@/views/shared/showcaseTheme';
@@ -167,11 +167,102 @@ function SheetsExpandContent({ mode }: { mode: ThemeMode }) {
   );
 }
 
-function SheetsContent({ kind, mode }: { kind: Exclude<SheetsContentKind, 'pages'>; mode: ThemeMode }) {
+const SHEETS_STACK_PAGES = [
+  { key: 'menu', title: '菜单与筛选', hint: '推进详情 · 可再进下一页' },
+  { key: 'owner', title: '负责人', hint: '推进详情 · 可再进下一页' },
+  { key: 'notes', title: '备注', hint: '推进详情 · 可再进下一页' },
+] as const;
+
+/** 壳内页面栈 · 根列表，点按 `pushPage` 进入下一页。 */
+function SheetsStackRoot({ mode }: { mode: ThemeMode }) {
+  const { pushPage } = useEgSheets();
+  const colors = getThemeColors(mode);
+  return (
+    <>
+      <Text style={[styles.paragraph, { color: colors['text-base-secondary'] as string }]}>
+        点按进入下一页；详情页可继续推进。返回按钮或左缘侧滑回到上一页。
+      </Text>
+      {SHEETS_STACK_PAGES.map((item) => (
+        <ShowcaseCardRow
+          key={item.key}
+          variant="plain"
+          title={item.title}
+          hint={item.hint}
+          onPress={() =>
+            pushPage({
+              key: item.key,
+              title: item.title,
+              children: <SheetsStackDetail title={item.title} mode={mode} />,
+            })
+          }
+        />
+      ))}
+    </>
+  );
+}
+
+function SheetsStackDetail({ title, mode }: { title: string; mode: ThemeMode }) {
+  const { pushPage } = useEgSheets();
+  const colors = getThemeColors(mode);
+  return (
+    <>
+      <Text style={[styles.paragraph, { color: colors['text-base-secondary'] as string }]}>
+        {`${title} · 当前页。可再进入下一页，或返回上一页。`}
+      </Text>
+      <ShowcaseCardRow
+        variant="plain"
+        title="相关链接"
+        hint="再推进一层"
+        onPress={() =>
+          pushPage({
+            key: `${title}-link`,
+            title: '相关链接',
+            children: <SheetsStackLeaf mode={mode} depth={2} />,
+          })
+        }
+      />
+    </>
+  );
+}
+
+function SheetsStackLeaf({ mode, depth }: { mode: ThemeMode; depth: number }) {
+  const { pushPage } = useEgSheets();
+  const colors = getThemeColors(mode);
+  return (
+    <>
+      <Text style={[styles.paragraph, { color: colors['text-base-secondary'] as string }]}>
+        {`第 ${depth} 层页面。可继续推进，返回会逐级回到上一页，直到根列表。`}
+      </Text>
+      <ShowcaseCardRow
+        variant="plain"
+        title={`再进一层 · ${depth + 1}`}
+        hint="深度不设上限"
+        onPress={() =>
+          pushPage({
+            key: `stack-depth-${depth + 1}`,
+            title: `第 ${depth + 1} 层`,
+            children: <SheetsStackLeaf mode={mode} depth={depth + 1} />,
+          })
+        }
+      />
+    </>
+  );
+}
+
+function SheetsContent({
+  kind,
+  mode,
+}: {
+  kind: Exclude<SheetsInteractionKind, 'nested'>;
+  mode: ThemeMode;
+}) {
   if (kind === 'expand') {
     return <SheetsExpandContent mode={mode} />;
   }
-  return kind === 'long' ? <SheetsLongContent mode={mode} /> : <SheetsSlotPlaceholder mode={mode} />;
+  if (kind === 'stack') {
+    return <SheetsStackRoot mode={mode} />;
+  }
+  return kind === 'scroll' ? <SheetsLongContent mode={mode} /> : <SheetsSlotPlaceholder mode={mode} />;
 }
 
 /** 组件详情 / 动效页 — 点按打开 EgSheets（Customize 实时生效）；内容区经 children 插槽传入。 */
@@ -181,7 +272,7 @@ export function ShowcaseSheetsPreview(props: ShowcaseSheetsPreviewProps) {
   const [open, setOpen] = useState(false);
   const [detent, setDetent] = useState<EgSheetsDetent>(sheetProps.initialDetent);
   const [page, setPage] = useState<SheetsSubPageKey | null>(null);
-  const pages = sheetProps.content === 'pages';
+  const pages = sheetProps.interaction === 'nested';
   const subPage = SHEETS_SUB_PAGES.find((item) => item.key === page);
 
   const show = () => {
@@ -194,7 +285,7 @@ export function ShowcaseSheetsPreview(props: ShowcaseSheetsPreviewProps) {
     <View style={styles.host}>
       <ShowcaseCardRow
         title="打开 Sheets"
-        hint={`档位 ${sheetProps.detents.map((item) => DETENT_LABELS[item]).join(' / ')} · 内容插槽 · 顶栏拖拽改档`}
+        hint={`档位 ${sheetProps.detents.map((item) => DETENT_LABELS[item]).join(' / ')} · 交互形态 · 顶栏拖拽改档`}
         onPress={show}
       />
       <EgSheets
@@ -217,10 +308,10 @@ export function ShowcaseSheetsPreview(props: ShowcaseSheetsPreviewProps) {
         actionsBlankCompensation={sheetProps.actionsBlankCompensation}
         flushToEdges={sheetProps.flushToEdges}
       >
-        {sheetProps.content === 'pages' ? (
+        {sheetProps.interaction === 'nested' ? (
           <SheetsSubSheetList onOpen={setPage} />
         ) : (
-          <SheetsContent kind={sheetProps.content} mode={mode} />
+          <SheetsContent kind={sheetProps.interaction} mode={mode} />
         )}
       </EgSheets>
       <EgSheets

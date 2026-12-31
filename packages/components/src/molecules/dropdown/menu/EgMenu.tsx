@@ -13,7 +13,8 @@ export {
 export { EG_MENU_DEMO_SECTIONS } from './_shared/egMenuModel.js';
 
 /**
- * 分组浮层菜单 — iOS 26+ **列表** `MenuView`；**Confirmation** 各端 RN 锚定浮层（含 iOS 26+）。
+ * 分组浮层菜单 — iOS 26+ **列表** `MenuView`；
+ * **Confirmation**（含 {@link EgMenuConfirmation}）RN 锚定浮层 · iOS 26+ 玻璃壳原生 `GlassView`。
  */
 export function EgMenu(props: EgMenuProps & Pick<ViewProps, 'style'>) {
   const useNativeListMenu =

@@ -360,7 +360,7 @@ function sheetsBodyDoc(): RnDocConfig {
     componentTag: 'EgSheets',
     previewSlug: 'sheets-body',
     importCode: `// 卡片 EgGlass glass-sheets-box · 遮罩 effect-sheets-background-shallow / deep · EgNavBar · EdsSemanticAnima('sheets')
-import { EgSheets } from '@eds/mobile-components';`,
+import { EgSheets, useEgSheets } from '@eds/mobile-components';`,
     customizeDefaults: { ...sheetsCustomizeDefaults },
     customizeControls: sheetsCustomizeControls,
     propRows: [
@@ -384,7 +384,10 @@ import { EgSheets } from '@eds/mobile-components';`,
       { name: 'dismissible', type: 'boolean', defaultValue: 'true', description: '遮罩点击 / 下拉 / 系统返回可收起' },
       { name: 'showDragIndicator', type: 'boolean', defaultValue: 'false', description: '顶部拖拽指示条 · 叠在卡片顶缘，不侵占 NavBar 顶边距' },
       { name: 'scrollEdgeEffect', type: "'automatic' | 'hard' | 'soft' | 'hidden'", defaultValue: "'soft'", description: '顶栏 scroll edge · 静止 hidden，内容滚入栏下后用此样式（默认 soft）· iOS 26+ 系统 Scroll Edge · iOS 26 以下遮罩浅 · Android 遮罩深 · automatic 按 Sheet 解析为 hard' },
-      { name: 'children', type: 'ReactNode', defaultValue: 'undefined', description: '内容插槽 · 顶栏下方滚动区；最高档可滚动，自适应档按其高度定档' },
+      { name: 'children', type: 'ReactNode', defaultValue: 'undefined', description: '内容插槽 · 顶栏下方滚动区；最高档可滚动，自适应档按其高度定档。Stack：插槽内 useEgSheets().pushPage() 推进下一页，返回 / 左缘侧滑回到上一页。iOS 26+ 推入页系统 NavBar' },
+      { name: 'useEgSheets().pushPage', type: '(page: { key?: string; title?: string; children: ReactNode }) => void', defaultValue: '—', description: '壳内页面栈 · 推进下一页 · Semantic page 几何、弹簧关。iOS 26+ 系统 NavBar 与系统 push / pop' },
+      { name: 'useEgSheets().popPage', type: '() => void', defaultValue: '—', description: '壳内页面栈 · 返回上一页 · Recipe page-back' },
+      { name: 'useEgSheets().stackDepth', type: 'number', defaultValue: '0', description: '壳内页面栈 · 已推入层数 · 根页为 0' },
       { name: 'actions', type: 'ReactNode', defaultValue: 'undefined', description: '底部 action 插槽 · 始终贴当前档位底边；缺省一个 EgBrandButton「确认」（点击收起），传入即替换，按钮数量 / 样式 / 组合由业务自定义' },
       { name: 'showActions', type: 'boolean', defaultValue: 'true', description: '显示底部 action 插槽' },
       {
@@ -456,6 +459,13 @@ import {
         description:
           'iOS 26+ 由本页滚动驱动系统 scroll edge（静止 hidden · 滚入 soft）；页根须 EgPage 为首 ScrollView',
       },
+      {
+        name: 'spring',
+        type: 'boolean',
+        defaultValue: 'true',
+        description:
+          '与 egPageScreenOptions({ spring }) 同语义 · RN 栈推入 / 返回弹簧，默认开；false 改 timing。iOS 26+ 系统转场忽略。EgSheets Stack 关',
+      },
     ],
     propQueryKeys: [
       'mode',
@@ -466,11 +476,12 @@ import {
       'pageVertical',
       'pageDragDismiss',
       'pageContentWave',
+      'pageSpring',
     ],
     buildUsageSnippet: (state) => {
       const top = pageBodyCustomizeSummary(state ?? pageBodyCustomizeDefaults);
       return `const Stack = createEgPageNavigator<ParamList>();
-<Stack.Navigator screenOptions={egPageScreenOptions({ mode: 'light' })}>
+<Stack.Navigator screenOptions={egPageScreenOptions({ mode: 'light', spring: true })}>
   …
 </Stack.Navigator>
 <EgPage mode="light" contentPaddingTop={/* ${top} */}>

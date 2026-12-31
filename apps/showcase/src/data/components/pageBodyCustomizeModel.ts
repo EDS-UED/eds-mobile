@@ -25,6 +25,7 @@ export const pageMotionCustomizeDefaults = {
   pageVertical: false,
   pageDragDismiss: true,
   pageContentWave: false,
+  pageSpring: true,
 };
 
 export const pageBodyCustomizeDefaults = {
@@ -57,6 +58,7 @@ const pageMotionCustomizeControls: DocCustomizeControl[] = [
   { kind: 'heading', key: 'pageGestureHeading', label: `${PAGE_MOTION_SCREEN_OPTIONS} · dragDismiss` },
   { kind: 'boolean', key: 'pageDragDismiss', label: '拖拽关闭' },
   { kind: 'boolean', key: 'pageContentWave', label: '内容波浪' },
+  { kind: 'boolean', key: 'pageSpring', label: '弹簧' },
 ];
 
 export function pageDirectionOf(
@@ -128,7 +130,8 @@ export function pageMotionCustomizePreviewHint(state: Record<string, unknown>): 
   const direction = pageDirectionOf(state);
   const dragDismiss = state.pageDragDismiss !== false;
   const contentWave = state.pageContentWave === true;
-  return `direction ${direction} · dragDismiss ${dragDismiss ? 'true' : 'false'} · contentWave ${contentWave ? 'true' : 'false'}`;
+  const spring = state.pageSpring !== false;
+  return `direction ${direction} · dragDismiss ${dragDismiss ? 'true' : 'false'} · contentWave ${contentWave ? 'true' : 'false'} · spring ${spring ? 'true' : 'false'}`;
 }
 
 export function pageBodyCustomizeSummary(state: Record<string, unknown>): string {

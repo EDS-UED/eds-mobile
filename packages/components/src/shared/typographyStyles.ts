@@ -105,13 +105,13 @@ const BODY_SMALL = preset('size-body-small', 'line-height-body-small', 'weight-r
 const FOOTNOTE_STRONG = preset('size-footnote', 'line-height-footnote', 'weight-semibold');
 const DETAIL_STRONG = preset('size-detail', 'line-height-detail', 'weight-semibold');
 
-/** XL · LG：17 / semibold（Body Medium Heavy）；MD · SM · XS：15 / semibold（Body Small Heavy）。 */
+/** XL · LG · MD：17 / semibold（Body Medium Heavy）；SM · XS：15 / semibold（Body Small Heavy）。 */
 export function buttonTypography(size: ControlSize): TextPreset {
   switch (size) {
     case 'xl':
     case 'lg':
-      return BODY_MEDIUM_HEAVY;
     case 'md':
+      return BODY_MEDIUM_HEAVY;
     case 'sm':
     case 'xs':
     default:

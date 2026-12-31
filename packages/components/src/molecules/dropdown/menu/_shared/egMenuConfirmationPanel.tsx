@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { EgButton } from '../../../button/button/EgButton.js';
 import { edsFontStyle } from '../../../../shared/fontFamily.js';
+import { presetBodyMedium } from '../../../../shared/typographyStyles.js';
 import { getThemeColors, mobileTheme } from '../../../../theme/index.js';
 import type { EgMenuConfirmationContent } from '../EgMenu.types.js';
 import {
@@ -9,6 +10,9 @@ import {
   egMenuConfirmationButtonsTopGapPx,
   egMenuConfirmationContainerPaddingPx,
   egMenuConfirmationTextGapPx,
+  egMenuConfirmationTextInsetBottomPx,
+  egMenuConfirmationTextInsetHorizontalPx,
+  egMenuConfirmationTextInsetTopPx,
 } from './egMenuConfirmationMetrics.js';
 
 type EgMenuConfirmationPanelProps = {
@@ -48,48 +52,67 @@ export function EgMenuConfirmationPanel({
   const showSecondary =
     confirmation.showSecondaryText !== false && (confirmation.secondaryText?.length ?? 0) > 0;
   const showButtons = confirmation.showButtons !== false;
+  const showText = showPrimary || showSecondary;
 
-  const pad = egMenuConfirmationContainerPaddingPx();
+  const buttonInset = egMenuConfirmationContainerPaddingPx();
+  const textInsetH = egMenuConfirmationTextInsetHorizontalPx();
+  const textInsetTop = egMenuConfirmationTextInsetTopPx();
+  const textInsetBottom = egMenuConfirmationTextInsetBottomPx();
+  const secondaryTypo = presetBodyMedium();
 
   return (
-    <View style={[styles.root, { padding: pad }]}>
-      {showPrimary ? (
-        <Text
-          style={[
-            styles.primary,
-            {
-              color: colors['text-base-primary'] as string,
-              fontSize: typoBase['size-body-large'] as number,
-              lineHeight: typoBase['line-height-body-large'] as number,
-              ...edsFontStyle(String(typoBase['weight-medium']) as '500'),
-            },
-          ]}
+    <View style={styles.root}>
+      {showText ? (
+        <View
+          style={{
+            paddingHorizontal: textInsetH,
+            paddingTop: textInsetTop,
+            paddingBottom: textInsetBottom,
+          }}
         >
-          {confirmation.primaryText}
-        </Text>
-      ) : null}
-      {showSecondary ? (
-        <Text
-          style={[
-            styles.secondary,
-            {
-              color: colors['text-base-secondary'] as string,
-              fontSize: typoBase['size-footnote'] as number,
-              lineHeight: typoBase['line-height-footnote'] as number,
-              ...edsFontStyle(String(typoBase['weight-regular']) as '400'),
-              marginTop: showPrimary ? egMenuConfirmationTextGapPx() : 0,
-            },
-          ]}
-        >
-          {confirmation.secondaryText}
-        </Text>
+          {showPrimary ? (
+            <Text
+              style={[
+                styles.primary,
+                {
+                  color: colors['text-base-primary'] as string,
+                  fontSize: typoBase['size-body-large'] as number,
+                  lineHeight: typoBase['line-height-body-large'] as number,
+                  ...edsFontStyle(String(typoBase['weight-medium']) as '500'),
+                },
+              ]}
+            >
+              {confirmation.primaryText}
+            </Text>
+          ) : null}
+          {showSecondary ? (
+            <Text
+              style={[
+                styles.secondary,
+                {
+                  color: colors['text-base-primary'] as string,
+                  fontSize: secondaryTypo.fontSize,
+                  lineHeight: secondaryTypo.lineHeight,
+                  fontFamily: secondaryTypo.fontFamily,
+                  fontWeight: secondaryTypo.fontWeight,
+                  marginTop: showPrimary ? egMenuConfirmationTextGapPx() : 0,
+                },
+              ]}
+            >
+              {confirmation.secondaryText}
+            </Text>
+          ) : null}
+        </View>
       ) : null}
       {showButtons ? (
         <View
           style={[
             styles.buttons,
             {
-              marginTop: showPrimary || showSecondary ? egMenuConfirmationButtonsTopGapPx() : 0,
+              marginTop: showText ? egMenuConfirmationButtonsTopGapPx() : 0,
+              paddingHorizontal: buttonInset,
+              paddingTop: showText ? 0 : buttonInset,
+              paddingBottom: buttonInset,
               gap: egMenuConfirmationButtonGapPx(),
             },
           ]}

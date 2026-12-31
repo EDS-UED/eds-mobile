@@ -42,7 +42,7 @@ export const sheetsCustomizeDefaults: Record<string, unknown> = {
   dismissible: true,
   showDragIndicator: false,
   scrollEdgeEffect: 'soft',
-  content: 'slot',
+  interaction: 'slot',
   showActions: true,
   actionsBlankCompensation: '',
   flushToEdges: false,
@@ -80,9 +80,15 @@ export function parseActionsBlankCompensation(
   return ACTIONS_BLANK_COMPENSATION_KEYS.find((item) => item === key);
 }
 
-export type SheetsContentKind = 'slot' | 'long' | 'expand' | 'pages';
+export type SheetsInteractionKind = 'slot' | 'scroll' | 'expand' | 'nested' | 'stack';
 
-const SHEETS_CONTENT_KINDS: SheetsContentKind[] = ['slot', 'long', 'expand', 'pages'];
+const SHEETS_INTERACTION_KINDS: SheetsInteractionKind[] = [
+  'slot',
+  'scroll',
+  'expand',
+  'nested',
+  'stack',
+];
 
 export const sheetsCustomizeControls: DocCustomizeControl[] = [
   { kind: 'text', key: 'title', label: '标题', placeholder: '标题' },
@@ -114,13 +120,14 @@ export const sheetsCustomizeControls: DocCustomizeControl[] = [
   },
   {
     kind: 'select',
-    key: 'content',
-    label: '内容插槽',
+    key: 'interaction',
+    label: '交互形态',
     options: [
       { value: 'slot', label: 'Slot（插槽占位）' },
-      { value: 'long', label: 'Long（测长文本滚动）' },
-      { value: 'expand', label: 'Expand（壳内形变：测展示更多）' },
-      { value: 'pages', label: 'Pages（跨壳交：测前隐藏、后显示）' },
+      { value: 'scroll', label: 'Scroll（长文本滚动）' },
+      { value: 'expand', label: 'Expand（壳内展开）' },
+      { value: 'nested', label: 'Nested（下级 Sheet）' },
+      { value: 'stack', label: 'Stack（壳内页面栈）' },
     ],
   },
   { kind: 'boolean', key: 'showActions', label: '底部 Action' },
@@ -142,7 +149,7 @@ export type SheetsPreviewProps = {
   dismissible: boolean;
   showDragIndicator: boolean;
   scrollEdgeEffect: EgNavBarScrollEdgeEffect;
-  content: SheetsContentKind;
+  interaction: SheetsInteractionKind;
   showActions: boolean;
   actionsBlankCompensation?: EgSheetsActionsBlankCompensation;
   flushToEdges: boolean;
@@ -150,11 +157,12 @@ export type SheetsPreviewProps = {
 
 export function buildSheetsPropsFromCustomize(state: Record<string, unknown>): SheetsPreviewProps {
   const merged = { ...sheetsCustomizeDefaults, ...state };
-  const content = SHEETS_CONTENT_KINDS.find((item) => item === merged.content) ?? 'slot';
+  const interaction =
+    SHEETS_INTERACTION_KINDS.find((item) => item === merged.interaction) ?? 'slot';
   const picked = DETENT_KEYS.filter(({ key }) => Boolean(merged[key])).map(({ detent }) => detent);
   let detents: EgSheetsDetent[] = picked.length > 0 ? picked : ['medium', 'large'];
   let initialDetent: EgSheetsDetent;
-  if (content === 'expand') {
+  if (interaction === 'expand') {
     detents = ['adaptive', 'large'];
     initialDetent = 'adaptive';
   } else {
@@ -171,7 +179,7 @@ export function buildSheetsPropsFromCustomize(state: Record<string, unknown>): S
     dismissible: Boolean(merged.dismissible),
     showDragIndicator: Boolean(merged.showDragIndicator),
     scrollEdgeEffect: parseScrollEdgeEffect(merged.scrollEdgeEffect) ?? 'soft',
-    content,
+    interaction,
     showActions: Boolean(merged.showActions),
     actionsBlankCompensation: parseActionsBlankCompensation(merged.actionsBlankCompensation),
     flushToEdges: Boolean(merged.flushToEdges),
@@ -181,7 +189,7 @@ export function buildSheetsPropsFromCustomize(state: Record<string, unknown>): S
 export function buildSheetsUsageSnippet(state: Record<string, unknown>): string {
   const props = buildSheetsPropsFromCustomize(state);
   const defaults = buildSheetsPropsFromCustomize({});
-  const { content, showActions, ...rest } = props;
+  const { interaction, showActions, ...rest } = props;
   const snippet = buildRnSelfClosingSnippet(
     'EgSheets',
     {
@@ -205,13 +213,17 @@ export function buildSheetsUsageSnippet(state: Record<string, unknown>): string 
     ? '\n  // actions 缺省为 EgBrandButton「确认」；传入即替换（按钮数量 / 样式 / 组合自定义）'
     : '\n  showActions={false}';
   const pageProp =
-    content === 'pages'
+    interaction === 'nested'
       ? '\n  // 下级：另写 <EgSheets visible={sub} onDismiss={() => setSub(false)}>，呈现时本 Sheet 隐藏、下级显示（默认 adaptive）'
-      : '';
+      : interaction === 'stack'
+        ? '\n  // 壳内栈：插槽内 useEgSheets().pushPage({ title, children }) 推进下一页；返回 / 左缘侧滑回到上一页'
+        : '';
   const slot =
-    content === 'expand'
+    interaction === 'expand'
       ? '{/* EgEdsAnimaDeformSwap · useEgSheetsExpandContentActive() · expand() → lg · detents adaptive+large */}'
-      : '{/* 内容插槽 */}';
+      : interaction === 'stack'
+        ? '{/* Stack · useEgSheets().pushPage() / popPage() */}'
+        : '{/* 内容插槽 */}';
   return snippet
     .replace(
       '<EgSheets',

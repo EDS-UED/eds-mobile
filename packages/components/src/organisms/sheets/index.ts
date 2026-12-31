@@ -1,6 +1,6 @@
 export { EgSheets } from './EgSheets.js';
 export { useEgSheets } from './egSheetsContext.js';
-export type { EgSheetsContextValue } from './egSheetsContext.js';
+export type { EgSheetsContextValue, EgSheetsStackPushInput } from './egSheetsContext.js';
 export {
   egSheetsExpandContentActive,
   useEgSheetsExpandContentActive,

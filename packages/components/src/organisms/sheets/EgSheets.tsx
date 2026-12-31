@@ -43,6 +43,7 @@ import {
   sheetsTopOffset,
 } from '../../shared/motion/sheetsMotion.js';
 import { EgEdsAnimaOverlayModal } from '../../shared/motion/overlayModal.js';
+import { pageTimingDurationMs } from '../../shared/motion/pageMotion.js';
 import { isIos26OrLater } from '../../shared/iosVersion.js';
 import { EG_SCROLL_INDICATOR_HIDDEN } from '../../shared/scrollIndicator.js';
 import { getThemeColors, mobileTheme } from '../../theme/index.js';
@@ -54,7 +55,7 @@ import {
 } from '../../atoms/glass/GlassMaskScrollEdge.js';
 import { SmoothCornerView } from '../../shared/smoothCorner/SmoothCornerView.js';
 import { EgBrandButton } from '../../molecules/button/brand-button/EgBrandButton.js';
-import { EgNavBar } from '../tab-bar/nav-bar/EgNavBar.js';
+import { EgNavBar, shouldUseEgNavBarNativeStack } from '../tab-bar/nav-bar/EgNavBar.js';
 import type { EgNavBarAction } from '../tab-bar/nav-bar/EgNavBar.types.js';
 import { getEgNavBarChromeFade } from '../tab-bar/nav-bar/egNavBarChromeFade.js';
 import { useEgNavBarScroll } from '../tab-bar/nav-bar/useEgNavBarScroll.js';
@@ -73,6 +74,12 @@ import {
 } from './egSheetsChromeMetrics.js';
 import type { EgSheetsDetent, EgSheetsProps } from './EgSheets.types.js';
 import { EgSheetsContext, type EgSheetsContextValue } from './egSheetsContext.js';
+import {
+  EgSheetsPageStack,
+  useEgSheetsPageStack,
+  type EgSheetsStackPage,
+} from './EgSheetsPageStack.js';
+import { EgSheetsNativeStack } from './EgSheetsNativeStack.js';
 import {
   allocateSheetsId,
   coverSheetsBelow,
@@ -207,6 +214,11 @@ export function EgSheets({
   const showLeft = showLeftProp ?? stacked;
   const colors = getThemeColors(mode);
   const reduceMotion = useReducedMotion();
+  const nativeSheetsStack = shouldUseEgNavBarNativeStack();
+  const pageStack = useEgSheetsPageStack(reduceMotion, false, nativeSheetsStack);
+  /** 末页 pop 时先卸 ScreenStackItem、暂留 ScreenStack，避免系统 pop 动画被整栈卸载截断。 */
+  const [nativeStackHold, setNativeStackHold] = useState(false);
+  const nativeStackHoldRef = useRef(false);
   const safeArea = useSafeAreaInsets();
   const [containerHeight, setContainerHeight] = useState(() => Dimensions.get('window').height);
   const [containerWidth, setContainerWidth] = useState(() => Dimensions.get('window').width);
@@ -411,7 +423,7 @@ export function EgSheets({
   const contentOpacity = useSharedValue(1);
   /** 整张显隐 · 仅瞬时切换（被下级接手外形后隐藏）。 */
   const sheetVisible = useSharedValue(1);
-  /** 卡片底显隐 · 仅瞬时切换（上下级伸缩期间由上级卡片承载外形，毛玻璃不做半透明）。 */
+  /** 卡片底显隐 · 仅瞬时切换（上下级交叉期间由上级卡片承载外形，下级卡片底保持隐藏）。 */
   const glassVisible = useSharedValue(1);
   /** 卡片外形伸缩：非 null 时外形取 from → to 按 morphProgress 插值，不由自身档位推导。 */
   const morph = useSharedValue<{ from: SheetsFrame; to: SheetsFrame } | null>(null);
@@ -547,9 +559,10 @@ export function EgSheets({
     dismissSheetsLayer(sheetsId);
     setMounted(false);
     setExpandedLarge(false);
+    pageStack.reset();
     resetContentMeasures();
     onDismissRef.current();
-  }, [resetContentMeasures, sheetsId]);
+  }, [pageStack.reset, resetContentMeasures, sheetsId]);
 
   const markClosing = useCallback(() => {
     closingRef.current = true;
@@ -616,7 +629,8 @@ export function EgSheets({
       const from = motion.readGeometry();
       const to = sheetsLayerBelow(sheetsId)?.restingGeometry() ?? from;
       dismissSheetsLayer(sheetsId, from);
-      glassVisible.value = withDelay(SHEETS_PAGE_HANDOFF_MS, withTiming(0, { duration: 0 }));
+      /** 上级已接手显示；立刻藏下级卡片底，双方内容才能在同一张卡片上反向交叉。 */
+      glassVisible.value = 0;
       /** 内容淡出早于伸缩落定；卸载 Modal 较重，待上级伸缩落定后再卸载，避免伸缩中途掉帧。 */
       motion.startMorph(from, to, done);
       if (!reduceMotion) {
@@ -680,6 +694,7 @@ export function EgSheets({
       setNativeScrollInsetLocked(false);
       setContentRevealed(false);
     }
+    pageStack.reset();
     setMounted(true);
     coveredRef.current = false;
     morph.value = null;
@@ -731,13 +746,17 @@ export function EgSheets({
       const to = restingGeometry();
       const from = sheetsLayerBelow(sheetsId)?.geometry() ?? to;
       coverSheetsBelow(sheetsId, to);
-      /** 入场即铺下级卡片底，避免上级内容淡出后透出背后页面。 */
-      glassVisible.value = 1;
+      /**
+       * 交叉淡化期间由上级不透明卡片托底：下级卡片底保持隐藏，
+       * 上级内容才能膨胀淡出、下级内容才能叠在同一张卡片上淡入。
+       * 伸缩落定后再铺下级卡片底，随后上级才移出屏幕。
+       */
       startMorph(from, to, (finished) => {
         'worklet';
         if (finished) {
           morph.value = null;
         }
+        glassVisible.value = 1;
       });
       if (!reduceMotion) {
         contentScale.value = withSpring(1, sheetsPageSpringConfig);
@@ -755,21 +774,65 @@ export function EgSheets({
     // 仅在入场待定条件变化时检查。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stackEnterTick, mounted, contentRevealed, measuredContentHeight, detentHeights]);
+  const stackDepthRef = useRef(0);
   useEffect(() => {
-    if (!mounted || contentRevealed) {
+    if (stackDepthRef.current === pageStack.depth) {
+      return;
+    }
+    stackDepthRef.current = pageStack.depth;
+    resetContentMeasures();
+    navScroll.scrollOffset.value = 0;
+    scrollAtTopSv.value = true;
+    /**
+     * 新栈顶 ScrollView 会再被 RNS 把 `never` 改回 `automatic`，叠一层系统栏 inset。
+     * 与呈现时同一套：先 automatic，宿主回传栏高后再锁 never。
+     */
+    /**
+     * 新栈顶 ScrollView 会再被 RNS 把 `never` 改回 `automatic`，叠一层系统栏 inset。
+     * 与呈现时同一套：先 automatic，宿主回传栏高后再锁 never。
+     */
+    if (isIos26OrLater()) {
+      setNativeScrollInsetLocked(false);
+    }
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [nativeSheetsStack, navScroll.scrollOffset, pageStack.depth, resetContentMeasures, scrollAtTopSv]);
+  useEffect(() => {
+    if (!nativeSheetsStack) {
+      nativeStackHoldRef.current = false;
+      setNativeStackHold(false);
+      return;
+    }
+    if (pageStack.pages.length > 0) {
+      nativeStackHoldRef.current = true;
+      setNativeStackHold(true);
+      return;
+    }
+    if (!nativeStackHoldRef.current) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      nativeStackHoldRef.current = false;
+      setNativeStackHold(false);
+    }, pageTimingDurationMs + 80);
+    return () => clearTimeout(timer);
+  }, [nativeSheetsStack, pageStack.pages.length]);
+  useEffect(() => {
+    if (!mounted) {
       return;
     }
     if (!nativeScrollInsetLocked) {
-      /** 原生栈未回传栏高时兜底，避免内容区一直透明。 */
+      /** 原生栈未回传栏高时兜底；栈内换页时内容已显现，仍须锁回 never。 */
       const timer = setTimeout(() => setNativeScrollInsetLocked(true), NATIVE_EDGE_REVEAL_TIMEOUT_MS);
       return () => clearTimeout(timer);
     }
-    /** 等 `never` 生效、顶栏按栏高重排后归零滚动再显现。 */
+    /** 等 `never` 生效、顶栏按栏高重排后归零滚动；已显现的栈页也要归零，避免 automatic 残留把内容顶上去。 */
     let second = 0;
     const first = requestAnimationFrame(() => {
       second = requestAnimationFrame(() => {
         scrollRef.current?.scrollTo({ y: 0, animated: false });
-        setContentRevealed(true);
+        if (!contentRevealed) {
+          setContentRevealed(true);
+        }
       });
     });
     return () => {
@@ -889,8 +952,13 @@ export function EgSheets({
       detent: activeDetent,
       hosted: true,
       contentScrollOffset: navScroll.scrollOffset,
+      pushPage: pageStack.pushPage,
+      popPage: () => {
+        pageStack.popPage();
+      },
+      stackDepth: pageStack.depth,
     }),
-    [activeDetent, expand, navScroll.scrollOffset],
+    [activeDetent, expand, navScroll.scrollOffset, pageStack.depth, pageStack.popPage, pageStack.pushPage],
   );
 
   const requestDismiss = useCallback(() => {
@@ -904,8 +972,11 @@ export function EgSheets({
       top.requestClose();
       return;
     }
+    if (pageStack.popPage()) {
+      return;
+    }
     requestDismiss();
-  }, [guests, requestDismiss]);
+  }, [guests, pageStack.popPage, requestDismiss]);
 
   const beginLongPressDrag = useCallback(() => {
     triggerGlassPressHaptic();
@@ -1369,6 +1440,15 @@ export function EgSheets({
     onPress: onBackProp ?? (stacked ? animateOut : undefined),
     size: 'md',
   };
+  const stackBackAction: EgNavBarAction = {
+    kind: 'icon',
+    icon: 'eds-arrow-left-ios',
+    accessibilityLabel: '返回',
+    onPress: () => {
+      pageStack.popPage();
+    },
+    size: 'md',
+  };
   const defaultCloseAction: EgNavBarAction = {
     kind: 'icon',
     icon: 'eds-close',
@@ -1401,9 +1481,34 @@ export function EgSheets({
     [contentScrollable, navScroll, scrollAtTopSv, syncContentScrollAtTop],
   );
 
+  const rootInteractive = pageStack.depth === 0;
   const scrollBody = (
     <Animated.View style={styles.scroll}>
-      <GestureDetector gesture={contentGesture}>
+      {rootInteractive ? (
+        <GestureDetector gesture={contentGesture}>
+          <ScrollView
+            ref={scrollRef}
+            style={styles.scroll}
+            contentContainerStyle={StyleSheet.flatten([
+              styles.scrollContent,
+              { paddingTop: contentTopInset },
+              contentStyle,
+            ])}
+            contentInsetAdjustmentBehavior={nativeScrollInsetLocked ? 'never' : 'automatic'}
+            scrollEnabled={contentScrollable && !contentDragLocked}
+            bounces={contentScrollable}
+            overScrollMode={contentScrollable ? 'always' : 'never'}
+            onScroll={onScrollContent}
+            scrollEventThrottle={navScroll.scrollEventThrottle}
+            onContentSizeChange={onContentSizeChange}
+            {...EG_SCROLL_INDICATOR_HIDDEN}
+          >
+            <View style={{ paddingBottom: actionsHeight, opacity: contentRevealed ? 1 : 0 }}>
+              {children}
+            </View>
+          </ScrollView>
+        </GestureDetector>
+      ) : (
         <ScrollView
           ref={scrollRef}
           style={styles.scroll}
@@ -1413,20 +1518,212 @@ export function EgSheets({
             contentStyle,
           ])}
           contentInsetAdjustmentBehavior={nativeScrollInsetLocked ? 'never' : 'automatic'}
-          scrollEnabled={contentScrollable && !contentDragLocked}
-          bounces={contentScrollable}
-          overScrollMode={contentScrollable ? 'always' : 'never'}
-          onScroll={onScrollContent}
-          scrollEventThrottle={navScroll.scrollEventThrottle}
-          onContentSizeChange={onContentSizeChange}
+          scrollEnabled={false}
+          bounces={false}
+          overScrollMode="never"
           {...EG_SCROLL_INDICATOR_HIDDEN}
         >
           <View style={{ paddingBottom: actionsHeight, opacity: contentRevealed ? 1 : 0 }}>
             {children}
           </View>
         </ScrollView>
-      </GestureDetector>
+      )}
     </Animated.View>
+  );
+
+  const renderNativeStackPageBody = (page: EgSheetsStackPage, isTop: boolean) => {
+    const scroll = (
+      <ScrollView
+        ref={isTop ? scrollRef : undefined}
+        style={styles.scroll}
+        contentContainerStyle={StyleSheet.flatten([
+          styles.scrollContent,
+          { paddingTop: contentTopInset },
+          contentStyle,
+        ])}
+        contentInsetAdjustmentBehavior={nativeScrollInsetLocked ? 'never' : 'automatic'}
+        scrollEnabled={isTop && contentScrollable && !contentDragLocked}
+        bounces={isTop && contentScrollable}
+        overScrollMode={isTop && contentScrollable ? 'always' : 'never'}
+        onScroll={isTop ? onScrollContent : undefined}
+        scrollEventThrottle={navScroll.scrollEventThrottle}
+        onContentSizeChange={isTop ? onContentSizeChange : undefined}
+        {...EG_SCROLL_INDICATOR_HIDDEN}
+      >
+        <View style={{ paddingBottom: actionsHeight, opacity: contentRevealed ? 1 : 0 }}>
+          {page.children}
+        </View>
+      </ScrollView>
+    );
+    return (
+      <GlassBlurBackdrop style={styles.sheetBlurBackdrop}>
+        <Animated.View style={[styles.scroll, contentFrameStyle]}>
+          {isTop ? <GestureDetector gesture={contentGesture}>{scroll}</GestureDetector> : scroll}
+        </Animated.View>
+      </GlassBlurBackdrop>
+    );
+  };
+
+  const renderStackPageBody = (page: EgSheetsStackPage, isTop: boolean) => {
+    const scroll = (
+      <ScrollView
+        ref={isTop ? scrollRef : undefined}
+        style={styles.scroll}
+        contentContainerStyle={StyleSheet.flatten([
+          styles.scrollContent,
+          { paddingTop: contentTopInset },
+          contentStyle,
+        ])}
+        contentInsetAdjustmentBehavior={nativeScrollInsetLocked ? 'never' : 'automatic'}
+        scrollEnabled={isTop && contentScrollable && !contentDragLocked}
+        bounces={isTop && contentScrollable}
+        overScrollMode={isTop && contentScrollable ? 'always' : 'never'}
+        onScroll={isTop ? onScrollContent : undefined}
+        scrollEventThrottle={navScroll.scrollEventThrottle}
+        onContentSizeChange={isTop ? onContentSizeChange : undefined}
+        {...EG_SCROLL_INDICATOR_HIDDEN}
+      >
+        <View style={{ paddingBottom: actionsHeight, opacity: contentRevealed ? 1 : 0 }}>
+          {page.children}
+        </View>
+      </ScrollView>
+    );
+    return (
+      <>
+        <GlassBlurBackdrop style={styles.sheetBlurBackdrop}>
+          <Animated.View style={[styles.scroll, contentFrameStyle]}>
+            <GlassMaskScrollEdgeHost
+              mode={mode}
+              edgeEffect={isTop ? nativeScrollEdgeEffect : 'hidden'}
+              onEdgeHeightChange={isTop ? onNativeEdgeHeight : undefined}
+            >
+              <Animated.View style={styles.scroll}>
+                {isTop ? <GestureDetector gesture={contentGesture}>{scroll}</GestureDetector> : scroll}
+              </Animated.View>
+            </GlassMaskScrollEdgeHost>
+          </Animated.View>
+        </GlassBlurBackdrop>
+        <View
+          pointerEvents={isTop ? 'box-none' : 'none'}
+          style={[styles.sheetChrome, { height: navBarContentHeight }]}
+        >
+          {isTop ? (
+            <GestureDetector gesture={chromePan}>
+              <Animated.View style={StyleSheet.absoluteFill} />
+            </GestureDetector>
+          ) : null}
+          <EgNavBar
+            chromeContext="overlay"
+            mode={mode}
+            title={page.title ?? title}
+            showTitle={showTitle}
+            titleAlign={titleAlign}
+            leadingTitleInset={mobileTheme.spacing['spacing-1'] as number}
+            leadingTitleGap={mobileTheme.spacing['spacing-3'] as number}
+            contentPaddingHorizontal={SHEETS_CHROME_PADDING + sheetLayoutInset}
+            edgeShift={chromeEdgeShift}
+            contentPaddingTop={SHEETS_CHROME_PADDING}
+            contentPaddingBottom={SHEETS_CHROME_PADDING_BOTTOM}
+            left={stackBackAction}
+            right={rightAction}
+            showLeft
+            showRight={showRight}
+            slotTransition="fade"
+            background="auto"
+            scrollEdgeEffect={resolvedScrollEdgeEffect}
+            scrollOffset={navScroll.scrollOffset}
+            topInset={0}
+            manageStatusBar={false}
+            style={styles.navBar}
+          />
+        </View>
+      </>
+    );
+  };
+
+  const renderStackRoot = () => (
+    <>
+      <GlassBlurBackdrop style={styles.sheetBlurBackdrop}>
+        <Animated.View style={[styles.scroll, contentFrameStyle]}>
+          <GlassMaskScrollEdgeHost
+            mode={mode}
+            edgeEffect={rootInteractive ? nativeScrollEdgeEffect : 'hidden'}
+            onEdgeHeightChange={rootInteractive ? onNativeEdgeHeight : undefined}
+          >
+            {scrollBody}
+          </GlassMaskScrollEdgeHost>
+        </Animated.View>
+      </GlassBlurBackdrop>
+      {rootInteractive ? (
+        <GestureDetector gesture={chromePan}>
+          <Animated.View
+            style={[
+              styles.sheetChrome,
+              { height: navBarContentHeight },
+            ]}
+          >
+            <EgNavBar
+              chromeContext="overlay"
+              mode={mode}
+              title={title}
+              titleContent={titleContent}
+              titleContentCenter={titleContentCenter}
+              showTitle={showTitle}
+              titleAlign={titleAlign}
+              leadingTitleInset={mobileTheme.spacing['spacing-1'] as number}
+              leadingTitleGap={mobileTheme.spacing['spacing-3'] as number}
+              contentPaddingHorizontal={SHEETS_CHROME_PADDING + sheetLayoutInset}
+              edgeShift={chromeEdgeShift}
+              contentPaddingTop={SHEETS_CHROME_PADDING}
+              contentPaddingBottom={SHEETS_CHROME_PADDING_BOTTOM}
+              left={backAction}
+              right={rightAction}
+              showLeft={showLeft}
+              showRight={showRight}
+              slotTransition="layout"
+              background="auto"
+              scrollEdgeEffect={resolvedScrollEdgeEffect}
+              scrollOffset={navScroll.scrollOffset}
+              topInset={0}
+              manageStatusBar={false}
+              style={styles.navBar}
+            />
+          </Animated.View>
+        </GestureDetector>
+      ) : (
+        <View
+          pointerEvents="none"
+          style={[styles.sheetChrome, { height: navBarContentHeight }]}
+        >
+          <EgNavBar
+            chromeContext="overlay"
+            mode={mode}
+            title={title}
+            titleContent={titleContent}
+            titleContentCenter={titleContentCenter}
+            showTitle={showTitle}
+            titleAlign={titleAlign}
+            leadingTitleInset={mobileTheme.spacing['spacing-1'] as number}
+            leadingTitleGap={mobileTheme.spacing['spacing-3'] as number}
+            contentPaddingHorizontal={SHEETS_CHROME_PADDING + sheetLayoutInset}
+            edgeShift={chromeEdgeShift}
+            contentPaddingTop={SHEETS_CHROME_PADDING}
+            contentPaddingBottom={SHEETS_CHROME_PADDING_BOTTOM}
+            left={backAction}
+            right={rightAction}
+            showLeft={showLeft}
+            showRight={showRight}
+            slotTransition="layout"
+            background="auto"
+            scrollEdgeEffect={resolvedScrollEdgeEffect}
+            scrollOffset={navScroll.scrollOffset}
+            topInset={0}
+            manageStatusBar={false}
+            style={styles.navBar}
+          />
+        </View>
+      )}
+    </>
   );
 
   const body = (
@@ -1496,17 +1793,49 @@ export function EgSheets({
                 pointerEvents="box-none"
                 style={[styles.contentMotion, sheetContentMotionStyle]}
               >
-              <GlassBlurBackdrop style={styles.sheetBlurBackdrop}>
-                <Animated.View style={[styles.scroll, contentFrameStyle]}>
-                  <GlassMaskScrollEdgeHost
-                    mode={mode}
-                    edgeEffect={nativeScrollEdgeEffect}
-                    onEdgeHeightChange={onNativeEdgeHeight}
-                  >
-                    {scrollBody}
-                  </GlassMaskScrollEdgeHost>
-                </Animated.View>
-              </GlassBlurBackdrop>
+              {nativeSheetsStack ? (
+              <View style={styles.pageStackHost} pointerEvents="box-none">
+                <View
+                  style={StyleSheet.absoluteFill}
+                  pointerEvents={pageStack.depth === 0 && !nativeStackHold ? 'auto' : 'none'}
+                >
+                {renderStackRoot()}
+                </View>
+                {/* 占位根先挂上，根页推进第一层才走系统 push，与后续层一致。 */}
+                <EgSheetsNativeStack
+                  mode={mode}
+                  pages={pageStack.pages}
+                  background={colors['box-flotation'] as string}
+                  backAction={stackBackAction}
+                  closeAction={rightAction}
+                  showClose={showRight}
+                  showTitle={showTitle}
+                  scrollEdgeEffect={nativeScrollEdgeEffect}
+                  chromeInsetHorizontal={sheetLayoutInset}
+                  edgeShift={chromeEdgeShift}
+                  pointerEvents={pageStack.depth > 0 || nativeStackHold ? 'box-none' : 'none'}
+                  onDismissed={pageStack.dismissNative}
+                  onHeaderHeightChange={onNativeEdgeHeight}
+                  renderPage={renderNativeStackPageBody}
+                />
+              </View>
+              ) : (
+              <EgSheetsPageStack
+                width={sheetColumnWidth}
+                reduceMotion={reduceMotion}
+                background={colors['box-flotation'] as string}
+                dimColor={colors['material-same-black'] as string}
+                progress={pageStack.progress}
+                leaving={pageStack.leaving}
+                none={pageStack.none}
+                covered={pageStack.covered}
+                pages={pageStack.pages}
+                finishSwipe={pageStack.finishSwipe}
+                beginSwipe={pageStack.beginSwipe}
+                renderRoot={renderStackRoot}
+                renderPage={renderStackPageBody}
+              />
+              )}
               {hasActions ? (
                 <GestureDetector gesture={actionsPan}>
                   <Animated.View
@@ -1528,42 +1857,6 @@ export function EgSheets({
                   </Animated.View>
                 </GestureDetector>
               ) : null}
-              {/* NavBar 属于内容层：放进同一 contentMotion，与正文共用底边中点缩放。 */}
-              <GestureDetector gesture={chromePan}>
-                <Animated.View
-                  style={[
-                    styles.sheetChrome,
-                    { height: navBarContentHeight },
-                  ]}
-                >
-                    <EgNavBar
-                      chromeContext="overlay"
-                      mode={mode}
-                      title={title}
-                      titleContent={titleContent}
-                      titleContentCenter={titleContentCenter}
-                      showTitle={showTitle}
-                      titleAlign={titleAlign}
-                      leadingTitleInset={mobileTheme.spacing['spacing-1'] as number}
-                      leadingTitleGap={mobileTheme.spacing['spacing-3'] as number}
-                      contentPaddingHorizontal={SHEETS_CHROME_PADDING + sheetLayoutInset}
-                      edgeShift={chromeEdgeShift}
-                      contentPaddingTop={SHEETS_CHROME_PADDING}
-                      contentPaddingBottom={SHEETS_CHROME_PADDING_BOTTOM}
-                      left={backAction}
-                      right={rightAction}
-                      showLeft={showLeft}
-                      showRight={showRight}
-                      slotTransition="layout"
-                      background="auto"
-                      scrollEdgeEffect={resolvedScrollEdgeEffect}
-                      scrollOffset={navScroll.scrollOffset}
-                      topInset={0}
-                      manageStatusBar={false}
-                      style={styles.navBar}
-                    />
-                </Animated.View>
-              </GestureDetector>
               </Animated.View>
               {showDragIndicator ? (
                 <Animated.View
@@ -1720,6 +2013,9 @@ const styles = StyleSheet.create({
     left: 0,
   },
   contentMotion: {
+    ...StyleSheet.absoluteFill,
+  },
+  pageStackHost: {
     ...StyleSheet.absoluteFill,
   },
   sheetBody: {},

@@ -393,9 +393,6 @@ function EgMenuPanel({
         glassHost: {
           overflow: 'hidden',
         },
-        glassHostNativeLiquid: {
-          overflow: 'visible',
-        },
         scroll: {
           maxHeight: maxScrollHeight,
         },
@@ -638,14 +635,31 @@ function EgMenuPanel({
 
   const glassNativeInteractive = resolveEgGlassBoxNativeInteractive({ interactive: true });
 
+  const menuContent = (
+    <Animated.View style={contentAnimatedStyle}>{menuScroll}</Animated.View>
+  );
+
   return (
     <EgGlassBoxFieldPressLayer enabled pressScaleTier="sm" pressLightTier="low">
       {({ bindings }) => {
         glassPressBindingsRef.current = bindings;
+        if (nativeMenuLiquidGlass) {
+          /** iOS 26+ · 内容进原生 `GlassView` 壳（含 {@link EgMenuConfirmation} 纯确认态）。 */
+          return (
+            <EgGlass
+              {...EG_GLASS_BOX_PANEL}
+              mode={mode}
+              interactive={glassNativeInteractive}
+              interactivePassthroughChildren
+              borderRadiusOverride={itemRadius}
+              style={styles.glass}
+            >
+              {menuContent}
+            </EgGlass>
+          );
+        }
         return (
-          <View
-            style={[styles.glass, nativeMenuLiquidGlass ? styles.glassHostNativeLiquid : styles.glassHost]}
-          >
+          <View style={[styles.glass, styles.glassHost]}>
             {/* 玻璃须在内容之下：iOS BlurView 会模糊其背后的一切；内容留在布局流中撑开面板高度。 */}
             <View pointerEvents="none" style={StyleSheet.absoluteFill}>
               <EgGlass
@@ -656,7 +670,7 @@ function EgMenuPanel({
                 style={StyleSheet.absoluteFill}
               />
             </View>
-            <Animated.View style={contentAnimatedStyle}>{menuScroll}</Animated.View>
+            {menuContent}
           </View>
         );
       }}

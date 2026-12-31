@@ -33,6 +33,7 @@ export function ShowcaseEgPagePreview(props: ShowcaseEgPagePreviewProps) {
         direction={pageDirectionOf(props)}
         dragDismiss={props.pageDragDismiss !== false}
         contentWave={props.pageContentWave === true}
+        spring={props.pageSpring !== false}
         showTrigger={false}
         open={demoOpen}
         onOpenChange={setDemoOpen}

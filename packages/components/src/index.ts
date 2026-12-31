@@ -397,6 +397,7 @@ export type {
   EgSheetsContextValue,
   EgSheetsDetent,
   EgSheetsProps,
+  EgSheetsStackPushInput,
 } from './organisms/sheets';
 export {
   EgVerify,

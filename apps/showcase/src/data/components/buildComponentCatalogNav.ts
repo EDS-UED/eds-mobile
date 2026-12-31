@@ -581,7 +581,8 @@ const FAMILY_TIER_DIRECT_DETAIL_SLUG: Partial<Record<string, string>> = {
   decide: 'toggle-decide',
   'toggle-block': 'tab-block',
   tab: 'tab-tabs',
-  menu: 'menu-body',
+  /** menu · 进族索引（本体 / 场景化 / 构成），勿直进 Live。 */
+  sheets: 'sheets-body',
   verify: 'verify-body',
   keyboard: 'keyboard-body',
   page: 'page-body',

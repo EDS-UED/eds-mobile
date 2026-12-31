@@ -118,6 +118,7 @@ export function MotionScenarioPreview({
             direction={pageDirectionOf(customize)}
             dragDismiss={customize.pageDragDismiss}
             contentWave={customize.pageContentWave}
+            spring={customize.pageSpring}
           />
         </View>
       );

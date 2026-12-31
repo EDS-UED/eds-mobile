@@ -166,6 +166,8 @@ export function MotionScenarioDetailView({ scenarioId }: MotionScenarioDetailVie
                         : prev.pagePopDragDismiss,
                     pageContentWave:
                       typeof next.pageContentWave === 'boolean' ? next.pageContentWave : prev.pageContentWave,
+                    pageSpring:
+                      typeof next.pageSpring === 'boolean' ? next.pageSpring : prev.pageSpring,
                     amountFitWidth:
                       typeof next.amountFitWidth === 'boolean' ? next.amountFitWidth : prev.amountFitWidth,
                     amountKind: (next.amountKind as MotionScenarioCustomizeState['amountKind']) ?? prev.amountKind,
